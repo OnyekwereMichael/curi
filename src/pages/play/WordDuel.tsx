@@ -168,6 +168,23 @@ export function WordDuelPage() {
     navigate('/play');
   }
 
+  // Leaving mid-game has to end it for the other player too, not just this tab: the
+  // close button above covers an explicit Leave tap, but the browser back button (an
+  // in-app unmount, no page unload) and closing the tab entirely (no unmount, pagehide
+  // is the only signal) both need their own hook. leave_duel_room is a no-op once the
+  // room isn't 'lobby'/'playing' any more, so firing it more than once is harmless.
+  useEffect(() => {
+    if (!roomId) return;
+    const onPageHide = () => {
+      leaveDuelRoom(roomId);
+    };
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      leaveDuelRoom(roomId);
+    };
+  }, [roomId]);
+
   async function handleRematch() {
     if (!roomId) return;
     setBusy(true);
@@ -397,12 +414,24 @@ export function WordDuelPage() {
           const theyWantRematch = !!room.rematchRoomId;
           const won = my > their;
           const tied = my === their;
+          // The only other way a room reaches 'finished' is advance_round, which only
+          // does that once current_round has reached the last one — so falling short
+          // of it here means the other player left and leave_duel_room ended it early.
+          const leftEarly = room.currentRound < room.totalRounds;
           return (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 font-ui">
-              <Otter mood={my >= their ? 'cheering' : 'supportive'} size={92} />
+              <Otter mood={leftEarly || my >= their ? 'cheering' : 'supportive'} size={92} />
               <div>
-                <h1 className="font-display text-title font-bold text-ink-900">{tied ? "It's a tie" : won ? 'You won' : `${theirName} won`}</h1>
-                <p className="mt-1 text-sm text-ink-500">{theyWantRematch ? `${theirName} wants a rematch.` : `Good game, ${theirName}. Fancy a rematch?`}</p>
+                <h1 className="font-display text-title font-bold text-ink-900">
+                  {leftEarly ? `${theirName} left the duel` : tied ? "It's a tie" : won ? 'You won' : `${theirName} won`}
+                </h1>
+                <p className="mt-1 text-sm text-ink-500">
+                  {leftEarly
+                    ? `You win by forfeit, ${my} to ${their}.`
+                    : theyWantRematch
+                      ? `${theirName} wants a rematch.`
+                      : `Good game, ${theirName}. Fancy a rematch?`}
+                </p>
               </div>
 
               <div className="w-full grid grid-cols-2 gap-3">

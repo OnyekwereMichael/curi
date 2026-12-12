@@ -7,6 +7,8 @@ import { SplashScreen } from './pages/splash/Splash';
 import { SignupScreen } from './pages/sign-up/signup';
 import { LoginScreen } from './pages/login/login';
 import { CheckEmailScreen } from './pages/check-email/CheckEmail';
+import { ForgotPasswordScreen } from './pages/forgot-password/ForgotPassword';
+import { ResetPasswordScreen } from './pages/reset-password/ResetPassword';
 import { InstallNudge } from './pages/install-nudge/InstallNudge';
 import { NotificationPermission } from './pages/notification-permission/NotificationPermission';
 import { HomeScreen } from './pages/home/Home';
@@ -60,6 +62,10 @@ function App() {
               <Route path="/login" element={<LoginScreen />} />
               {/* Public route — no session exists yet at this point, so it can't be behind ProtectedRoute */}
               <Route path="/check-email" element={<CheckEmailScreen />} />
+              <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
+              {/* Public route — Supabase signs the browser into a one-off recovery session when
+                  this link is opened, so there's no normal session to gate this behind yet. */}
+              <Route path="/reset-password" element={<ResetPasswordScreen />} />
               <Route path="/onboarding/word-style" element={<ProtectedRoute><WordStylePage /></ProtectedRoute>} />
               <Route path="/onboarding/level" element={<ProtectedRoute><LevelPage /></ProtectedRoute>} />
               <Route path="/onboarding/words-per-day" element={<ProtectedRoute><WordsPerDayPage /></ProtectedRoute>} />

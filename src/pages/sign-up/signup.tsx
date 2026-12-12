@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { supabase } from '../../lib/superbase';
 import { markFreshSignup } from '../../lib/pendingOnboarding';
+import { friendlyAuthError } from '../../lib/authErrors';
 
 export function SignupScreen() {
     const navigate = useNavigate();
@@ -59,7 +60,7 @@ export function SignupScreen() {
             });
 
             if (error) {
-                setFormError(error.message);
+                setFormError(friendlyAuthError(error));
                 setSubmitting(false);
                 return;
             }
@@ -95,7 +96,7 @@ export function SignupScreen() {
         });
 
         if (error) {
-            setFormError(error.message);
+            setFormError(friendlyAuthError(error));
             setGoogleLoading(false);
         }
         // On success, the browser redirects away — no further action needed here.

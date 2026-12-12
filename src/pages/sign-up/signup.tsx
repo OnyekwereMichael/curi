@@ -22,12 +22,18 @@ export function SignupScreen() {
             password: '',
         },
         validationSchema: Yup.object({
-            name: Yup.string().required('Name is required'),
+            name: Yup.string()
+                .trim()
+                .max(50, 'Name must be 50 characters or fewer')
+                .matches(/^[A-Za-z' -]+$/, 'Use only letters, spaces, hyphens and apostrophes')
+                .required('Name is required'),
             email: Yup.string()
                 .email('Enter a valid email address')
                 .required('Email is required'),
             password: Yup.string()
                 .min(8, 'Password must be at least 8 characters')
+                .max(72, 'Password must be 72 characters or fewer')
+                .matches(/^[\x20-\x7E]+$/, 'Use standard letters, numbers and symbols (no emoji)')
                 .required('Password is required'),
         }),
         onSubmit: async (values, { setSubmitting }) => {
@@ -167,6 +173,7 @@ export function SignupScreen() {
                                 name="name"
                                 type="text"
                                 placeholder="Jane Doe"
+                                maxLength={50}
                                 onChange={formik.handleChange}
                                 onBlur={formik.handleBlur}
                                 value={formik.values.name}

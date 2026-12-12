@@ -131,7 +131,14 @@ export function useSaveItem(itemType: ItemType, itemId: string, { source, onChan
   // ── "Test me" ──
   const requestTest = useCallback(
     (start: () => void) => {
-      if (savedRef.current || !user) return start();
+      // start_quiz is tied to a real account, so a logged-out visitor (the landing
+      // page's sample word card) can't take it — the server would just reject the
+      // call. Ask them to sign in instead of opening a check that can't pass.
+      if (!user) {
+        toast.info('Sign in to test yourself', 'Create a free account to try the quiz and start your streak.');
+        return;
+      }
+      if (savedRef.current) return start();
 
       if (UNSAVED_TEST_POLICY === 'autosave') {
         track('test_started_unsaved', { [idProp]: itemId, item_type: itemType, prompt_shown: false, choice: 'autosave' });

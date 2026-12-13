@@ -118,7 +118,7 @@ export function NotificationReEnableBanner() {
   return (
     <>
       {/* Main Banner */}
-      <div className="bg-white border-b border-ink/10 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-3 shadow-sm font-ui w-full">
+      <div className="bg-surface border-b border-ink/10 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-3 shadow-sm font-ui w-full">
         <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gold-stamp/10 flex items-center justify-center flex-shrink-0">
           <BellOff className="w-4 h-4 text-gold-stamp" />
         </div>
@@ -151,7 +151,7 @@ export function NotificationReEnableBanner() {
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/40 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-2xl w-full max-w-sm my-auto overflow-hidden shadow-xl animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+          <div className="bg-surface rounded-2xl w-full max-w-sm my-auto overflow-hidden shadow-xl animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
             {/* Header */}
             <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-ink/5 shrink-0">
               <h2 className="font-display font-bold text-base sm:text-lg text-ink">Why enable notifications?</h2>
@@ -170,7 +170,7 @@ export function NotificationReEnableBanner() {
               <div className="relative perspective-1000">
                 <div className="absolute inset-0 bg-gradient-to-br from-ember/20 to-gold-stamp/20 blur-2xl -z-10 rounded-full animate-pulse" />
 
-                <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-white/80 shadow-[0_4px_20px_rgb(0,0,0,0.06)] p-3 mx-auto">
+                <div className="bg-surface/90 backdrop-blur-md rounded-2xl border border-line shadow-[0_4px_20px_rgb(0,0,0,0.06)] p-3 mx-auto">
                   <div className="flex items-start gap-2.5 sm:gap-3">
                     <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl shadow-sm flex items-center justify-center flex-shrink-0 overflow-hidden">
                       <img src={logo} alt="Curi Logo" className="w-full h-full object-cover" />
@@ -225,7 +225,7 @@ export function NotificationReEnableBanner() {
                   setShowModal(false);
                   navigate('/settings');
                 }}
-                className="w-full bg-ink text-white font-display font-medium rounded-xl py-2.5 sm:py-3 text-xs sm:text-sm hover:bg-ink/90 transition-colors focus:outline-none active:scale-[0.99]"
+                className="w-full bg-night text-cream font-display font-medium rounded-xl py-2.5 sm:py-3 text-xs sm:text-sm hover:brightness-110 transition-all focus:outline-none active:scale-[0.99]"
               >
                 Go to Settings to Enable
               </button>

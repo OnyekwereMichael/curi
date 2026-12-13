@@ -30,14 +30,14 @@ export const SITE = {
   name: 'Curi',
   tagline: 'One word. One fact. Every day.',
   /** Only address found in the codebase (the Resend sender). Confirm it is a monitored inbox. */
-  contactEmail: 'business@mail.trycuri.app',
+  contactEmail: 'trycuri@gmail.com',
   /** Social profiles — none exist in the codebase yet. Add { label, href } entries to show them. */
   socials: [] as { label: string; href: string }[],
   legal: {
-    lastUpdated: '12 November 2026',
+    lastUpdated: '13 December 2026',
     // Anything in [[double brackets]] is highlighted on the legal pages as a to-do.
     companyName: 'Curi',
-    registeredAddress: '[[Registered address — add before launch]]',
+    registeredAddress: 'Lagos, Nigeria',
     payoutMethod: 'bank transfer',
     payoutWindow: '14 days',
     minimumAge: '13',

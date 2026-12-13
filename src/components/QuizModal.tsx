@@ -82,7 +82,8 @@ export function QuizModal({ itemType, itemId, name, onClose, onPassed, onFailed 
           onFailed?.(e.seconds);
           setPhase('cooldown');
         } else {
-          setMessage(e instanceof Error ? e.message : 'Something went wrong.');
+          console.error('startItemQuiz failed', e);
+          setMessage("Couldn't start the check. Try again in a moment.");
           setPhase('error');
         }
       });

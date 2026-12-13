@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { supabase } from '../../lib/superbase';
+import { friendlyAuthError } from '../../lib/authErrors';
 
 
 export function LoginScreen() {
@@ -58,17 +59,11 @@ export function LoginScreen() {
         });
 
         if (error) {
-            setLoginError(error.message);
+            setLoginError(friendlyAuthError(error));
             setGoogleLoading(false);
         }
         // On success, the browser redirects away — no further action needed here.
     }
-
-    const handleForgotPassword = () => {
-        // TODO: wire to supabase.auth.resetPasswordForEmail(email) once the
-        // forgot-password flow/screen is built. For now this is a no-op stub.
-        console.log('Forgot password — not yet implemented');
-    };
 
     return (
         <div className="min-h-screen bg-paper flex flex-col font-ui text-ink">
@@ -175,13 +170,12 @@ export function LoginScreen() {
                                 }
                             />
                             <div className="flex justify-end mt-2">
-                                <button
-                                    type="button"
-                                    onClick={handleForgotPassword}
+                                <Link
+                                    to="/forgot-password"
                                     className="text-sm text-faded-ink hover:text-ember transition-colors"
                                 >
                                     Forgot password?
-                                </button>
+                                </Link>
                             </div>
                         </div>
 

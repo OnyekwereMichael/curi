@@ -11,7 +11,7 @@ export function Footer() {
           <span className="font-display font-bold text-xl text-ink-900">{SITE.name}</span>
           <p className="text-sm text-ink-500 max-w-xs">{SITE.tagline}</p>
           <a href={`mailto:${SITE.contactEmail}`} className={linkClass}>
-           onyekweremichael55@gmail.com
+            trycuri@gmail.com
           </a>
           {SITE.socials.length > 0 && (
             <ul className="flex gap-4 list-none p-0 m-0">

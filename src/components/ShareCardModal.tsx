@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Loader2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { ShareData } from './useShareCard';
@@ -404,7 +405,13 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
 
   const busy = isGenerating || !imageReady;
 
-  return (
+  // Portaled to <body>: WordCard/FactCard can be rendered inside a rotated
+  // ancestor (the homepage's tilted preview cards), and a transformed
+  // ancestor turns `position: fixed` into something relative to IT instead
+  // of the viewport — which tilted this entire dialog, its close button and
+  // the off-screen export copy html2canvas reads from. Escaping to <body>
+  // via a portal keeps this fixed regardless of where it's opened from.
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6"
       role="dialog"
@@ -533,6 +540,7 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
           [role="dialog"] * { animation: none !important; }
         }
       `}</style>
-    </div>
+    </div>,
+    document.body
   );
 }

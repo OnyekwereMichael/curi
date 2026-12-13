@@ -7,6 +7,7 @@
     "sync": "node scripts/sync.mjs",
     "dev": "npm run sync && remotion studio src/index.ts",
     "render": "npm run sync && remotion render src/index.ts Walkthrough out/curi-walkthrough.mp4",
+    "render:kinetic": "remotion render src/index.ts CuriKinetic out/curi-kinetic.mp4",
     "render:vertical": "npm run sync && remotion render src/index.ts WalkthroughVertical out/curi-walkthrough-9x16.mp4",
     "still": "npm run sync && remotion still src/index.ts Walkthrough out/frame.png --frame=2400",
     "typecheck": "tsc --noEmit"

@@ -42,6 +42,7 @@ import { AdminPrizes } from './pages/admin/AdminPrizes';
 import { AdminWinnerReview } from './pages/admin/AdminWinnerReview';
 import { AdminPrizePreview } from './pages/admin/AdminPrizePreview';
 import { DictionaryPage } from './pages/dictionary/DictionaryPage';
+import { StoriesPage } from './pages/stories/Stories';
 
 function App() {
   return (
@@ -85,6 +86,7 @@ function App() {
               <Route path="/play/:code" element={<ProtectedRoute><WordDuelPage /></ProtectedRoute>} />
               <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
               <Route path="/friends" element={<ProtectedRoute><FriendsPage /></ProtectedRoute>} />
+              <Route path="/stories" element={<ProtectedRoute><StoriesPage /></ProtectedRoute>} />
 
               <Route path="/admin/prizes" element={<ProtectedRoute><AdminPrizes /></ProtectedRoute>} />
               <Route path="/admin/prize-preview" element={<ProtectedRoute><AdminPrizePreview /></ProtectedRoute>} />

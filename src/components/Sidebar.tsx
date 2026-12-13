@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, BookOpen, LogOut, Download, LineChart, User, Gamepad2, Trophy } from 'lucide-react';
+import { Home, BookOpen, LogOut, Download, LineChart, User, Gamepad2, Trophy, Clapperboard } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/superbase';
 import { usePlatform } from '../lib/usePlatform';
@@ -10,6 +10,7 @@ export const NAV_ITEMS = [
   { to: '/home', icon: Home, label: 'Today' },
   { to: '/collection', icon: BookOpen, label: 'Review' },
   { to: '/play', icon: Gamepad2, label: 'Play' },
+  { to: '/stories', icon: Clapperboard, label: 'Stories' },
   { to: '/leaderboard', icon: Trophy, label: 'Ranks' },
   { to: '/progress', icon: LineChart, label: 'Progress' },
   { to: '/profile', icon: User, label: 'You' },
@@ -84,7 +85,7 @@ export function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 flex flex-col gap-1 overflow-y-auto">
+      <nav className="flex-1 px-3 flex flex-col gap-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider px-4 mb-2 mt-2 font-ui">
           Learn
         </p>

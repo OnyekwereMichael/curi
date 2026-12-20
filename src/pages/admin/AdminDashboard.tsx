@@ -21,7 +21,8 @@ import {
   Mail,
   Zap,
   MessageSquare,
-  Trophy
+  Trophy,
+  Gem
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppShell } from '../../components/AppShell';
@@ -475,6 +476,14 @@ export function AdminDashboard() {
             >
               <Trophy size={16} />
               <span>Prizes</span>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/gems')}
+              className="px-3.5 py-2 text-sm rounded-lg bg-paper border border-ink/15 text-ink hover:border-ink/30 transition flex items-center gap-1.5 font-medium shadow-sm"
+            >
+              <Gem size={16} />
+              <span>Gems</span>
             </button>
 
             <button

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Crown, Headphones, Mic, MicOff, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { getCurrentTheme, type CurrentTheme } from '../../services/gems';
 import { arcade } from '../../lib/arcadeSound';
 import { getSoundsHapticsPref } from '../../services/localPrefs';
 import { useFofVoice } from '../../lib/fofVoice';
@@ -84,7 +85,22 @@ export function FactOrFictionPage() {
   const [muted, setMuted] = useState(arcade.isMuted());
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [reward, setReward] = useState<{ key: string; result: FofRewardResult } | null>(null);
+  const [theme, setTheme] = useState<CurrentTheme | null>(null);
+  useEffect(() => {
+    getCurrentTheme().then(setTheme).catch(() => setTheme(null));
+  }, []);
   const { voice, join: joinVoice, leave: leaveVoice, setMic, muteOthers } = useFofVoice(roomId, user?.id, state?.room.hostId);
+  // Voice starts by itself as soon as the player is in a live room, so nobody has to know about the button.
+  // If they leave voice on purpose (the X), it stays off for that room until they tap Voice again.
+  const voiceOptOut = useRef(false);
+  const roomLive = !!state && state.room.status !== 'closed';
+  useEffect(() => {
+    voiceOptOut.current = false;
+  }, [roomId]);
+  useEffect(() => {
+    if (!roomId || !user?.id || !roomLive || voiceOptOut.current) return;
+    joinVoice();
+  }, [roomId, user?.id, roomLive, joinVoice]);
   useEffect(() => { if (voice.error) toast(voice.error); }, [voice.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fxRef = useRef<HTMLDivElement>(null);
@@ -332,6 +348,17 @@ export function FactOrFictionPage() {
     });
   }
 
+  /** Theme Setter (gem reward): this week's chosen category, shown in the lobby. */
+  function playTheme(k: FofCategory) {
+    if (!room || !user) return;
+    arcade.click();
+    setState((s) => (s ? { ...s, players: s.players.map((p) => (p.userId === user.id ? { ...p, picks: [k] } : p)) } : s));
+    setFofPicks(room.id, [k]).then(refresh, (e) => {
+      toast(e instanceof Error ? e.message : 'Could not save your picks.');
+      refresh();
+    });
+  }
+
   /** Any player can pick categories; the game mixes everyone's picks. */
   function togglePick(k: FofCategory) {
     if (!room || !user) return;
@@ -392,7 +419,7 @@ export function FactOrFictionPage() {
         {state && room && room.status !== 'closed' ? (
           <div className="fof-voice">
             {!voice.joined ? (
-              <button className="fof-vbtn" disabled={voice.joining} onClick={() => { arcade.unlock(); joinVoice(); }} aria-label="Join voice chat">
+              <button className="fof-vbtn" disabled={voice.joining} onClick={() => { arcade.unlock(); voiceOptOut.current = false; joinVoice(); }} aria-label="Join voice chat">
                 <Headphones size={15} /> {voice.joining ? '…' : 'Voice'}
               </button>
             ) : (
@@ -423,7 +450,7 @@ export function FactOrFictionPage() {
                     <MicOff size={14} /> All
                   </button>
                 )}
-                <button className="fof-vleave" onClick={leaveVoice} aria-label="Leave voice chat"><X size={13} /></button>
+                <button className="fof-vleave" onClick={() => { voiceOptOut.current = true; leaveVoice(); }} aria-label="Leave voice chat"><X size={13} /></button>
                 {new URLSearchParams(window.location.search).has('voicedebug') && (
                   <pre style={{ position: 'fixed', left: 6, right: 6, bottom: 6, zIndex: 9999, margin: 0, padding: 8, fontSize: 10, lineHeight: 1.3, background: 'rgba(0,0,0,.85)', color: '#9f9', borderRadius: 8, pointerEvents: 'none', whiteSpace: 'pre-wrap' }}>
                     {`me ${user?.id.slice(0, 4)} | inVoice ${voice.inVoice.map((i) => i.slice(0, 4)).join(',')} | connected ${voice.connected.map((i) => i.slice(0, 4)).join(',')}\n${voice.debug.join('\n')}`}
@@ -509,8 +536,26 @@ export function FactOrFictionPage() {
         </div>
 
         <div className="fof-card">
+          {room.showcase && (
+            <div style={{ margin: '0 0 12px', padding: '12px 14px', borderRadius: 12, background: 'rgba(242,210,79,0.22)', fontSize: 14 }}>
+              <b>👑 Champion Room</b> · hosted by {room.showcase.by}
+              <div className="fof-muted" style={{ marginTop: 2 }}>
+                Weekly champion · playing {room.categories.map((c) => `${FOF_CATEGORIES[c].icon} ${FOF_CATEGORIES[c].label}`).join(', ')}
+              </div>
+            </div>
+          )}
+          {!room.showcase && theme && theme.category in FOF_CATEGORIES && (
+            <div style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 12, background: 'rgba(127,127,127,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 14 }}>
+                <b>Theme of the week:</b> {FOF_CATEGORIES[theme.category as FofCategory].icon} {FOF_CATEGORIES[theme.category as FofCategory].label}
+                <span className="fof-muted"> · chosen by {theme.by}</span>
+              </span>
+              <button className="fof-btn ghost" onClick={() => playTheme(theme.category as FofCategory)}>Play this theme</button>
+            </div>
+          )}
+          {!room.showcase && (<>
           <div className="fof-settitle">Pick your categories</div>
-          <p className="fof-muted" style={{ margin: '0 0 10px' }}>Tap the ones you want. The game mixes everyone's picks. Nobody picks = everything.</p>
+          <p className="fof-muted" style={{ margin: '0 0 10px' }}>Tap the ones you want. The game mixes everyone's picks. Nobody picks = {theme && theme.category in FOF_CATEGORIES ? `this week's theme (${FOF_CATEGORIES[theme.category as FofCategory].label})` : 'everything'}.</p>
           <div className="fof-chips">
             {(Object.keys(FOF_CATEGORIES) as FofCategory[]).map((k) => {
               const pickers = players.filter((p) => p.picks.includes(k));
@@ -526,6 +571,7 @@ export function FactOrFictionPage() {
           <p className="fof-muted" style={{ margin: '10px 0 0' }}>
             Playing: {room.categories.length >= Object.keys(FOF_CATEGORIES).length ? 'everything' : room.categories.map((c) => FOF_CATEGORIES[c].label).join(', ')}
           </p>
+          </>)}
           <div className="fof-settitle">Rounds{isHost ? '' : ' · host chooses'}</div>
           <div className="fof-chips">
             {FOF_ROUND_OPTIONS.map((n) => (
@@ -634,7 +680,7 @@ export function FactOrFictionPage() {
           <i style={{ width: `${(on / 20) * 100}%` }} />
         </div>
         <div className={`fof-secs ${danger ? 'danger' : ''}`}>{secsLeft}</div>
-        <div className="fof-card fof-stmt"><div><span className="fof-qmark" aria-hidden="true">“</span>{prompt.text}</div></div>
+        <div className="fof-card fof-stmt"><div><span className="fof-qmark" aria-hidden="true">“</span>{prompt.text}</div>{prompt.by && <div className="fof-muted" style={{ marginTop: 8, fontSize: 12 }}>Question by {prompt.by}</div>}</div>
         <div className="fof-stack">
           <button className={`fof-btn fact big ${myChoice === true ? 'chosen' : ''} ${myChoice === false ? 'dim' : ''}`} disabled={hasVoted ? myChoice !== true : timeUp} onClick={() => handleVote(true)}><Check size={22} /> Fact</button>
           <button className={`fof-btn fiction big ${myChoice === false ? 'chosen' : ''} ${myChoice === true ? 'dim' : ''}`} disabled={hasVoted ? myChoice !== false : timeUp} onClick={() => handleVote(false)}><X size={22} /> Fiction</button>

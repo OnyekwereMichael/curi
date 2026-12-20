@@ -4,10 +4,13 @@ import { motion } from 'framer-motion';
 import { Swords, CheckCircle2, EyeOff, Users, ChevronRight, Zap, Flame, Share2 } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { getPlayModes } from '../../services/games';
-import { fofRoomExists } from '../../services/factOrFiction';
+import { fofRoomExists, FOF_CATEGORIES, type FofCategory } from '../../services/factOrFiction';
+import { getLiveShowcase, type LiveShowcase } from '../../services/gems';
 import { getDailyChallenge, type DailyChallengeState } from '../../services/dailyChallenge';
 import { useNextChallengeCountdown } from '../../lib/lagosDay';
 import { cn } from '../../lib/utils';
+import { Otter } from '../../components/Otter';
+import '../../components/page-skin.css';
 
 const ICONS: Record<string, React.ElementType> = {
   'word-duel': Swords,
@@ -150,6 +153,7 @@ export function PlayHubPage() {
   const [joining, setJoining] = useState(false);
   const [challenge, setChallenge] = useState<DailyChallengeState | null>(null);
   const modes = getPlayModes();
+  const [live, setLive] = useState<LiveShowcase | null>(null);
 
   const loadChallenge = useCallback(() => {
     getDailyChallenge().then(setChallenge).catch((e) => console.warn('getDailyChallenge failed', e));
@@ -158,14 +162,18 @@ export function PlayHubPage() {
   // Fresh on open, and again whenever the user comes back to this tab (e.g. after finishing the challenge).
   useEffect(() => {
     loadChallenge();
+    const loadLive = () => getLiveShowcase().then(setLive).catch(() => setLive(null));
+    loadLive();
+    const liveTimer = window.setInterval(loadLive, 20000);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') loadChallenge();
+      if (document.visibilityState === 'visible') { loadChallenge(); loadLive(); }
     };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', loadChallenge);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', loadChallenge);
+      window.clearInterval(liveTimer);
     };
   }, [loadChallenge]);
 
@@ -183,11 +191,51 @@ export function PlayHubPage() {
 
   return (
     <AppShell title="Play">
-      <div className="py-5 w-full flex flex-col gap-6">
-        <div>
-          <h1 className="font-display text-display font-bold text-ink-900">Play</h1>
-          <p className="mt-1 text-sm text-ink-500 font-ui leading-6">Quick word games. Play solo for XP, or challenge friends.</p>
+      <div className="page-skin py-5 w-full flex flex-col gap-6">
+        <div className="ps-hero">
+          <span className="ps-shape ring" aria-hidden="true" />
+          <span className="ps-shape sun" aria-hidden="true" />
+          <svg className="ps-shape star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0 C12.8 7.5 16.5 11.2 24 12 C16.5 12.8 12.8 16.5 12 24 C11.2 16.5 7.5 12.8 0 12 C7.5 11.2 11.2 7.5 12 0Z" fill="currentColor" />
+          </svg>
+          <div className="ps-greet">
+            <Otter mood={challenge?.completed ? "cheering" : "excited"} size={64} />
+            <p className="ps-bubble">{challenge?.completed ? "Nice run today! Challenge a friend?" : "Pick a game. I'll cheer you on!"}</p>
+          </div>
+          <div>
+            <p className="ps-mono mb-2">Games</p>
+            <h1 className="ps-h1">
+              Time to{" "}
+              <span className="ps-accent">
+                play
+                <svg className="ps-underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 9 Q 19 1 35 8 T 67 8 T 99 8 T 131 8 T 163 8 T 197 7" fill="none" stroke="#F2D24F" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+              </span>
+              .
+            </h1>
+            <p className="ps-sub mt-3">Quick word games. Play solo for XP, or challenge friends.</p>
+          </div>
         </div>
+
+        {live && (
+          <section className="rounded-card bg-surface border border-line shadow-card p-4 font-ui flex items-center justify-between gap-3" aria-label="Live now">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-wider text-ember-600 inline-flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 rounded-full bg-ember-600 animate-pulse" aria-hidden="true" /> Live now
+              </p>
+              <p className="mt-1 text-sm font-bold text-ink-900 truncate">👑 Champion Room by {live.by}</p>
+              <p className="text-xs text-ink-500">
+                Fact or Fiction · {FOF_CATEGORIES[live.category as FofCategory]?.icon} {FOF_CATEGORIES[live.category as FofCategory]?.label ?? live.category} · {live.players} playing
+              </p>
+            </div>
+            {live.status === 'lobby' ? (
+              <button onClick={() => navigate(`/play/fof/${live.code}`)} className="ps-chip is-on px-5 min-h-11 text-sm font-bold shrink-0">Join free</button>
+            ) : (
+              <span className="text-xs font-semibold text-ink-500 shrink-0">In progress</span>
+            )}
+          </section>
+        )}
 
         <DailyChallengeCard challenge={challenge} onOpen={() => navigate('/play/daily')} />
 
@@ -205,7 +253,7 @@ export function PlayHubPage() {
                 className={cn('bg-surface rounded-card border border-line shadow-card p-4 flex flex-col gap-3', !mode.available && 'opacity-80')}
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-control bg-ember-50 text-ember-600 flex items-center justify-center flex-shrink-0">
+                  <div className="ps-icon w-11 h-11 rounded-control bg-ember-50 text-ember-600 flex items-center justify-center flex-shrink-0">
                     <Icon size={20} />
                   </div>
                   <div className="flex-1 min-w-0">

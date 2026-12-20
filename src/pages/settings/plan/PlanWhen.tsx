@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { PageHero } from '../../../components/PageHero';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { AppShell } from '../../../components/AppShell';
 import { Button } from '../../../components/ui/Button';
+import '../../../components/page-skin.css';
 import { cn } from '../../../lib/utils';
 
 /** Mock — see docs/BACKEND_TODO.md #1. Preview-only. */
@@ -16,10 +18,8 @@ export function PlanWhenPage() {
 
   return (
     <AppShell title="When should it start?">
-      <div className="py-5 max-w-lg mx-auto w-full flex flex-col gap-5">
-        <h1 className="font-display text-display font-bold text-ink-900 leading-tight">
-          When should your plan start?
-        </h1>
+      <div className="page-skin py-5 w-full flex flex-col gap-5">
+        <PageHero caption="Learning plan" title="When should it" accent="start" after="?" />
 
         <div className="flex flex-col gap-3 font-ui">
           {([

@@ -1,4 +1,6 @@
 import type { Ref } from 'react';
+import { ChampionMark } from './ChampionMark';
+import { AvatarFrame } from './AvatarFrame';
 import { motion } from 'framer-motion';
 import { Crown, Medal } from 'lucide-react';
 import { Avatar } from './ui/Avatar';
@@ -15,7 +17,7 @@ const SLOTS = {
   3: { avatar: 'lg', ring: 'ring-ember-600', glow: '', accent: 'text-ember-600', pad: 'pt-8', step: 'h-8 text-heading', delay: 0.1 },
 } as const;
 
-function PodiumSpot({ entry, prize, meRef, reduceMotion }: { entry: LeaderboardEntry; prize: number | null; meRef?: Ref<HTMLDivElement>; reduceMotion: boolean }) {
+function PodiumSpot({ entry, prize, unit, meRef, reduceMotion }: { entry: LeaderboardEntry; prize: number | null; unit: 'cash' | 'gems'; meRef?: Ref<HTMLDivElement>; reduceMotion: boolean }) {
   const place = entry.rank as 1 | 2 | 3;
   const slot = SLOTS[place];
   const Icon = place === 1 ? Crown : Medal;
@@ -29,18 +31,22 @@ function PodiumSpot({ entry, prize, meRef, reduceMotion }: { entry: LeaderboardE
       className={cn('flex flex-col items-center gap-1.5 flex-1 min-w-0', slot.pad)}
     >
       <Icon size={place === 1 ? 26 : 20} className={slot.accent} fill={place === 1 ? 'currentColor' : 'none'} aria-label={`Place ${place}`} />
-      <Avatar
-        name={entry.name}
-        src={entry.avatarUrl}
-        size={slot.avatar}
-        className={cn('ring-[3px] ring-offset-2 ring-offset-paper', slot.ring, slot.glow)}
-      />
+      <AvatarFrame frame={entry.frame} pad={4}>
+        <Avatar
+          name={entry.name}
+          src={entry.avatarUrl}
+          size={slot.avatar}
+          className={entry.frame ? undefined : cn('ring-[3px] ring-offset-2 ring-offset-paper', slot.ring, slot.glow)}
+        />
+      </AvatarFrame>
       <p className="text-sm font-semibold text-ink-900 truncate max-w-full">{entry.isMe ? 'You' : entry.name}</p>
+      {entry.title && <p className="text-[11px] font-semibold text-ember-600 truncate max-w-full -mt-1">{entry.title}</p>}
+      {entry.badgeRank != null && <ChampionMark rank={entry.badgeRank} weekNo={entry.badgeWeekNo} />}
       <p className={cn('font-display font-bold tabular-nums text-ink-900', place === 1 ? 'text-title' : 'text-heading')}>
         {entry.xp.toLocaleString()}
         <span className="text-xs font-ui font-semibold text-ink-500 ml-1">XP</span>
       </p>
-      {prize != null && <PrizeChip place={place} amount={prize} size={place === 1 ? 'md' : 'sm'} />}
+      {prize != null && <PrizeChip place={place} amount={prize} unit={unit} size={place === 1 ? 'md' : 'sm'} />}
       <div className={cn('w-full rounded-t-card bg-surface border border-line border-b-0 flex items-start justify-center font-display font-bold', slot.accent, slot.step)}>
         <span className="mt-1">{place}</span>
       </div>
@@ -55,10 +61,12 @@ interface LeaderboardPodiumProps {
   meRef?: Ref<HTMLDivElement>;
   /** Prize shown under each winner; return null for none (e.g. not yet eligible). */
   prizeFor?: (entry: LeaderboardEntry) => number | null;
+  /** Whether the prize is naira or gems. */
+  prizeUnit?: 'cash' | 'gems';
 }
 
 /** Top-3 podium: 1st in the centre, large avatars, crown/medal accents, a gold glow on the winner and an optional prize chip. */
-export function LeaderboardPodium({ entries, meRef, prizeFor }: LeaderboardPodiumProps) {
+export function LeaderboardPodium({ entries, meRef, prizeFor, prizeUnit = 'cash' }: LeaderboardPodiumProps) {
   const reduceMotion = usePrefersReducedMotion();
   const byRank = (r: number) => entries.find((e) => e.rank === r);
   const order = [byRank(2), byRank(1), byRank(3)];
@@ -66,7 +74,7 @@ export function LeaderboardPodium({ entries, meRef, prizeFor }: LeaderboardPodiu
   return (
     <div className="flex items-end gap-2 sm:gap-4 px-2 pt-2">
       {order.map((entry, i) =>
-        entry ? <PodiumSpot key={entry.id} entry={entry} prize={prizeFor?.(entry) ?? null} meRef={meRef} reduceMotion={reduceMotion} /> : <div key={i} className="flex-1" />
+        entry ? <PodiumSpot key={entry.id} entry={entry} prize={prizeFor?.(entry) ?? null} unit={prizeUnit} meRef={meRef} reduceMotion={reduceMotion} /> : <div key={i} className="flex-1" />
       )}
     </div>
   );

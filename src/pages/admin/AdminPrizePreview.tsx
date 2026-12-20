@@ -6,10 +6,12 @@ import { WeeklyResultModal } from '../../components/WeeklyResultModal';
 import { PrizeClaimBanner } from '../../components/PrizeClaimBanner';
 import { PayoutForm, type PayoutTarget } from '../../components/PayoutForm';
 
+import { gemsForPlace } from '../../lib/leaderboardConfig';
+
 const PRIZE: Record<number, number> = { 1: 2500, 2: 1500, 3: 1000 };
 const daysFromNow = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
 
-function fakeResult(rank: number, disqualified = false): WeekResult {
+function fakeResult(rank: number, disqualified = false, gem = false): WeekResult {
   if (disqualified) {
     return {
       weekStart: '2026-11-15T23:00:00Z',
@@ -18,8 +20,9 @@ function fakeResult(rank: number, disqualified = false): WeekResult {
       xp: 246,
       participants: 42,
       minWeeklyXp: 20,
-      currency: 'NGN',
+      currency: gem ? 'GEMS' : 'NGN',
       thirdXp: 221,
+      tenthXp: 60,
       winner: null,
       removal: { reason: 'Two accounts were used on the same network. This breaks our one-account-per-person rule.' },
     };
@@ -31,15 +34,18 @@ function fakeResult(rank: number, disqualified = false): WeekResult {
     xp: 246 - (rank - 1) * 12,
     participants: 42,
     minWeeklyXp: 20,
-    currency: 'NGN',
+    currency: gem ? 'GEMS' : 'NGN',
     thirdXp: 221,
+    tenthXp: 60,
     winner: {
       id: 'preview-winner',
       rank,
-      prizeAmount: PRIZE[rank],
-      currency: 'NGN',
-      status: 'pending',
+      prizeAmount: gem ? 0 : PRIZE[rank],
+      currency: gem ? 'GEMS' : 'NGN',
+      status: gem ? 'paid' : 'pending',
       claimDeadline: daysFromNow(7), // what approving a winner sets
+      rewardType: gem ? 'gems' : 'cash',
+      gems: gem ? (gemsForPlace(rank) ?? 0) : 0,
     },
     removal: null,
   };
@@ -76,12 +82,14 @@ export function AdminPrizePreview() {
   const [target, setTarget] = useState<PayoutTarget | null>(null);
   const [last4, setLast4] = useState<string | null>(null);
   const [dq, setDq] = useState(false);
+  const [gem, setGem] = useState(false);
 
   useEffect(() => {
     isAdmin().then(setAllowed);
   }, []);
 
-  function restart(nextRank = rank, nextDq = dq) {
+  function restart(nextRank = rank, nextDq = dq, nextGem = gem) {
+    setGem(nextGem);
     setRank(nextRank);
     setDq(nextDq);
     setLast4(null);
@@ -116,7 +124,13 @@ export function AdminPrizePreview() {
           Walk it through: results pop-up → "Claim your prize" → bank form → "details received" banner.
         </p>
         <div className="mt-3 flex items-center gap-2">
-          {[1, 2, 3].map((r) => (
+          <button
+            onClick={() => restart(1, false, !gem)}
+            className={`rounded-control px-3 py-1.5 text-xs font-semibold border ${gem ? 'bg-moss-600 text-white border-moss-600' : 'border-moss-600/40 text-moss-600'}`}
+          >
+            Gem week
+          </button>
+          {(gem ? [1, 2, 3, 7] : [1, 2, 3]).map((r) => (
             <button
               key={r}
               onClick={() => restart(r, false)}
@@ -124,7 +138,7 @@ export function AdminPrizePreview() {
                 rank === r && !dq ? 'bg-ink-900 text-white border-ink-900' : 'border-line-strong text-ink-900'
               }`}
             >
-              {r === 1 ? '1st' : r === 2 ? '2nd' : '3rd'}
+              {r === 1 ? '1st' : r === 2 ? '2nd' : r === 3 ? '3rd' : `${r}th`}
             </button>
           ))}
           <button
@@ -147,14 +161,16 @@ export function AdminPrizePreview() {
       <p className="text-xs text-ink-500">
         This banner is what stays on their dashboard if they close the pop-up without claiming:
       </p>
-      <PrizeClaimBanner
-        needsDetails={dq || last4 ? [] : [claim]}
-        awaitingPayment={!dq && last4 ? [claim] : []}
-        onSubmit={(c) => setTarget(toTarget(c))}
-      />
+      {!gem && (
+        <PrizeClaimBanner
+          needsDetails={dq || last4 ? [] : [claim]}
+          awaitingPayment={!dq && last4 ? [claim] : []}
+          onSubmit={(c) => setTarget(toTarget(c))}
+        />
+      )}
 
       <WeeklyResultModal
-        result={showResult && !target ? fakeResult(rank, dq) : null}
+        result={showResult && !target ? fakeResult(rank, dq, gem) : null}
         onClose={() => setShowResult(false)}
         onClaim={() => {
           setShowResult(false);

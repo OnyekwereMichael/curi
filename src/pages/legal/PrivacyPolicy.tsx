@@ -21,9 +21,10 @@ const SECTIONS: LegalSection[] = [
           'Account: name, email and password, or your name, email and photo from Google if you sign in with Google.',
           'Profile: your learning plan, settings, friends and friend code.',
           'Activity: words, facts, quizzes and games, streaks, XP, badges, saved words and lists, and your leaderboard rank.',
+          'Gems: your gem balance, a record of every gem earned, spent or expired, and what you have bought or booked in the Gem Store (such as frames, titles, themes, Vault cards and Word of the Day slots).',
           'Device and usage: browser and device type, features used, crash reports, and occasional session recordings to fix bugs.',
           'Push notification token, if you allow notifications.',
-          'Prize winners only: payment and identity details needed to pay you.',
+          'Cash prize winners only (weeks before 28 December 2026): payment and identity details needed to pay you. Gem rewards need no payment details.',
         ],
       },
     ],
@@ -32,14 +33,14 @@ const SECTIONS: LegalSection[] = [
     id: 'how-we-use-it',
     title: 'How we use it',
     blocks: [
-      { type: 'p', text: 'To run the app, the leaderboard and weekly prizes (including fair-play checks); send reminders and emails you can turn off in Settings; keep the service secure; and improve it. Under the Nigeria Data Protection Act 2023 (NDPA) we rely on contract, your consent, our legitimate interests, and legal obligation.' },
+      { type: 'p', text: 'To run the app, the leaderboard, weekly rewards and the Gem Store (including fair-play checks); send reminders and emails you can turn off in Settings; keep the service secure; and improve it. Under the Nigeria Data Protection Act 2023 (NDPA) we rely on contract, your consent, our legitimate interests, and legal obligation.' },
     ],
   },
   {
     id: 'public-vs-private',
     title: 'What others can see',
     blocks: [
-      { type: 'p', text: 'Public to signed-in users on the leaderboard: your display name (first name and last initial), profile photo if you have one, XP and rank. Friends also see your streak and weekly XP. Your email, password and saved words are never shown. You can hide yourself from leaderboards in Settings, but hidden users cannot win prizes.' },
+      { type: 'p', text: 'Public to signed-in users on the leaderboard and Hall of Fame: your display name (first name and last initial), profile photo if you have one, XP, rank, and any champion badge, frame or title you wear. Friends also see your streak and weekly XP. Your email, password and saved words are never shown. You can hide yourself from leaderboards in Settings, but hidden users cannot win weekly rewards, and they are shown as a private learner in the Hall of Fame.' },
     ],
   },
   {
@@ -56,7 +57,7 @@ const SECTIONS: LegalSection[] = [
           'Resend: email delivery.',
           'Browser push services: notifications.',
           'A public dictionary API: receives the word you look up.',
-          `Prize payments: via ${legal.payoutMethod}.`,
+          `Cash prize payments (weeks before 28 December 2026): via ${legal.payoutMethod}.`,
         ],
       },
       { type: 'p', text: 'Some providers are outside Nigeria; we transfer data only with safeguards the NDPA requires. We do not sell your data.' },
@@ -66,7 +67,7 @@ const SECTIONS: LegalSection[] = [
     id: 'retention',
     title: 'How long we keep it',
     blocks: [
-      { type: 'p', text: 'While your account is active. If you delete your account (Settings → Danger zone) we delete or anonymise your data, except records we must keep by law, such as prize payments.' },
+      { type: 'p', text: 'While your account is active. If you delete your account (Settings → Danger zone) we delete or anonymise your data, except records we must keep by law, such as cash prize payments. Any unspent gems are lost when an account is deleted.' },
     ],
   },
   {
@@ -87,7 +88,7 @@ const SECTIONS: LegalSection[] = [
     id: 'children',
     title: "Children",
     blocks: [
-      { type: 'p', text: `${name} is for people aged ${legal.minimumAge}+. We do not knowingly collect data from younger children; contact us and we will delete it. Prizes are for users aged ${legal.prizeMinimumAge}+.` },
+      { type: 'p', text: `${name} is for people aged ${legal.minimumAge}+. We do not knowingly collect data from younger children; contact us and we will delete it. Cash prizes (for weeks before 28 December 2026) are for users aged ${legal.prizeMinimumAge}+.` },
     ],
   },
   {

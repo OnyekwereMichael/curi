@@ -5,8 +5,8 @@ import { supabase } from './superbase';
 /**
  * Voice chat for a game room: peer-to-peer audio over WebRTC, one connection per pair of players (a full mesh).
  * Audio never touches our servers. Supabase Realtime is used only to swap the connection handshakes (signalling) and to
- * know who is in voice (presence). Everything here is opt-in: nothing starts until the player taps "Join voice", and
- * a failure in voice can never affect the game itself.
+ * know who is in voice (presence). The page joins automatically when a player enters the room (they can leave with the X and
+ * tap Voice to rejoin), and a failure in voice can never affect the game itself.
  *
  * Networks: STUN servers (free, public) cover most home/Wi-Fi connections. Some mobile networks block direct
  * connections, and for those a TURN relay is needed. Set VITE_TURN_URL / VITE_TURN_USERNAME / VITE_TURN_CREDENTIAL to enable one.
@@ -137,6 +137,21 @@ export class FofVoice {
     }
   }
 
+  /**
+   * Voice now starts on its own when a player enters the room, so there is no tap to unlock sound inside (iOS/Safari
+   * refuse to play audio that was never started by a gesture). The first tap/key anywhere on the page unlocks it instead.
+   */
+  private unlockOnNextGesture() {
+    const unlock = () => {
+      for (const ev of ['click', 'touchend', 'keydown']) document.removeEventListener(ev, unlock);
+      if (!this.snap.joined && !this.snap.joining) return;
+      if (this.audioCtx?.state === 'suspended') void this.audioCtx.resume().catch(() => {});
+      for (const a of this.pool) void a.play().catch(() => {});
+      for (const p of this.peers.values()) void p.audio.play().catch(() => {});
+    };
+    for (const ev of ['click', 'touchend', 'keydown']) document.addEventListener(ev, unlock);
+  }
+
   /** Joins the voice chat. Asks for the microphone; if that is refused, joins as a listener. */
   async join(): Promise<void> {
     if (this.snap.joined || this.snap.joining) return;
@@ -146,6 +161,7 @@ export class FofVoice {
     // iOS/Safari only allows sound that was unlocked INSIDE the tap. So, before any await, unlock the audio engine and
     // a small pool of <audio> elements; remote players' audio is later played through these already-unlocked elements.
     this.unlockAudio();
+    this.unlockOnNextGesture();
     const relaysReady = loadRelays().then((r) => {
       this.relays = r;
       this.log(r.length ? 'relay ready' : 'NO relay (cross-network may fail)');

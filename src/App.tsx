@@ -1,50 +1,62 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { LandingPage } from './pages/LandingPage';
-import { PrivacyPolicy } from './pages/legal/PrivacyPolicy';
-import { UnsubscribedPage } from './pages/Unsubscribed';
-import { TermsOfService } from './pages/legal/TermsOfService';
+const PrivacyPolicy = lazy(() => import('./pages/legal/PrivacyPolicy').then((m) => ({ default: m.PrivacyPolicy })));
+const UnsubscribedPage = lazy(() => import('./pages/Unsubscribed').then((m) => ({ default: m.UnsubscribedPage })));
+const TermsOfService = lazy(() => import('./pages/legal/TermsOfService').then((m) => ({ default: m.TermsOfService })));
 import { SplashScreen } from './pages/splash/Splash';
 import { SignupScreen } from './pages/sign-up/signup';
 import { LoginScreen } from './pages/login/login';
-import { CheckEmailScreen } from './pages/check-email/CheckEmail';
-import { ForgotPasswordScreen } from './pages/forgot-password/ForgotPassword';
-import { ResetPasswordScreen } from './pages/reset-password/ResetPassword';
-import { InstallNudge } from './pages/install-nudge/InstallNudge';
-import { NotificationPermission } from './pages/notification-permission/NotificationPermission';
+const CheckEmailScreen = lazy(() => import('./pages/check-email/CheckEmail').then((m) => ({ default: m.CheckEmailScreen })));
+const ForgotPasswordScreen = lazy(() => import('./pages/forgot-password/ForgotPassword').then((m) => ({ default: m.ForgotPasswordScreen })));
+const ResetPasswordScreen = lazy(() => import('./pages/reset-password/ResetPassword').then((m) => ({ default: m.ResetPasswordScreen })));
+const InstallNudge = lazy(() => import('./pages/install-nudge/InstallNudge').then((m) => ({ default: m.InstallNudge })));
+const NotificationPermission = lazy(() => import('./pages/notification-permission/NotificationPermission').then((m) => ({ default: m.NotificationPermission })));
 import { HomeScreen } from './pages/home/Home';
-import { WordFocusScreen } from './pages/learn/WordFocus';
-import { FactFocusScreen } from './pages/learn/FactFocus';
-import { ProgressPage } from './pages/progress/Progress';
-import { ProfilePage } from './pages/profile/Profile';
-import { LearningPlanSettingsPage } from './pages/settings/plan/LearningPlanSettings';
-import { PlanWhenPage } from './pages/settings/plan/PlanWhen';
+const WordFocusScreen = lazy(() => import('./pages/learn/WordFocus').then((m) => ({ default: m.WordFocusScreen })));
+const FactFocusScreen = lazy(() => import('./pages/learn/FactFocus').then((m) => ({ default: m.FactFocusScreen })));
+const ProgressPage = lazy(() => import('./pages/progress/Progress').then((m) => ({ default: m.ProgressPage })));
+const ProfilePage = lazy(() => import('./pages/profile/Profile').then((m) => ({ default: m.ProfilePage })));
+const LearningPlanSettingsPage = lazy(() => import('./pages/settings/plan/LearningPlanSettings').then((m) => ({ default: m.LearningPlanSettingsPage })));
+const PlanWhenPage = lazy(() => import('./pages/settings/plan/PlanWhen').then((m) => ({ default: m.PlanWhenPage })));
 import { NotFoundPage } from './pages/NotFound';
-import { WordStylePage } from './pages/onboarding/WordStyle';
-import { LevelPage } from './pages/onboarding/Level';
-import { WordsPerDayPage } from './pages/onboarding/WordsPerDay';
-import { FactTopicsPage } from './pages/onboarding/FactTopics';
-import { GoalReminderPage } from './pages/onboarding/GoalReminder';
-import { PlanSummaryPage } from './pages/onboarding/PlanSummary';
-import { ReviewSessionPage } from './pages/review/ReviewSession';
-import { PlayHubPage } from './pages/play/PlayHub';
-import { WordDuelPage } from './pages/play/WordDuel';
-import { FactOrFictionPage } from './pages/play/FactOrFiction';
-import { DailyChallengePage } from './pages/play/DailyChallenge';
-import { FriendsPage } from './pages/friends/Friends';
-import { LeaderboardPage } from './pages/leaderboard/Leaderboard';
+const WordStylePage = lazy(() => import('./pages/onboarding/WordStyle').then((m) => ({ default: m.WordStylePage })));
+const LevelPage = lazy(() => import('./pages/onboarding/Level').then((m) => ({ default: m.LevelPage })));
+const WordsPerDayPage = lazy(() => import('./pages/onboarding/WordsPerDay').then((m) => ({ default: m.WordsPerDayPage })));
+const FactTopicsPage = lazy(() => import('./pages/onboarding/FactTopics').then((m) => ({ default: m.FactTopicsPage })));
+const GoalReminderPage = lazy(() => import('./pages/onboarding/GoalReminder').then((m) => ({ default: m.GoalReminderPage })));
+const PlanSummaryPage = lazy(() => import('./pages/onboarding/PlanSummary').then((m) => ({ default: m.PlanSummaryPage })));
+const ReviewSessionPage = lazy(() => import('./pages/review/ReviewSession').then((m) => ({ default: m.ReviewSessionPage })));
+const PlayHubPage = lazy(() => import('./pages/play/PlayHub').then((m) => ({ default: m.PlayHubPage })));
+const WordDuelPage = lazy(() => import('./pages/play/WordDuel').then((m) => ({ default: m.WordDuelPage })));
+const FactOrFictionPage = lazy(() => import('./pages/play/FactOrFiction').then((m) => ({ default: m.FactOrFictionPage })));
+const DailyChallengePage = lazy(() => import('./pages/play/DailyChallenge').then((m) => ({ default: m.DailyChallengePage })));
+const FriendsPage = lazy(() => import('./pages/friends/Friends').then((m) => ({ default: m.FriendsPage })));
+const LeaderboardPage = lazy(() => import('./pages/leaderboard/Leaderboard').then((m) => ({ default: m.LeaderboardPage })));
 import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { PreferencesEffects } from './components/PreferencesEffects';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { CollectionPage } from './pages/collections/CollectionPage';
-import { SettingsPage } from './pages/settings/SettingsPage';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { AdminPrizes } from './pages/admin/AdminPrizes';
-import { AdminWinnerReview } from './pages/admin/AdminWinnerReview';
-import { AdminPrizePreview } from './pages/admin/AdminPrizePreview';
-import { DictionaryPage } from './pages/dictionary/DictionaryPage';
-import { StoriesPage } from './pages/stories/Stories';
+const CollectionPage = lazy(() => import('./pages/collections/CollectionPage').then((m) => ({ default: m.CollectionPage })));
+const GemStorePage = lazy(() => import('./pages/store/GemStore').then((m) => ({ default: m.GemStorePage })));
+const WardrobePage = lazy(() => import('./pages/store/Wardrobe').then((m) => ({ default: m.WardrobePage })));
+const VaultPage = lazy(() => import('./pages/store/Vault').then((m) => ({ default: m.VaultPage })));
+const WordOfTheDayPage = lazy(() => import('./pages/store/WordOfTheDay').then((m) => ({ default: m.WordOfTheDayPage })));
+const ThemeSetterPage = lazy(() => import('./pages/store/ThemeSetter').then((m) => ({ default: m.ThemeSetterPage })));
+const DeepDivePage = lazy(() => import('./pages/store/DeepDive').then((m) => ({ default: m.DeepDivePage })));
+const QuestionMasterPage = lazy(() => import('./pages/store/QuestionMaster').then((m) => ({ default: m.QuestionMasterPage })));
+const CouncilPage = lazy(() => import('./pages/store/Council').then((m) => ({ default: m.CouncilPage })));
+const ChampionRoomPage = lazy(() => import('./pages/store/ChampionRoom').then((m) => ({ default: m.ChampionRoomPage })));
+const HallOfFamePage = lazy(() => import('./pages/HallOfFame').then((m) => ({ default: m.HallOfFamePage })));
+const SettingsPage = lazy(() => import('./pages/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const AdminPrizes = lazy(() => import('./pages/admin/AdminPrizes').then((m) => ({ default: m.AdminPrizes })));
+const AdminWinnerReview = lazy(() => import('./pages/admin/AdminWinnerReview').then((m) => ({ default: m.AdminWinnerReview })));
+const AdminPrizePreview = lazy(() => import('./pages/admin/AdminPrizePreview').then((m) => ({ default: m.AdminPrizePreview })));
+const AdminGems = lazy(() => import('./pages/admin/AdminGems').then((m) => ({ default: m.AdminGems })));
+const DictionaryPage = lazy(() => import('./pages/dictionary/DictionaryPage').then((m) => ({ default: m.DictionaryPage })));
+const StoriesPage = lazy(() => import('./pages/stories/Stories').then((m) => ({ default: m.StoriesPage })));
 
 function App() {
   return (
@@ -53,6 +65,7 @@ function App() {
       <ToastProvider>
         <AuthProvider>
           <Router>
+            <Suspense fallback={<div className="min-h-screen bg-paper" aria-busy="true" />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/welcome" element={<SplashScreen />} />
@@ -92,15 +105,27 @@ function App() {
               <Route path="/play/:code" element={<ProtectedRoute><WordDuelPage /></ProtectedRoute>} />
               <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
               <Route path="/friends" element={<ProtectedRoute><FriendsPage /></ProtectedRoute>} />
+              <Route path="/store" element={<ProtectedRoute><GemStorePage /></ProtectedRoute>} />
+              <Route path="/store/frames" element={<ProtectedRoute><WardrobePage /></ProtectedRoute>} />
+              <Route path="/hall-of-fame" element={<ProtectedRoute><HallOfFamePage /></ProtectedRoute>} />
+              <Route path="/store/vault" element={<ProtectedRoute><VaultPage /></ProtectedRoute>} />
+              <Route path="/store/word-of-the-day" element={<ProtectedRoute><WordOfTheDayPage /></ProtectedRoute>} />
+              <Route path="/store/theme-setter" element={<ProtectedRoute><ThemeSetterPage /></ProtectedRoute>} />
+              <Route path="/store/deep-dive" element={<ProtectedRoute><DeepDivePage /></ProtectedRoute>} />
+              <Route path="/store/question-master" element={<ProtectedRoute><QuestionMasterPage /></ProtectedRoute>} />
+              <Route path="/store/council" element={<ProtectedRoute><CouncilPage /></ProtectedRoute>} />
+              <Route path="/store/champion-room" element={<ProtectedRoute><ChampionRoomPage /></ProtectedRoute>} />
               <Route path="/stories" element={<ProtectedRoute><StoriesPage /></ProtectedRoute>} />
 
               <Route path="/admin/prizes" element={<ProtectedRoute><AdminPrizes /></ProtectedRoute>} />
+              <Route path="/admin/gems" element={<ProtectedRoute><AdminGems /></ProtectedRoute>} />
               <Route path="/admin/prize-preview" element={<ProtectedRoute><AdminPrizePreview /></ProtectedRoute>} />
               <Route path="/admin/review"element={<ProtectedRoute><AdminWinnerReview /></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
               <Route path="/admin/activity" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
+            </Suspense>
           </Router>
         </AuthProvider>
       </ToastProvider>

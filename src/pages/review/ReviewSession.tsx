@@ -10,6 +10,7 @@ import { QuizQuestionCard } from '../../components/QuizQuestionCard';
 import { startReviewQuiz, answerQuiz, type QuizQuestion, type QuizResult, type ReviewFilter } from '../../services/quiz';
 import { syncXpAndNotify } from '../../services/xp';
 import { fetchReviewOverview, whenLabel } from '../../services/review';
+import '../../components/page-skin.css';
 
 type Stage = 'loading' | 'nothing' | 'error' | 'intro' | 'asking' | 'done';
 
@@ -72,15 +73,15 @@ export function ReviewSessionPage() {
 
   return (
     <AppShell title="Review">
-      <div className="py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">
+      <div className="page-skin py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">
         {stage === 'asking' && (
           <div className="flex items-center gap-3">
             <button onClick={() => navigate('/collection')} aria-label="Close" className="text-ink-500 hover:text-ink-900">
               <X size={20} />
             </button>
-            <div className="flex-1 h-1.5 rounded-full bg-ink-900/10 overflow-hidden">
+            <div className="ps-progress flex-1 h-1.5 rounded-full bg-ink-900/10 overflow-hidden">
               <div
-                className="h-full bg-gold-500 rounded-full transition-all duration-300"
+                className="ps-progress-fill h-full bg-gold-500 rounded-full transition-all duration-300"
                 style={{ width: `${(index / questions.length) * 100}%` }}
               />
             </div>
@@ -95,7 +96,7 @@ export function ReviewSessionPage() {
         {stage === 'loading' && (
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
             <Otter mood="thinking" size={72} breathe />
-            <p className="text-sm text-ink-500">Turning the pebble over…</p>
+            <p className="text-sm text-ink-500">Getting your review ready…</p>
           </div>
         )}
 
@@ -109,7 +110,7 @@ export function ReviewSessionPage() {
                 : 'Nothing is due right now. Save a few more words or facts to build your review.'}
             </p>
             <Button onClick={() => navigate('/collection')} className="mt-2">
-              Back to my pouch
+              Back to Review
             </Button>
           </div>
         )}
@@ -123,7 +124,7 @@ export function ReviewSessionPage() {
               Try again
             </Button>
             <button onClick={() => navigate('/collection')} className="text-sm text-ink-500 hover:text-ink-900 font-ui">
-              Back to my pouch
+              Back to Review
             </button>
           </div>
         )}
@@ -131,7 +132,7 @@ export function ReviewSessionPage() {
         {stage === 'intro' && (
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
             <Otter mood="thinking" size={88} />
-            <h1 className="font-display text-title font-bold text-ink-900">Today's review</h1>
+            <h1 className="ps-h1" style={{ fontSize: "2rem" }}>Today's <span className="ps-accent">review</span></h1>
             <p className="text-sm text-ink-500 max-w-xs">
               {questions.length} saved {noun}{questions.length !== 1 ? 's' : ''} ready to practise. Answer each question; the ones you
               get right come back later.
@@ -169,7 +170,7 @@ export function ReviewSessionPage() {
             </p>
             {nextDueAt && <p className="text-xs font-semibold text-gold-700 bg-gold-50 px-3 py-1.5 rounded-tag">Next review {whenLabel(nextDueAt)}</p>}
             <Button onClick={() => navigate('/collection')} className="w-full">
-              Back to my pouch
+              Back to Review
             </Button>
           </div>
         )}

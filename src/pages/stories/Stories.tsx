@@ -8,6 +8,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { useToast } from '../../components/ui/Toast';
 import { useStoriesAccess } from '../../hooks/useStoriesAccess';
 import { openStoriesBilling, type StoriesAccess } from '../../services/storiesAccess';
+import '../../components/page-skin.css';
 import { FACT, STORY_STYLES } from '../../lib/storyVideo';
 
 
@@ -73,7 +74,7 @@ function StoriesContent({ access }: { access: StoriesAccess }) {
   const style = STORY_STYLES.find((s) => s.id === styleId)!;
 
   return (
-      <div className="py-5 w-full flex flex-col gap-10 font-ui">
+      <div className="page-skin py-5 w-full flex flex-col gap-10 font-ui">
         {/* header */}
         <div>
           <div className="flex items-center gap-2">

@@ -8,6 +8,17 @@ export interface Pebble {
   colorToken: 'ember' | 'ink' | 'moss' | 'gold';
 }
 
+export interface BadgeInfo {
+  key: string;
+  name: string;
+  kind: string;
+  threshold: number;
+  param: string | null;
+  color: Pebble['colorToken'];
+  earned: boolean;
+  earnedAt: string | null;
+}
+
 export interface LevelProgress {
   level: number;
   title: string;
@@ -20,6 +31,8 @@ export interface ProfileExtras {
   level: LevelProgress;
   pebbleShelf: Pebble[];
   pebbleShelfTotal: number;
+  /** Every badge in the game, earned first (newest first), then locked ones. */
+  badges: BadgeInfo[];
   /** null when the user has no friends yet. */
   friendsCount: number | null;
 }
@@ -54,7 +67,7 @@ export async function getProfileExtras(): Promise<ProfileExtras> {
   const userId = sessionData.session?.user.id;
   if (!userId) throw new Error('Not signed in');
 
-  const [friendsCount, userRes, earnedRes] = await Promise.all([
+  const [friendsCount, userRes, earnedRes, allBadgesRes] = await Promise.all([
     getFriendsCount().catch(() => 0),
     supabase.from('users').select('total_xp, level').eq('id', userId).single(),
     supabase
@@ -62,6 +75,7 @@ export async function getProfileExtras(): Promise<ProfileExtras> {
       .select('earned_at, badges(key, name, color)')
       .eq('user_id', userId)
       .order('earned_at', { ascending: false }),
+    supabase.from('badges').select('key, name, kind, threshold, param, color'),
   ]);
   if (userRes.error) throw userRes.error;
   if (earnedRes.error) throw earnedRes.error;
@@ -72,8 +86,20 @@ export async function getProfileExtras(): Promise<ProfileExtras> {
   const next = xpToReach(level + 1);
 
   const earned = (earnedRes.data ?? []) as unknown as {
+    earned_at: string;
     badges: { key: string; name: string; color: Pebble['colorToken'] } | null;
   }[];
+  const earnedAt = new Map(earned.filter((e) => e.badges).map((e) => [e.badges!.key, e.earned_at]));
+  const catalog = (allBadgesRes.data ?? []) as Omit<BadgeInfo, 'earned' | 'earnedAt'>[];
+  const badges: BadgeInfo[] = catalog
+    .map((b) => ({ ...b, earned: earnedAt.has(b.key), earnedAt: earnedAt.get(b.key) ?? null }))
+    .sort((a, b) =>
+      a.earned !== b.earned
+        ? a.earned ? -1 : 1
+        : a.earned
+          ? (b.earnedAt ?? '').localeCompare(a.earnedAt ?? '')
+          : a.threshold - b.threshold
+    );
 
   return {
     level: {
@@ -88,6 +114,7 @@ export async function getProfileExtras(): Promise<ProfileExtras> {
       .filter((e) => e.badges)
       .map((e) => ({ id: e.badges!.key, label: e.badges!.name, colorToken: e.badges!.color })),
     pebbleShelfTotal: earned.filter((e) => e.badges).length,
+    badges,
     // Profile shows "best streak" in this slot until the user has friends.
     friendsCount: friendsCount > 0 ? friendsCount : null,
   };

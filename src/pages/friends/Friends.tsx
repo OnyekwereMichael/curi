@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { PageHero } from '../../components/PageHero';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, Flame, Copy, Check, UserMinus, Users } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
@@ -14,6 +15,7 @@ import {
   type FriendsData,
 } from '../../services/social';
 import { cn } from '../../lib/utils';
+import '../../components/page-skin.css';
 
 export function FriendsPage() {
   const navigate = useNavigate();
@@ -89,13 +91,14 @@ export function FriendsPage() {
 
   return (
     <AppShell title="Friends">
-      <div className="py-5 max-w-md mx-auto w-full flex flex-col gap-5">
+      <div className="page-skin py-5 w-full flex flex-col gap-5">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/profile')} aria-label="Back" className="text-ink-500 hover:text-ink-900">
             <ChevronLeft size={20} />
           </button>
-          <h1 className="font-display text-title font-bold text-ink-900">Friends</h1>
         </div>
+
+        <PageHero caption="Friends" title="Learn with your" accent="friends" />
 
         {notice && (
           <p className={cn('text-sm font-ui rounded-control px-3 py-2', notice.kind === 'ok' ? 'bg-moss-50 text-moss-600' : 'bg-ember-50 text-ember-600')}>
@@ -106,7 +109,7 @@ export function FriendsPage() {
         {!data && !loadFailed && (
           <div className="flex flex-col items-center justify-center text-center gap-3 py-16">
             <Otter mood="thinking" size={72} breathe />
-            <p className="text-sm text-ink-500">Turning the pebble over…</p>
+            <p className="text-sm text-ink-500">Loading your friends…</p>
           </div>
         )}
         {loadFailed && <p className="text-sm text-ink-500 text-center py-10">Couldn't load your friends. Try again in a moment.</p>}
@@ -228,7 +231,7 @@ export function FriendsPage() {
             <span>
               Hide me from leaderboards
               <span className="block text-xs text-ink-500">
-                You won't appear on the global or friends' boards, and you can't win weekly prizes while hidden.
+                You won't appear on the global or friends' boards, and you can't win weekly rewards while hidden.
               </span>
             </span>
             <input

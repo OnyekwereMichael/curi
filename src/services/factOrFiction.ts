@@ -49,6 +49,8 @@ export interface FofRound {
   round: number;
   category: FofCategory;
   text: string;
+  /** Set when a player wrote this question (Question Master). */
+  by?: string | null;
   /** Only present once the round has been revealed. */
   answer?: boolean;
   why?: string;
@@ -66,6 +68,8 @@ export interface FofRoom {
   roundSeconds: number;
   /** Which game in this room (Play Again starts a new one). */
   gameNo: number;
+  /** Set for a Champion Room (gem reward): the host's name and the week they won. */
+  showcase?: { by: string; week: string } | null;
   /** In the lobby: the combined picks of all players. */
   categories: FofCategory[];
   roundStartedAt: string | null;
@@ -144,11 +148,11 @@ export async function getFofState(roomId: string): Promise<FofState> {
     server_now: string;
     room: {
       id: string; code: string; status: FofRoom['status']; phase: FofRoom['phase']; host_id: string; current_round: number;
-      total_rounds: number; round_seconds: number; game_no: number; categories: FofCategory[]; round_started_at: string | null; reveal_at: string | null;
+      total_rounds: number; round_seconds: number; game_no: number; showcase?: { by: string; week: string } | null; categories: FofCategory[]; round_started_at: string | null; reveal_at: string | null;
     };
     players: { user_id: string; name: string; avatar: string; score: number; streak: number; voted: boolean; active: boolean; picks: FofCategory[] }[];
     round: null | {
-      round: number; category: FofCategory; text: string; answer?: boolean; why?: string;
+      round: number; category: FofCategory; text: string; by?: string | null; answer?: boolean; why?: string;
       results?: { user_id: string; choice: boolean | null; ms: number | null; points: number }[];
     };
     my_choice: boolean | null;
@@ -164,11 +168,12 @@ export async function getFofState(roomId: string): Promise<FofState> {
       id: d.room.id, code: d.room.code, status: d.room.status, phase: d.room.phase, hostId: d.room.host_id,
       currentRound: d.room.current_round, totalRounds: d.room.total_rounds, roundSeconds: d.room.round_seconds,
       gameNo: d.room.game_no,
+      showcase: d.room.showcase ?? null,
       categories: d.room.categories, roundStartedAt: d.room.round_started_at, revealAt: d.room.reveal_at,
     },
     players: d.players.map((p) => ({ userId: p.user_id, name: p.name, avatar: p.avatar, score: p.score, streak: p.streak, voted: p.voted, active: p.active, picks: p.picks ?? [] })),
     round: d.round && {
-      round: d.round.round, category: d.round.category, text: d.round.text, answer: d.round.answer, why: d.round.why,
+      round: d.round.round, category: d.round.category, text: d.round.text, by: d.round.by ?? null, answer: d.round.answer, why: d.round.why,
       results: d.round.results?.map((r) => ({ userId: r.user_id, choice: r.choice, ms: r.ms, points: r.points })),
     },
   };

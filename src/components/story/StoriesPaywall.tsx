@@ -1,3 +1,4 @@
+import '../page-skin.css';
 import { useState } from 'react';
 import { Check, Lock, Sparkles } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -29,7 +30,7 @@ export function StoriesPaywall({ error, onRetry }: { error: string | null; onRet
   };
 
   return (
-    <div className="py-5 w-full flex flex-col gap-8 font-ui">
+    <div className="page-skin py-5 w-full flex flex-col gap-8 font-ui">
       <div>
         <div className="flex items-center gap-2">
           <h1 className="font-display text-display font-bold text-ink-900">Stories</h1>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curi gem rewards: replacing weekly cash prizes</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm;
+    @bottom-left { content: "Curi gem rewards · founders' draft · 17 Dec 2026"; font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; } }
+  @page :first { margin-top: 0; @bottom-left { content: ""; } @bottom-right { content: ""; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10pt/1.55 'Segoe UI', Arial, sans-serif; color: #1C2B3A; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; letter-spacing: -0.4pt; }
+  h2 { font-size: 15pt; margin: 22pt 0 6pt; padding-bottom: 4pt; border-bottom: 2px solid #F2694D; letter-spacing: -0.2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  .cover { background: #1C2B3A; color: #F6F4EF; padding: 30mm 16mm 14mm; margin: 0 -16mm 10mm; min-height: 100mm; }
+  .cover .kicker { font-size: 9pt; letter-spacing: 2pt; text-transform: uppercase; color: #F2A190; margin-bottom: 10pt; }
+  .cover h1 { font-size: 30pt; color: #fff; }
+  .cover p { color: #D5DCE1; font-size: 11pt; max-width: 150mm; }
+  .cover .meta { margin-top: 20pt; font-size: 9pt; color: #9FB0BC; }
+  .box { border: 1px solid #E4DFD3; background: #FBFAF6; border-radius: 6px; padding: 9pt 11pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .box.key { border-color: #F2694D; background: #FFF4F0; }
+  .box.warn { border-color: #C7962E; background: #FFF9E8; }
+  .box.ok { border-color: #5E8C6A; background: #F0F7F1; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .box .t { font-weight: 700; margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 11pt; font-size: 8.8pt; line-height: 1.4; }
+  th { background: #1C2B3A; color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
+  td { padding: 5pt 6pt; border-bottom: 1px solid #E4DFD3; vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #FBFAF6; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 1pt 5pt; border-radius: 8px; white-space: nowrap; }
+  .keep { background: #DDEEDD; color: #2F6B3F; } .mod { background: #FFF0C9; color: #8A6410; }
+  .defer { background: #E6EAEE; color: #3E4C56; } .drop { background: #FADBD3; color: #A3341E; }
+  .gem { background: #DCE8FA; color: #254E8F; }
+  .small { font-size: 8.5pt; color: #5B6A75; }
+  .pb { break-before: page; }
+  .tier { border: 1px solid #E4DFD3; border-radius: 8px; margin: 8pt 0 12pt; overflow: hidden; }
+  .tier .head { padding: 7pt 12pt; display: flex; justify-content: space-between; align-items: baseline; break-after: avoid; }
+  .tier.auto .head { background: #E6EAEE; } .tier.t1 .head { background: #DCE8FA; } .tier.t2 .head { background: #C9DAF5; } .tier.t3 .head { background: #AFC8EE; }
+  .tier .head .name { font-size: 12.5pt; font-weight: 700; } .tier .head .sub { font-size: 8.8pt; color: #3E4C56; }
+  .tier .head .price { font-size: 12pt; font-weight: 700; color: #254E8F; text-align: right; }
+  .tier .body { padding: 4pt 12pt 6pt; }
+  .item { display: grid; grid-template-columns: 9mm 1fr; gap: 0 6pt; padding: 6pt 0; border-bottom: 1px solid #EFEBE0; break-inside: avoid; }
+  .item:last-child { border-bottom: 0; }
+  .item .num { min-width: 8mm; height: 5.5mm; border-radius: 9px; background: #1C2B3A; color: #fff; font-size: 7.5pt; font-weight: 700; text-align: center; line-height: 5.5mm; margin-top: 1pt; }
+  .item b.ft { font-size: 10pt; } .item p { margin: 2pt 0 0; font-size: 9pt; color: #2E3E4B; }
+  .item .row { font-size: 8.7pt; color: #3E4C56; } .item .row i { font-style: normal; font-weight: 700; color: #254E8F; }
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5pt; margin: 6pt 0 10pt; }
+  .weeks div { border: 1px solid #E4DFD3; border-radius: 6px; background: #FBFAF6; padding: 6pt; font-size: 8.4pt; line-height: 1.4; break-inside: avoid; }
+  .weeks b { display: block; font-size: 8.8pt; color: #254E8F; margin-bottom: 2pt; }
+  code { font: 8.5pt Consolas, monospace; background: #F0EDE4; padding: 0 3pt; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Founders&rsquo; draft · separate from the paid-plans document</div>
+  <h1>Curi gem rewards</h1>
+  <p>From 2027, the weekly leaderboard stops paying cash. Winners earn gems instead, and spend them on things that are useful, exclusive and impossible to buy. This document lists what the gems are for, what each reward does, and how to build and protect the system.</p>
+  <div class="meta">Prepared 17 December 2026 · Planning only: no code has been written · The paid-plans document is unchanged and nothing here gives away a paid feature</div>
+</div>
+
+<h2 style="margin-top:0">1. The change in one page</h2>
+
+<div class="box key">
+  <div class="t">Why we are doing this</div>
+  <p>People have been joining Curi for the cash, not to learn. That works against the purpose of the platform. So the leaderboard stays and keeps its competition, but the prize changes from money to <b>gems</b>: a reward that is only worth something to someone who wants to use Curi.</p>
+  <p><b>The rule that guides every choice below:</b> the prize is <i>more Curi</i> (status, influence, exclusive content, learning extras), never <i>money</i> or anything that works like money.</p>
+</div>
+
+<h3>What changes and what stays</h3>
+<table>
+  <tr><th style="width:26%"></th><th style="width:37%">Today (cash)</th><th>From 2027 (gems)</th></tr>
+  <tr><td><b>Leaderboard</b></td><td>Weekly and all-time boards ranked by XP</td><td>Unchanged</td></tr>
+  <tr><td><b>Who wins</b></td><td>Top 3, with at least 50 weekly XP</td><td>Top 10 (proposed), with at least 50 weekly XP</td></tr>
+  <tr><td><b>Prize</b></td><td>₦2,500 / ₦1,500 / ₦1,000 paid out by bank transfer</td><td>Gems in a Curi wallet, plus automatic honours (Section 3)</td></tr>
+  <tr><td><b>Checking winners</b></td><td>Anti-farming checks, and you approve every winner before payment</td><td>Same checks and the same approval (Section 6)</td></tr>
+  <tr><td><b>Cost to Curi</b></td><td>About ₦21,700 a month in cash prizes (₦5,000 a week)</td><td>No cash. A small amount of staff time and content.</td></tr>
+  <tr><td><b>Paid plans</b></td><td>Plus, Pro, Family</td><td><b>Unchanged.</b> No gem reward touches a paid feature (Section 4).</td></tr>
+</table>
+
+<h2 class="pb">2. How gems work</h2>
+
+<h3>Earning</h3>
+<p>Gems are awarded once a week, when the leaderboard closes on Monday at 12:00 AM Lagos time, to everyone who finishes in the top 10 with at least 50 weekly XP. These amounts are a starting point to test, not a final answer:</p>
+<table>
+  <tr><th>Finish</th><th class="n">Gems</th><th>Notes</th></tr>
+  <tr><td>1st</td><td class="n">10</td><td>Enough for one mid-price reward straight away</td></tr>
+  <tr><td>2nd and 3rd</td><td class="n">6 each</td><td></td></tr>
+  <tr><td>4th to 10th</td><td class="n">3 each</td><td>Keeps more people in the race than a top 3 does</td></tr>
+  <tr><td><b>Total a week</b></td><td class="n"><b>43</b></td><td>The supply is small and known, so you can control the &ldquo;price&rdquo; of rewards</td></tr>
+</table>
+
+<h3>Rules of the wallet</h3>
+<ul>
+  <li><b>Gems cannot be transferred, gifted, traded or cashed out.</b> Otherwise people farm accounts to sell gems, which brings back the cash problem.</li>
+  <li><b>Gems expire after 8 weeks.</b> Nobody hoards, and the shop stays active.</li>
+  <li><b>Nothing in the shop raises XP or leaderboard rank.</b> If a reward made winners win more, it would create a loop and punish everyone else.</li>
+  <li><b>Gems are credited only after the same checks and approval</b> that protect cash prizes today.</li>
+  <li>Every credit and spend is written to a server-side record (a ledger), the same way XP is handled now, so balances cannot be edited from the app.</li>
+</ul>
+
+<h2 class="pb">3. What winners get</h2>
+<p>There are two kinds of reward. <b>Honours</b> come automatically with the win. The <b>Gem Store</b> is where gems are spent. Items that need a limited &ldquo;slot&rdquo; (only one Word of the Day, only one Champion Room live at a time) are scarce on purpose: that scarcity is what makes them worth hustling for.</p>
+
+<div class="tier auto">
+  <div class="head"><div><div class="name">Automatic honours</div><div class="sub">Given with the win. Cannot be bought.</div></div><div class="price">free<br><span class="small" style="font-weight:400">with a top-10 finish</span></div></div>
+  <div class="body">
+    <div class="item"><div class="num">A1</div><div><b class="ft">Weekly Champion badge</b>
+      <p>A badge on the profile and next to the name on the leaderboard (&ldquo;Week 3 Champion&rdquo;). The 1st-place badge is gold; 2nd and 3rd are silver and bronze; 4th to 10th get a &ldquo;Top 10&rdquo; mark.</p></div></div>
+    <div class="item"><div class="num">A2</div><div><b class="ft">Hall of Fame</b>
+      <p>A permanent page listing every week&rsquo;s top 10. Winners can link to it. It is the proof that they were there.</p></div></div>
+    <div class="item"><div class="num">A3</div><div><b class="ft">Champion share card</b>
+      <p>A shareable result card for the week, using the share-card feature already in the app. It is how winners show off, and it brings new people to Curi.</p></div></div>
+  </div>
+</div>
+
+<div class="tier t1">
+  <div class="head"><div><div class="name">Tier 1: Starter rewards</div><div class="sub">Quick wins that make winners feel the prize right away</div></div><div class="price">3–5 gems</div></div>
+  <div class="body">
+    <div class="item"><div class="num">G1</div><div><b class="ft">Profile frames and titles</b>
+      <p>A frame around the profile picture and a title under the name (&ldquo;The Wordsmith&rdquo;, &ldquo;Fact Hunter&rdquo;). Frames and titles are not sold anywhere, so wearing one tells everyone how it was earned.</p>
+      <p class="row"><i>Why they want it:</i> status that cannot be faked. <i>Cost to build:</i> small, then new designs over time.</p></div></div>
+    <div class="item"><div class="num">G2</div><div><b class="ft">Share-card themes</b>
+      <p>Special designs for the cards people share on WhatsApp, Instagram and X (gold, midnight, harmattan).</p>
+      <p class="row"><i>Why they want it:</i> their shared results look different. <i>Side benefit:</i> more attractive shares bring more free users.</p></div></div>
+    <div class="item"><div class="num">G3</div><div><b class="ft">Vault cards</b>
+      <p>The Vault is a collection of <b>rare, impressive words and facts</b> that appear in no other list, in new sets of 5 each week. A single card costs 3 gems. Owning a full set earns a &ldquo;Collector&rdquo; badge. Cards can be saved to the review list and shared.</p>
+      <p class="row"><i>Why they want it:</i> it is real vocabulary that makes a person sound sharp, and collecting is a habit. <i>Cost:</i> about 5 words or facts to write a week; the save and card features exist.</p></div></div>
+    <div class="item"><div class="num">G4</div><div><b class="ft">Deep Dive pass (7 days)</b>
+      <p>For 7 days, any word that has a Deep Dive shows extra detail: where it comes from, the common mistakes, a trick to remember it, and examples set in Nigerian life. Written in advance and checked, not live AI. Start with the 200 most-learned words.</p>
+      <p class="row"><i>Why they want it:</i> it is useful learning, not decoration. This is the most direct &ldquo;the prize helps me learn&rdquo; reward.</p></div></div>
+  </div>
+</div>
+
+<div class="tier t2">
+  <div class="head"><div><div class="name">Tier 2: Influence rewards</div><div class="sub">Winners shape what other people see</div></div><div class="price">8–12 gems</div></div>
+  <div class="body">
+    <div class="item"><div class="num">G5</div><div><b class="ft">Theme Setter</b>
+      <p>Choose the category or theme of next week&rsquo;s Daily Challenge or Fact or Fiction round (for example Nigerian history, football, science). Your name is shown: &ldquo;This week&rsquo;s theme chosen by @name&rdquo;. <b>One slot a week</b>, first come first served.</p>
+      <p class="row"><i>Why they want it:</i> every player in the app sees their choice. <i>Cost:</i> small. Needs enough questions in each category.</p></div></div>
+    <div class="item"><div class="num">G6</div><div><b class="ft">Word of the Day by @you</b>
+      <p>Pick a word from an approved shortlist. It becomes the Word of the Day, shown with &ldquo;chosen by @name&rdquo;. <b>One slot a week.</b></p>
+      <p class="row"><i>Why they want it:</i> it is the daily page that everyone opens. <i>Cost:</i> almost nothing; you set the shortlist.</p></div></div>
+    <div class="item"><div class="num">G7</div><div><b class="ft">Question Master</b>
+      <p>Write one question for the Fact or Fiction pool. Our team reviews it. If it passes, it goes live with &ldquo;by @name&rdquo; and can appear in many players&rsquo; games.</p>
+      <p class="row"><i>Why they want it:</i> to see their question stump a whole room. <i>Side benefit:</i> free content. <i>Risk:</i> needs review for accuracy; limit to one a week.</p></div></div>
+    <div class="item"><div class="num">G8</div><div><b class="ft">Curi Council seat (4 weeks)</b>
+      <p>A seat lets the holder vote on small product choices: which story topic to make next, which word set to publish, which new game mode to try first. Results are shown with the number of votes.</p>
+      <p class="row"><i>Why they want it:</i> real influence on the product. <i>Cost to us:</i> low, and it gives you structured feedback from your most active users.</p></div></div>
+  </div>
+</div>
+
+<div class="tier t3">
+  <div class="head"><div><div class="name">Tier 3: Prestige rewards</div><div class="sub">Worth saving up for</div></div><div class="price">15–25 gems</div></div>
+  <div class="body">
+    <div class="item"><div class="num">G9</div><div><b class="ft">Champion Room</b>
+      <p>The winner hosts a <b>public showcase</b> game of Fact or Fiction: a champion banner, a category and difficulty of their choice, and a spot in a &ldquo;Live now&rdquo; strip on the Play page. Players join free. One room at a time.</p>
+      <p class="row"><i>Why they want it:</i> the winner is the star of a live game with other people. <i>Not the Pro host tool:</i> no private rooms, no custom question packs, no results export (Section 4). <i>Cost:</i> M to build the banner and Live strip; the game and voice chat already exist.</p></div></div>
+    <div class="item"><div class="num">G10</div><div><b class="ft">Seasonal Legend frame</b>
+      <p>A limited-edition animated frame released for one school term only, then retired for good. Whoever owns it carries a visible record of when they were at the top.</p>
+      <p class="row"><i>Why they want it:</i> scarcity and bragging rights. Each season gives a fresh reason to compete again.</p></div></div>
+  </div>
+</div>
+
+<h3>A winner&rsquo;s first month (example)</h3>
+<div class="weeks">
+  <div><b>Week 1: finishes 2nd</b>Earns 6 gems, the Silver Champion badge and a share card. Buys a profile frame (4 gems). 2 gems left.</div>
+  <div><b>Week 2: finishes 5th</b>Earns 3 gems. Buys a Vault card (3 gems). Balance 2.</div>
+  <div><b>Week 3: finishes 1st</b>Earns 10 gems. Balance 12. Takes the Word of the Day slot (10 gems) and shows it to the whole app. Balance 2.</div>
+  <div><b>Week 4: finishes 1st again</b>Earns 10. Balance 12. Saves toward the Champion Room next week.</div>
+</div>
+<p class="small">The point of this example: even a casual top-10 finisher gets something quickly, and a repeat winner has a clear next target. If gems pile up with nothing to spend them on, the system fails, so at least four or five rewards must be live on day one (Section 7).</p>
+
+<h2 class="pb">4. Protecting the paid plans and the leaderboard</h2>
+
+<h3>What is deliberately kept out of the Gem Store</h3>
+<table>
+  <tr><th style="width:36%">Not offered for gems</th><th>Why</th></tr>
+  <tr><td>Days of Plus, Pro or Family</td><td>People would wait for gems instead of paying. It also makes gems feel like a discount code.</td></tr>
+  <tr><td>Extra streak shields or streak repair</td><td>This is the Streak Guard feature in Plus.</td></tr>
+  <tr><td>Extra AI sentence-coach checks, Study quizzes or mock tests</td><td>Core Plus and Pro features.</td></tr>
+  <tr><td>Premium stories, offline downloads</td><td>The Stories library and offline mode are paid features in Plus.</td></tr>
+  <tr><td>Private rooms, custom question packs, results export</td><td>Host tools are in Pro. Champion Room is a public showcase only, so the two do not overlap.</td></tr>
+  <tr><td>XP boosts, extra attempts at the Daily Challenge, anything that moves rank</td><td>It would make winners win more and create a loop.</td></tr>
+  <tr><td>Cash, airtime, data bundles, vouchers</td><td>These attract the same people the change is meant to move on from.</td></tr>
+</table>
+
+<div class="box ok">
+  <div class="t">Why the gem rewards still feel valuable without these</div>
+  <p>Paid plans sell <b>capacity and practice</b>: more coaching, more stories, exam preparation. Gems give <b>recognition and influence</b>: a visible badge, a say in what the app shows, a rare card, a showcase game. They are different things, so a person can want both, and a gem winner who enjoys Curi may later choose to pay for a plan.</p>
+</div>
+
+<h3>Stopping gem farming</h3>
+<p>Gems are worth much less to a farmer than ₦2,500, but not nothing. The defences already built for cash prizes carry over:</p>
+<ul>
+  <li><b>XP anti-farming checks:</b> the daily ceiling, the cheat flags and the device and network checks still decide who ranks.</li>
+  <li><b>Winner review:</b> you approve each week&rsquo;s winners before gems are credited. As gems are low risk, you could later switch to automatic approval for anyone with no flags and review only the flagged ones.</li>
+  <li><b>Non-transferable wallet, 8-week expiry, one wallet per person:</b> removes the incentive to run many accounts.</li>
+  <li><b>Test accounts</b> already excluded from boards stay excluded.</li>
+</ul>
+
+<h2>5. What changes in the app</h2>
+<p>These are the places that today talk about cash. I have not changed any of them.</p>
+<table>
+  <tr><th style="width:34%">Where</th><th>What would change</th></tr>
+  <tr><td><code>lib/leaderboardConfig.ts</code></td><td>Replace the three cash amounts with the gem table; change top 3 to top 10; update the &ldquo;win cash prizes&rdquo; text</td></tr>
+  <tr><td>Prize banner and weekly prize card</td><td>Show gem rewards and the Gem Store instead of Naira amounts</td></tr>
+  <tr><td>Weekly result window</td><td>&ldquo;You earned 6 gems and the Silver badge&rdquo;, with a button to the store</td></tr>
+  <tr><td>Payout form and payout code</td><td>No longer used for new weeks (keep them for the final cash payouts)</td></tr>
+  <tr><td>Admin prizes, winner review and prize preview pages</td><td>Reuse for gem approval; add pages to manage the store and weekly slots</td></tr>
+  <tr><td>Leaderboard, profile, Home</td><td>Show badges and frames; add a wallet balance and a Gem Store entry</td></tr>
+  <tr><td>Terms of Service, Privacy Policy, landing page</td><td>Remove cash-prize wording; describe gems, expiry and non-transferability</td></tr>
+</table>
+
+<h2 class="pb">6. Timing and build plan</h2>
+
+<div class="box warn">
+  <div class="t">The 1 January date needs a decision</div>
+  <p>Weeks run Monday to Sunday and close on Monday at 12:00 AM Lagos time. 1 January 2027 falls on a Friday, in the middle of the week that starts on Monday 28 December. Two clean options:</p>
+  <ul>
+    <li><b>Option A (recommended):</b> the last cash week is the one that closes on <b>Monday 28 December</b>. The week starting 28 December is the first gem week. It begins a few days before 1 January, but the rules are announced well in advance, so nobody is surprised.</li>
+    <li><b>Option B:</b> the last cash week is the one that closes on <b>Monday 4 January</b>, and the first gem week starts on 4 January. This matches &ldquo;from January&rdquo; but runs cash a few days longer.</li>
+  </ul>
+  <p>Either way, announce the change to users now, and pay the final cash week after approval as usual.</p>
+</div>
+
+<table>
+  <tr><th style="width:15%">Phase</th><th style="width:46%">Build</th><th>Effort</th></tr>
+  <tr><td><b>Before the first gem week</b><br><span class="small">now to 28 Dec</span></td><td>Gem wallet and ledger; weekly gem award with the existing approval step; Champion badge, Hall of Fame and share card (A1–A3); announcement and legal wording. At least four rewards live: profile frames (G1), share-card themes (G2), one Vault set (G3), and Word of the Day by @you (G6, set by hand by an admin each week).</td><td>About 2–3 weeks of one developer. Tight, so keep the first catalogue small.</td></tr>
+  <tr><td><b>First 4 weeks of 2027</b></td><td>Theme Setter (G5), Deep Dive pass (G4) with the first 50 words, Gem Store page and wallet in the app, weekly Vault drops</td><td>2–3 weeks, plus the content writing</td></tr>
+  <tr><td><b>February onwards</b></td><td>Champion Room (G9), Question Master (G7), Curi Council (G8), the first Seasonal Legend frame (G10)</td><td>3–5 weeks</td></tr>
+</table>
+<p class="small">If the shop is not ready by the first gem week, gems can still be credited and kept safe. In that case, start the 8-week expiry clock only when the store opens, so nobody loses gems to our schedule.</p>
+
+<h2>7. How we will know it works</h2>
+<table>
+  <tr><th style="width:36%">Measure</th><th>What we hope to see after the change</th></tr>
+  <tr><td>Sign-ups that come only for the prize</td><td>Fall. Watch new accounts in the first two weeks of January, and cheat flags per week.</td></tr>
+  <tr><td>Users coming back after 7 and 30 days</td><td>Stay the same or rise. If they fall, the change cost real learners as well.</td></tr>
+  <tr><td>Weekly active users in the top 50</td><td>Some drop at first is expected; the honours and scarce slots should hold most of the real competitors.</td></tr>
+  <tr><td>Gems spent within 4 weeks</td><td>At least 70% of gems earned. If lower, the shop is not offering what winners want.</td></tr>
+  <tr><td>Most and least bought rewards</td><td>Drop the unpopular ones; make more of the popular ones.</td></tr>
+  <tr><td>Shares of Champion cards</td><td>Shares and the new users they bring in.</td></tr>
+</table>
+
+<h2>8. Risks and decisions</h2>
+<table>
+  <tr><th style="width:28%">Risk</th><th style="width:9%">Level</th><th>What to do</th></tr>
+  <tr><td>Fewer people compete because there is no cash</td><td><span class="tag mod">Medium</span></td><td>This is partly the aim. Make the first month&rsquo;s rewards feel real, and give top-10 honours so more than three people feel rewarded.</td></tr>
+  <tr><td>Nothing worth spending on at the start</td><td><span class="tag drop">High</span></td><td>Launch with at least four rewards and release new Vault sets weekly.</td></tr>
+  <tr><td>Rewards that need staff time every week</td><td><span class="tag mod">Medium</span></td><td>Slots (Theme Setter, Word of the Day, Question Master) are reviewed by you. Keep them to one a week each, from approved lists.</td></tr>
+  <tr><td>Wrong or poor Question Master submissions</td><td><span class="tag mod">Medium</span></td><td>Review every one before it goes live; one a week per person.</td></tr>
+  <tr><td>Backlash from regular winners who expected cash</td><td><span class="tag mod">Medium</span></td><td>Announce early, explain the reason (the app is for learning), pay the last cash week on time.</td></tr>
+  <tr><td>Legal wording</td><td><span class="tag mod">Medium</span></td><td>Update the Terms and Privacy Policy; no cash value and no transfer must be stated clearly.</td></tr>
+</table>
+
+<h3>Decisions for you and your co-founder</h3>
+<ol>
+  <li><b>Option A or B for the cut-off week</b> (Section 6).</li>
+  <li><b>Top 3 or top 10?</b> I recommend top 10, with 10 / 6 / 6 / 3 gems. Fewer winners means fewer people feeling rewarded.</li>
+  <li><b>Should anyone earn gems for consistency</b> (for example, finishing every daily quest in a week), not only for rank? It rewards habit more than raw XP, but it could be farmed. I suggest waiting until you have seen the first month.</li>
+  <li><b>Which rewards go live first.</b> My suggestion is G1, G2, G3 and G6, then the rest.</li>
+  <li><b>Automatic or manual approval of gem awards</b> once the first few weeks look clean.</li>
+  <li><b>Will sponsors fund things?</b> A company could sponsor a Vault set or a themed week. This is a future option and does not affect the plan now.</li>
+</ol>
+
+<div class="box">
+  <div class="t">One number elsewhere is now out of date</div>
+  <p>The paid-plans document counts the ₦21,700 monthly prize cost and lists &ldquo;sponsored prizes&rdquo; as an income idea. After 1 January that cost disappears. I have left that document alone, as you asked; the figure can be corrected when you decide to.</p>
+</div>
+
+<p class="small">Sources: this document is based on the app as it is today (the leaderboard configuration, the prize and payout screens and the admin review pages) and the XP anti-farming system built in November. I did no outside research for it, and the gem amounts and prices are proposals to test, not measured figures.</p>
+
+</body>
+</html>

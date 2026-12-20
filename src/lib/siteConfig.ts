@@ -20,6 +20,10 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
+import { isGemEra } from './leaderboardConfig';
+
+/** Read when the page loads: before 28 Dec 2026 the cash weeks still run; after it, weekly rewards are gems. */
+const GEMS_LIVE = isGemEra();
 
 /**
  * Marketing-site content in one place: brand, contact, legal placeholders, footer
@@ -34,7 +38,7 @@ export const SITE = {
   /** Social profiles — none exist in the codebase yet. Add { label, href } entries to show them. */
   socials: [] as { label: string; href: string }[],
   legal: {
-    lastUpdated: '13 December 2026',
+    lastUpdated: '21 December 2026',
     // Anything in [[double brackets]] is highlighted on the legal pages as a to-do.
     companyName: 'Curi',
     registeredAddress: 'Lagos, Nigeria',
@@ -49,7 +53,7 @@ export const SITE = {
 export const NAV_LINKS = [
   { label: 'Features', href: '/#features' },
   { label: 'How it works', href: '/#how' },
-  { label: 'Prizes', href: '/#prizes' },
+  { label: 'Rewards', href: '/#prizes' },
 ] as const;
 
 export const FOOTER_COLUMNS = [
@@ -58,7 +62,7 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: 'Features', href: '/#features' },
       { label: 'How it works', href: '/#how' },
-      { label: 'Weekly prizes', href: '/#prizes' },
+      { label: 'Weekly rewards', href: '/#prizes' },
       { label: 'Watch the video', href: '/#video' },
     ],
   },
@@ -119,7 +123,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     features: [
       { icon: Flame, title: 'Streaks & shields', description: 'Show up daily to build a streak. Shields cover you on a busy day.' },
       { icon: Zap, title: 'XP, levels & quests', description: 'Earn XP for everything you do, level up, and finish daily quests.' },
-      { icon: Award, title: 'Badges', description: 'Collect badges on your pebble shelf as you hit milestones.' },
+      { icon: Award, title: 'Badges', description: 'Collect badges on your trophy shelf as you hit milestones.' },
       { icon: LineChart, title: 'Progress tracking', description: 'A weekly goal ring and streak calendar show how far you have come.' },
     ],
   },
@@ -132,7 +136,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { icon: Swords, title: 'Word Duel', description: 'Race a friend in a live 1v1 — pick the right word for the definition.' },
       { icon: CalendarCheck, title: 'Daily challenge', description: 'Five words, one try, the same for everyone. Share your score.' },
       { icon: Users, title: 'Friends & streak buddies', description: 'Add friends with a code, see a weekly board, and keep a shared streak.' },
-      { icon: Trophy, title: 'Global leaderboard & prizes', description: 'Rank against every learner. The top 3 each week win cash prizes.' },
+      { icon: Trophy, title: 'Global leaderboard & rewards', description: GEMS_LIVE ? 'Rank against every learner. The top 10 each week win gems to spend in the Gem Store.' : 'Rank against every learner. The top 3 each week win cash prizes. From 28 December the top 10 win gems instead.' },
     ],
   },
   {
@@ -159,5 +163,5 @@ export const HOW_IT_WORKS_STEPS: Step[] = [
   { icon: UserPlus, title: 'Sign up free', description: 'Create an account in seconds and pick your level and topics.' },
   { icon: BookOpen, title: 'Learn & earn XP', description: 'Do your daily word, fact and quiz. Every step earns XP and builds your streak.' },
   { icon: Swords, title: 'Play & climb', description: 'Duel friends, take the daily challenge, and rise up the leaderboard.' },
-  { icon: Trophy, title: 'Win weekly prizes', description: 'The top 3 learners each week are rewarded, then the board resets on Monday.' },
+  { icon: Trophy, title: GEMS_LIVE ? 'Win weekly gems' : 'Win weekly prizes', description: GEMS_LIVE ? 'The top 10 learners each week earn gems for the Gem Store, then the board resets on Monday.' : 'The top 3 learners each week are rewarded, then the board resets on Monday. From 28 December the top 10 win gems.' },
 ];

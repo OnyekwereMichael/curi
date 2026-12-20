@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curi paid plans: the plan for founders</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm;
+    @bottom-left { content: "Curi paid plans · founders' edition · 17 Dec 2026"; font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; } }
+  @page :first { margin-top: 0; @bottom-left { content: ""; } @bottom-right { content: ""; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10pt/1.55 'Segoe UI', Arial, sans-serif; color: #1C2B3A; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; letter-spacing: -0.4pt; }
+  h2 { font-size: 15pt; margin: 22pt 0 6pt; padding-bottom: 4pt; border-bottom: 2px solid #F2694D; letter-spacing: -0.2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  a { color: #B8412B; text-decoration: none; }
+  .cover { background: #1C2B3A; color: #F6F4EF; padding: 30mm 16mm 14mm; margin: 0 -16mm 10mm; min-height: 100mm; }
+  .cover .kicker { font-size: 9pt; letter-spacing: 2pt; text-transform: uppercase; color: #F2A190; margin-bottom: 10pt; }
+  .cover h1 { font-size: 30pt; color: #fff; }
+  .cover p { color: #D5DCE1; font-size: 11pt; max-width: 150mm; }
+  .cover .meta { margin-top: 20pt; font-size: 9pt; color: #9FB0BC; }
+  .box { border: 1px solid #E4DFD3; background: #FBFAF6; border-radius: 6px; padding: 9pt 11pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .box.key { border-color: #F2694D; background: #FFF4F0; }
+  .box.warn { border-color: #C7962E; background: #FFF9E8; }
+  .box.ok { border-color: #5E8C6A; background: #F0F7F1; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .box .t { font-weight: 700; margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 11pt; font-size: 8.8pt; line-height: 1.4; }
+  th { background: #1C2B3A; color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
+  td { padding: 5pt 6pt; border-bottom: 1px solid #E4DFD3; vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #FBFAF6; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 1pt 5pt; border-radius: 8px; white-space: nowrap; }
+  .keep { background: #DDEEDD; color: #2F6B3F; } .mod { background: #FFF0C9; color: #8A6410; }
+  .defer { background: #E6EAEE; color: #3E4C56; } .drop { background: #FADBD3; color: #A3341E; }
+  .new { background: #DCE8FA; color: #254E8F; } .have { background: #E8E2F5; color: #4B3A8A; }
+  .yes { color: #2F6B3F; font-weight: 700; text-align: center; }
+  .small { font-size: 8.5pt; color: #5B6A75; }
+  .pb { break-before: page; }
+  .plan { border: 1px solid #E4DFD3; border-radius: 8px; margin: 8pt 0 12pt; overflow: hidden; }
+  .plan .head { padding: 8pt 12pt; display: flex; justify-content: space-between; align-items: baseline; break-after: avoid; }
+  .plan.free .head { background: #E6EAEE; }
+  .plan.plus .head { background: #FFE3DB; } .plan.pro .head { background: #FFD2C5; } .plan.fam .head { background: #F7B7A4; }
+  .plan .head .name { font-size: 14pt; font-weight: 700; }
+  .plan .head .sub { font-size: 9pt; color: #3E4C56; }
+  .plan .head .price { font-size: 15pt; font-weight: 700; color: #B8412B; text-align: right; }
+  .plan .head .price span { display: block; font-size: 8pt; font-weight: 400; color: #5B6A75; }
+  .plan .body { padding: 6pt 12pt 8pt; }
+  .feat { display: grid; grid-template-columns: 9mm 1fr; gap: 0 6pt; padding: 7pt 0; border-bottom: 1px solid #EFEBE0; break-inside: avoid; }
+  .feat:last-child { border-bottom: 0; }
+  .feat .num { min-width: 8mm; height: 5.5mm; border-radius: 9px; background: #1C2B3A; color: #fff; font-size: 7.5pt; font-weight: 700; text-align: center; line-height: 5.5mm; margin-top: 1pt; }
+  .feat b.ft { font-size: 10.2pt; }
+  .feat p { margin: 2pt 0 0; font-size: 9pt; color: #2E3E4B; }
+  .feat ul { font-size: 9pt; color: #2E3E4B; margin: 2pt 0 3pt; padding-left: 13pt; }
+  .feat li { margin-bottom: 1pt; }
+  .feat .row { font-size: 8.7pt; color: #3E4C56; margin-top: 2pt; }
+  .feat .row i { font-style: normal; font-weight: 700; color: #B8412B; }
+  .includes { font-size: 8.8pt; color: #5B6A75; padding: 0 0 2pt; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5pt; margin: 6pt 0 10pt; }
+  .flow div { border: 1px solid #E4DFD3; border-radius: 6px; background: #FBFAF6; padding: 6pt 6pt; font-size: 8.3pt; line-height: 1.35; break-inside: avoid; }
+  .flow b { display: block; font-size: 8.8pt; color: #B8412B; margin-bottom: 2pt; }
+  code { font: 8.5pt Consolas, monospace; background: #F0EDE4; padding: 0 3pt; border-radius: 3px; }
+  ol.src { font-size: 8.3pt; line-height: 1.4; } ol.src li { margin-bottom: 3pt; word-break: break-word; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Founders&rsquo; edition · plain-English plan</div>
+  <h1>Curi paid plans</h1>
+  <p>How Curi can earn money without charging for the daily habit: three plans, nine sold features, and a student exam-prep product (Curi Study) at the centre. Every feature is listed, explained and costed, so two founders can decide quickly.</p>
+  <div class="meta">Prepared 17 December 2026 · Replaces the earlier drafts (kept in this folder as <code>-v1-long</code> and <code>-v2-focused</code>) · Planning only: no code has been written for this</div>
+</div>
+
+<h2 style="margin-top:0">1. The plan in one page</h2>
+
+<div class="box key">
+  <div class="t">The idea</div>
+  <p>Curi stays free for everything people already use daily: the word, the fact, the quiz, the games and the weekly cash prizes. Money comes from <b>three paid plans</b>, each built around one promise that a person can say out loud:</p>
+  <ul>
+    <li><b>Plus, ₦1,500 a month:</b> &ldquo;Learn with feedback and never lose your streak.&rdquo;</li>
+    <li><b>Pro (suggested name Scholar), ₦2,400 a month:</b> &ldquo;Prepare for my test or exam.&rdquo; This is where Curi Study lives.</li>
+    <li><b>Family, ₦4,500 a month:</b> &ldquo;Four people on Pro, plus Curi Kids for the little ones.&rdquo;</li>
+  </ul>
+  <p><b>New in this version: Curi Study.</b> Any student from Primary 5 to SS3, or anyone writing JAMB, WAEC or NECO, picks their class, subject and topic (or uploads their own notes), studies, then takes a quiz or timed mock test on Curi. Curi explains every answer, remembers their mistakes and tells them how ready they are. It is sold as a <b>Term Pass</b> that matches the school calendar.</p>
+</div>
+
+<h3>The plans at a glance</h3>
+<table>
+  <tr><th style="width:12%">Plan</th><th style="width:15%">Price</th><th style="width:20%">Who it is for</th><th>What you get (everything in the plan above, plus)</th></tr>
+  <tr><td><b>Free</b></td><td>₦0</td><td>Everyone</td><td>Daily word, fact, quiz, games, leaderboard and prizes, plus a small taste of each paid feature</td></tr>
+  <tr><td><b>Plus</b></td><td>₦1,500 / month</td><td>The daily learner</td><td>AI sentence coach · full Stories library · Streak Guard · Offline and data-saver mode</td></tr>
+  <tr><td><b>Pro</b></td><td>₦2,400 / month<br>₦6,500 Term Pass</td><td>Students, exam takers, quiz hosts</td><td><b>Curi Study</b> (any class, any topic) · <b>Exam tracks</b> (JAMB Use of English first) · Host tools for running your own quiz events</td></tr>
+  <tr><td><b>Family</b></td><td>₦4,500 / month</td><td>Parents with several children</td><td>4 seats on Pro · Curi Kids with a parent dashboard</td></tr>
+</table>
+<p class="small">Student prices: Plus ₦800 and Pro ₦1,300 a month with proof of enrolment. Yearly: Plus ₦15,000, Pro ₦24,000, Family ₦45,000.</p>
+
+<h3>Why this should work (three reasons)</h3>
+<ul>
+  <li><b>Each paid feature passes a simple test:</b> it protects something you built, saves you money or time, gives feedback you cannot get free, delivers a result with an end date, or lets you serve a group (Section 3).</li>
+  <li><b>It copies what works for Duolingo, adapted to Nigeria.</b> Subscriptions are about 87% of its revenue. The paid products are streak protection, an AI tutor tier, an exam (the Duolingo English Test) and a family plan [1][2][3]. Curi has the same four, aimed at a Nigerian student and parent.</li>
+  <li><b>Students and parents already spend on exam results.</b> Private tutoring is where Nigerian education money goes today [9], and about 2.24 million people registered for the 2026 JAMB UTME [10]. A defined goal with a test date is what people pay for.</li>
+</ul>
+
+<h2 class="pb">2. Every feature in one table</h2>
+<p>Status means: <span class="tag have">Built</span> already in the app, <span class="tag new">New</span> still to build. Effort: <b>S</b> about a week, <b>M</b> two to four weeks, <b>L</b> a month or more of one developer.</p>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:30%">Feature</th><th style="width:10%">Plan</th><th style="width:10%">Status</th><th style="width:8%">Effort</th><th>One-line description</th></tr>
+  <tr><td>F1</td><td>Daily word, fact and quiz</td><td>Free</td><td><span class="tag have">Built</span></td><td>–</td><td>Up to 3 words a day, one fact, a short quiz</td></tr>
+  <tr><td>F2</td><td>XP, quests, streaks</td><td>Free</td><td><span class="tag have">Built</span></td><td>–</td><td>2 shields and a free restore</td></tr>
+  <tr><td>F3</td><td>Save, review, dictionary</td><td>Free</td><td><span class="tag have">Built</span></td><td>–</td><td>Pouch, review status, collections, word lists</td></tr>
+  <tr><td>F4</td><td>Word Duel, Daily Challenge</td><td>Free</td><td><span class="tag have">Built</span></td><td>–</td><td>Realtime games, no limit</td></tr>
+  <tr><td>F5</td><td>Fact or Fiction</td><td>Free</td><td><span class="tag have">Built</span></td><td>–</td><td>Up to 100 players, voice chat, basic hosting</td></tr>
+  <tr><td>F6</td><td>Leaderboard, friends, cash prizes</td><td>Free</td><td><span class="tag have">Built</span></td><td>–</td><td>₦5,000 in weekly prizes</td></tr>
+  <tr><td>F7</td><td>Reminders and weekly recap</td><td>Free</td><td><span class="tag have">Built</span></td><td>–</td><td>Push and email</td></tr>
+  <tr><td>F8</td><td>Free tastes of paid features</td><td>Free</td><td><span class="tag new">New</span></td><td>S</td><td>3 coach checks a day, 1 story a week, 1 Study quiz a day, Kids sampler, 7-day Plus trial</td></tr>
+  <tr><td>P1</td><td>AI sentence coach</td><td>Plus</td><td><span class="tag new">New</span></td><td>M</td><td>Write a sentence with today&rsquo;s word; get a verdict and a better version</td></tr>
+  <tr><td>P2</td><td>Full Stories library</td><td>Plus</td><td><span class="tag have">Built</span> (demo)</td><td>S + content</td><td>All narrated story-videos; replaces the ₦1,200 Stories plan</td></tr>
+  <tr><td>P3</td><td>Streak Guard</td><td>Plus</td><td><span class="tag new">New</span></td><td>S</td><td>5 shields and one repair a month</td></tr>
+  <tr><td>P4</td><td>Offline and data-saver mode</td><td>Plus</td><td><span class="tag new">New</span></td><td>M</td><td>Download words, facts and stories; use no data</td></tr>
+  <tr><td>R1</td><td><b>Curi Study</b></td><td>Pro</td><td><span class="tag new">New</span></td><td>L</td><td>Choose class and topic or upload notes; quizzes, mock tests, explained answers, readiness score</td></tr>
+  <tr><td>R2</td><td>Exam tracks</td><td>Pro</td><td><span class="tag new">New</span></td><td>L (content)</td><td>JAMB Use of English first, then WAEC/NECO English and other subjects; certificate</td></tr>
+  <tr><td>R3</td><td>Host tools</td><td>Pro</td><td><span class="tag new">New</span></td><td>M</td><td>Private quiz rooms with your own questions, results export</td></tr>
+  <tr><td>M1</td><td>Four seats</td><td>Family</td><td><span class="tag new">New</span></td><td>M</td><td>Four people on Pro under one payment</td></tr>
+  <tr><td>M2</td><td>Curi Kids and parent dashboard</td><td>Family</td><td><span class="tag new">New</span></td><td>L</td><td>Words, tracing, videos and games for children, with parent controls</td></tr>
+  <tr><td>G1</td><td>Prepaid passes, no-card trial, vouchers, parent-pay links</td><td>All</td><td><span class="tag new">New</span></td><td>M</td><td>How people pay (Section 5)</td></tr>
+  <tr><td>G2</td><td>Sponsored prizes, referrals, streak rewards</td><td>Growth</td><td><span class="tag new">New</span></td><td>S each</td><td>Income and growth that need no paywall (Section 7)</td></tr>
+</table>
+
+<h2 class="pb">3. Every feature explained</h2>
+<p><b>The test.</b> A feature is only sold if a person can say yes to at least one: it <i>protects</i> something I built, <i>saves</i> me time or money, gives me <i>feedback</i> I cannot get free, delivers a <i>result</i> with an end date, or lets me <i>serve a group</i>.</p>
+
+<div class="plan free">
+  <div class="head"><div><div class="name">Free</div><div class="sub">The daily habit. Nothing here moves behind a paywall.</div></div><div class="price">₦0<span>forever</span></div></div>
+  <div class="body">
+    <div class="feat"><div class="num">F1–F7</div><div><b class="ft">Everything people use today</b>
+      <ul>
+        <li>Daily word (up to 3 a day), daily fact, daily quiz, XP, quests and streaks with 2 shields and the free restore</li>
+        <li>Saving words and facts, review (Review now, Learning, Mastered), collections, word lists, dictionary</li>
+        <li>Word Duel, Daily Challenge, Fact or Fiction (join or host a basic room, with voice chat)</li>
+        <li>Leaderboard, friends and weekly cash prizes. The rules are identical for payers; payers never win bigger prizes.</li>
+        <li>Reminders and the weekly recap email</li></ul></div></div>
+    <div class="feat"><div class="num">F8</div><div><b class="ft">A taste of every paid feature</b>
+      <ul>
+        <li>3 AI sentence checks a day · 1 story a week plus audio-only story mode · <b>1 five-question Study quiz a day</b> · a Kids sampler (5 words a week and one video)</li>
+        <li>A <b>7-day Plus trial with no card</b>, offered after a 3-day streak. It simply ends; nobody is charged by surprise.</li></ul>
+      <p class="row"><i>Why:</i> people buy what they have already tried and liked.</p></div></div>
+  </div>
+</div>
+
+<div class="plan plus">
+  <div class="head"><div><div class="name">Curi Plus</div><div class="sub">Learn with feedback and never lose your streak</div></div><div class="price">₦1,500<span>a month</span></div></div>
+  <div class="body">
+    <div class="feat"><div class="num">P1</div><div><b class="ft">AI sentence coach: 10 checks a day</b>
+      <p>After learning a word, the user writes their own sentence. The coach says if it is right, explains any mistake in one line and suggests a more natural version. Free users get 3 a day.</p>
+      <p class="row"><i>Why pay:</i> it turns reading into practice, with feedback a free app cannot give. <i>Cost:</i> about ₦0.32 a check on Claude Haiku 5.5 [11]. <i>Effort:</i> M.</p></div></div>
+    <div class="feat"><div class="num">P2</div><div><b class="ft">The full Stories library</b>
+      <p>Narrated, interactive story-videos with word highlighting and quiz moments. Free users get one sample story a week. This replaces the separate ₦1,200 Stories subscription, so there is one price, not two.</p>
+      <p class="row"><i>Why pay:</i> it is the one feature that feels like entertainment, which Nigerians already pay for (Spotify Nigeria is ₦1,600) [4]. <i>Effort:</i> S for access control; ongoing time to make stories. <i>Must fix first:</i> the narration voice (Section 10).</p></div></div>
+    <div class="feat"><div class="num">P3</div><div><b class="ft">Streak Guard</b>
+      <p>5 streak shields instead of 2, plus one streak repair a month after a missed day. Free users keep their 2 shields and free restore unchanged.</p>
+      <p class="row"><i>Why pay:</i> it protects what you built. Streak repair was Duolingo&rsquo;s very first paid product [2]. <i>Cost:</i> close to zero. <i>Effort:</i> S.</p></div></div>
+    <div class="feat"><div class="num">P4</div><div><b class="ft">Offline and data-saver mode</b>
+      <p>Download the day&rsquo;s words, facts and stories on Wi-Fi and use them with no data. Free users get audio-only story mode.</p>
+      <p class="row"><i>Why pay:</i> it saves money. A gigabyte costs roughly ₦430 to ₦800 [5], so a plan that cuts data use feels cheaper than it is. <i>Effort:</i> M (Curi is already an installable web app, so the foundation exists).</p></div></div>
+  </div>
+</div>
+
+<div class="plan pro">
+  <div class="head"><div><div class="name">Curi Pro <span class="small">(suggested name: Scholar)</span></div><div class="sub">Prepare for my test or exam</div></div><div class="price">₦2,400<span>₦6,500 Term Pass (3 months)</span></div></div>
+  <div class="body">
+    <div class="includes">Includes everything in Plus. The AI coach rises to 30 checks a day.</div>
+
+    <div class="feat"><div class="num">R1</div><div><b class="ft">Curi Study: prepare for any test or exam</b>
+      <p>For any student from Primary 5 to SS3, and anyone writing JAMB, WAEC, NECO or a school test. Students study however they like, then come to Curi to be quizzed and see where they stand.</p>
+      <div class="flow">
+        <div><b>1. Set a goal</b>Pick class (Primary 5–6, JSS1–3, SS1–3, exam), subject, topic and the test date</div>
+        <div><b>2. Choose a source</b>A ready-made topic quiz, or paste or photograph your own notes</div>
+        <div><b>3. Practise</b>Quick quiz, topic test, or a timed mock in the style of the real exam</div>
+        <div><b>4. Understand</b>Every answer explained: why it is right, why yours was wrong, one tip</div>
+        <div><b>5. Improve</b>Mistakes saved for spaced review; a readiness score and daily plan until test day</div>
+      </div>
+      <ul>
+        <li><b>Topic quizzes</b> come from a <i>reviewed question bank</i> that is stored, so they cost almost nothing to serve and can be unlimited.</li>
+        <li><b>Notes quizzes</b> are made by AI from the student&rsquo;s own pages, so the questions stay grounded in what they studied. A fair daily limit applies (5 a day).</li>
+        <li><b>Mock tests</b> are timed, with a score and a breakdown by topic.</li>
+        <li><b>Mistakes notebook</b> feeds the review system Curi already has, so weak points return until they are mastered.</li>
+        <li><b>Readiness score and study plan</b> count down to the test date and name the weakest topics.</li>
+        <li>Every question has a <b>&ldquo;report this question&rdquo;</b> button, and reported questions go to a human reviewer.</li></ul>
+      <p class="row"><i>Example:</i> a JSS2 student has a Civic Education test on Friday. On Tuesday they choose JSS2, Civic Education, Rights and Duties, and set Friday as the date. They take a 10-question quiz, see why they missed three, and on Thursday take a 20-minute mock. Curi shows 78% ready and names one weak topic.</p>
+      <p class="row"><i>Why pay:</i> a clear result with an end date, which is what parents and students already pay tutors for [9]. A parent can see the plan is working. <i>Cost:</i> about ₦1.50 for a notes quiz; reviewed-bank quizzes have no AI cost. <i>Effort:</i> L (about 6–8 weeks for the first version); the content is the real work.</p></div></div>
+
+    <div class="feat"><div class="num">R2</div><div><b class="ft">Exam tracks, starting with JAMB Use of English</b>
+      <p>A structured programme for a named exam: topic lessons, past-question-style practice, timed CBT-style mocks, mistakes added to the review list, and a <b>completion certificate</b> students can share. English comes first because it suits Curi&rsquo;s vocabulary strength, and Use of English is required of every UTME candidate. WAEC and NECO English follow, then other subjects in waves chosen by demand.</p>
+      <p class="row"><i>Why pay:</i> it is an annual, motivated market: about 2.24 million UTME candidates in 2026, up 10.5% [10]. Competing JAMB apps cost about ₦1,400–2,800 a month [10], so Curi must match them on quality. <i>Cost:</i> very low to serve. <i>Effort:</i> L, mostly writing and checking questions (my assumption: ₦150,000–600,000 for the first track, get quotes).</p></div></div>
+
+    <div class="feat"><div class="num">R3</div><div><b class="ft">Host tools for Fact or Fiction</b>
+      <p>Private rooms with your own question packs (a class, a church youth group, an office quiz night), saved results and export. Up to 30 players. Players always join free. Also sold alone at ₦1,000–3,000 an event. Teachers can use it for class revision, which is also a way to reach students.</p>
+      <p class="row"><i>Why pay:</i> it solves a real job (run a quiz tonight) and every event brings new free players. <i>Effort:</i> M. Voice suits small rooms only (Section 10).</p></div></div>
+  </div>
+</div>
+
+<div class="plan fam">
+  <div class="head"><div><div class="name">Curi Family</div><div class="sub">Four people on Pro, plus Curi Kids</div></div><div class="price">₦4,500<span>a month</span></div></div>
+  <div class="body">
+    <div class="feat"><div class="num">M1</div><div><b class="ft">Four seats on Pro</b>
+      <p>Four people, each with their own account, streak and progress, under one payment. AI limits are shared (60 coach checks a day across the family). A parent with children in JSS2 and SS1 gets Study for both.</p>
+      <p class="row"><i>Why pay:</i> about ₦1,125 a person, less than one Plus plan. Spotify Nigeria prices its Family plan the same way (₦2,500 against ₦1,600) [4]. <i>Effort:</i> M.</p></div></div>
+    <div class="feat"><div class="num">M2</div><div><b class="ft">Curi Kids with a parent dashboard</b>
+      <p>A separate, safe space for children about 3 to 10 (Primary 5 and up move on to Study). Up to 3 child profiles.</p>
+      <ul>
+        <li><b>Word Garden:</b> a new word with a picture, tap-to-hear audio in a Nigerian-English voice and a simple example</li>
+        <li><b>Trace It:</b> finger-tracing of letters and words with stars</li>
+        <li><b>Say It:</b> repeat-after-me, with playback of their own voice</li>
+        <li><b>Watch:</b> 1–3 minute rhymes, mini-stories and word videos set in local life (jollof, danfo, harmattan)</li>
+        <li><b>Play:</b> matching, spelling bubbles, memory games</li>
+        <li><b>Parent corner:</b> progress, time limits, a weekly summary, downloads for offline use</li></ul>
+      <p class="row"><i>Safety rules:</i> 10-minute sessions with a finish line; no chat, ads, cash prizes or public leaderboards; nickname and avatar only; a parent gate before settings or billing; children&rsquo;s data kept apart from adult accounts.</p>
+      <p class="row"><i>Why pay:</i> safe, structured screen time that builds vocabulary. <i>Cost:</i> about ₦100–200 a child a month, mostly video delivery [12]. <i>Effort:</i> L (6–8 weeks), plus ₦0.8–2.5m cash for illustrations and videos (my assumption, get quotes). Kids can also be sold alone at ₦1,500 a month or ₦4,000 per school term.</p></div></div>
+  </div>
+</div>
+
+<div class="box warn">
+  <div class="t">Family waits for Kids; Study can go first</div>
+  <p>Without Kids, Family is only a four-seat discount, and Kids is the biggest and riskiest build. So the order is <b>Plus, then Pro with Study, then a Kids pilot, then Family</b> (Section 8). Study comes before Kids because it needs fewer unknowns: older users, text and quizzes rather than video and child-safety design.</p>
+</div>
+
+<h2 class="pb">4. How the plans compare</h2>
+<table>
+  <tr><th style="width:38%">Feature</th><th style="width:14%">Free</th><th style="width:14%">Plus</th><th style="width:14%">Pro</th><th>Family</th></tr>
+  <tr><td>Daily word, fact, quiz, review, games, prizes</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>AI sentence coach</td><td class="n">3 a day</td><td class="n">10 a day</td><td class="n">30 a day</td><td class="n">60, shared</td></tr>
+  <tr><td>Stories</td><td class="n">1 a week</td><td class="n">full library</td><td class="n">full library</td><td class="n">full library</td></tr>
+  <tr><td>Streak Guard</td><td class="n">2 shields</td><td class="n">5 + 1 repair</td><td class="n">5 + 1 repair</td><td class="n">5 + 1 repair</td></tr>
+  <tr><td>Offline and data-saver</td><td class="n">audio-only</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td><b>Curi Study</b> (topic quizzes, notes quizzes, mocks, readiness)</td><td class="n">1 short quiz a day</td><td class="n">1 short quiz a day</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>Exam tracks and certificate</td><td></td><td></td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>Host tools</td><td></td><td></td><td class="n">30 players</td><td class="n">30 players</td></tr>
+  <tr><td>Seats</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">4</td></tr>
+  <tr><td>Curi Kids and parent dashboard</td><td class="n">sampler</td><td class="n">sampler</td><td class="n">sampler</td><td class="n">3 child profiles</td></tr>
+</table>
+
+<h3>What we deliberately left out</h3>
+<table>
+  <tr><th style="width:30%">Idea</th><th style="width:11%">Decision</th><th>Reason</th></tr>
+  <tr><td>Unlimited Word Duels</td><td><span class="tag drop">Dropped</span></td><td>There is no limit today; adding one only to sell it breaks the rule that free stays free.</td></tr>
+  <tr><td>Ads, or &ldquo;pay to remove ads&rdquo;</td><td><span class="tag drop">No</span></td><td>Ads were about 7% of Duolingo&rsquo;s revenue and only at tens of millions of daily users [1]. At our size they pay almost nothing and hurt trust.</td></tr>
+  <tr><td>Pronunciation coach</td><td><span class="tag defer">Later</span></td><td>The most expensive feature per use (about ₦2–4 an attempt on a server) and hard to get right.</td></tr>
+  <tr><td>&ldquo;Say it better&rdquo; (polish my email or CV line)</td><td><span class="tag defer">Later</span></td><td>Good for job seekers, but off the student focus. Cheap to add later on the coach&rsquo;s engine.</td></tr>
+  <tr><td>Local-language bridge, story series, 30-day challenges</td><td><span class="tag defer">Later</span></td><td>Need native reviewers or much more content. Add when the first plans prove demand.</td></tr>
+  <tr><td>Themes, badges, 5 words a day, notes archive, insights</td><td><span class="tag mod">Free extras</span></td><td>Cheap, but nobody pays for them alone. Give them to Plus users quietly; keep them off the paywall.</td></tr>
+  <tr><td>Sponsored word of the day, schools plan, WhatsApp delivery, rewarded ads</td><td><span class="tag defer">Later</span></td><td>Wait for audience size or proof of demand.</td></tr>
+</table>
+
+<h2>5. Prices and how people pay</h2>
+<table>
+  <tr><th>Plan</th><th class="n">30 days</th><th class="n">3 months</th><th class="n">Yearly</th><th class="n">Student, monthly</th><th>Why this number</th></tr>
+  <tr><td><b>Plus</b></td><td class="n">₦1,500</td><td class="n">₦4,000</td><td class="n">₦15,000</td><td class="n">₦800</td><td>Just under Spotify&rsquo;s ₦1,600; student matches its ₦800 [4]</td></tr>
+  <tr><td><b>Pro</b></td><td class="n">₦2,400</td><td class="n"><b>₦6,500 Term Pass</b></td><td class="n">₦24,000</td><td class="n">₦1,300<br><span class="small">Student term ₦3,500</span></td><td>Under ₦2,500, where Paystack drops its extra ₦100 fee [6]; in line with JAMB apps [10]</td></tr>
+  <tr><td><b>Family</b></td><td class="n">₦4,500</td><td class="n">₦12,000</td><td class="n">₦45,000</td><td class="n">–</td><td>About ₦1,125 a person</td></tr>
+</table>
+<ul>
+  <li><b>The Term Pass.</b> Nigerian schools run on three terms, and exams come at the end of them. A 3-month Pro pass has a start, an end and a goal, which suits how people buy education [9]. It doubles as the &ldquo;JAMB season pass&rdquo;.</li>
+  <li><b>Prepaid passes with optional auto-renew.</b> Paystack subscriptions only renew cards and Direct Debit [6], but bank transfer is the most-used payment method in Nigeria [5]. A prepaid pass works for everyone; renewal is a bonus.</li>
+  <li><b>Parent-pay link.</b> Most students under 18 do not have cards. A student taps &ldquo;ask a parent&rdquo; and a payment link or gift pass goes to the parent by WhatsApp or SMS. This is likely to matter more than any price test.</li>
+  <li><b>Vouchers.</b> Prepaid codes sold by agents and campus ambassadors (15–20% margin, my assumption) reach people without cards.</li>
+  <li><b>One-off items</b> for people who will not subscribe: themed word pack ₦1,000–2,000, shield pack ₦300–500, host event ₦1,000–3,000.</li>
+  <li>Test two Plus prices (₦1,500 and ₦2,000) on different groups in the first month. Rates use about ₦1,396 per dollar [13]; many costs are in dollars, so review prices every six months.</li>
+</ul>
+
+<h2 class="pb">6. When to show the upgrade offer</h2>
+<p>Duolingo shows its offer in about seven places, each at a moment of need [3], and it is criticised when it pushes too hard [3]. We do the same, at most once a session, and never before the free daily loop is finished.</p>
+<table>
+  <tr><th style="width:42%">Moment</th><th style="width:16%">Offer</th><th>What the screen says</th></tr>
+  <tr><td>3rd free sentence check of the day used</td><td>Plus</td><td>&ldquo;You&rsquo;re on a roll. Plus gives you 10 checks a day.&rdquo;</td></tr>
+  <tr><td>Shields used up and a missed day would break the streak</td><td>Plus</td><td>&ldquo;Protect your 23-day streak.&rdquo;</td></tr>
+  <tr><td>Finished the free weekly story</td><td>Plus</td><td>&ldquo;Watch the next story now.&rdquo;</td></tr>
+  <tr><td>Taps download, or the connection is slow</td><td>Plus</td><td>&ldquo;Save today&rsquo;s words and stories. No data needed.&rdquo;</td></tr>
+  <tr><td>Finishes the free daily Study quiz</td><td>Pro</td><td>&ldquo;Test coming up? Take a full topic quiz and a mock.&rdquo;</td></tr>
+  <tr><td>Student enters a test or exam date</td><td>Pro Term Pass</td><td>&ldquo;Get ready for 14 March. See your readiness score.&rdquo;</td></tr>
+  <tr><td>Student has no card</td><td>Parent-pay link</td><td>&ldquo;Ask a parent to unlock Study.&rdquo;</td></tr>
+  <tr><td>Creates a private room</td><td>Pro</td><td>&ldquo;Run your own quiz night with Host tools.&rdquo;</td></tr>
+  <tr><td>Parent invites a second child or sibling</td><td>Family</td><td>&ldquo;Add up to 4 people for less than one Plus plan.&rdquo;</td></tr>
+</table>
+
+<h2>7. Other income, kept small</h2>
+<table>
+  <tr><th style="width:26%">Source</th><th>How it works</th><th style="width:18%">Priority</th></tr>
+  <tr><td><b>Sponsored prizes and brand weeks</b></td><td>A company funds the weekly prize or a challenge week; airtime and data prizes suit Nigeria. It offsets the ₦5,000 weekly prize bill (about ₦21,700 a month). Needs a legal check on prizes.</td><td><span class="tag keep">First</span></td></tr>
+  <tr><td><b>Referrals and streak rewards</b></td><td>Invite a friend and both get days of Plus; long streaks earn a free week. Reuse the existing anti-fraud checks.</td><td><span class="tag keep">First</span></td></tr>
+  <tr><td><b>Teachers and schools</b></td><td>Host tools let a teacher run revision for a class. If teachers adopt it, a school plan with custom lists and progress tracking becomes a tested idea, not a guess.</td><td><span class="tag defer">Later</span></td></tr>
+  <tr><td><b>Ads</b></td><td>Not recommended.</td><td><span class="tag drop">No</span></td></tr>
+</table>
+
+<h2 class="pb">8. Build order</h2>
+<p>Earn first from things that need no paywall, launch the cheapest plan, then add one big feature at a time. Do not start a phase until the previous one meets its gate.</p>
+<table>
+  <tr><th style="width:15%">Phase</th><th style="width:42%">Build</th><th>Gate to continue</th></tr>
+  <tr><td><b>0. Foundations</b><br><span class="small">weeks 0–3</span></td><td>Check how many users return after 7 and 30 days. Paystack live keys. One system that knows who has paid for what (replaces the Stories-only table). Prepaid passes, no-card trial, parent-pay link, vouchers. <b>Switch Stories narration to the official Azure voice service</b> and move story media to private links. Legal and tax check. In parallel: sponsored prizes and referrals.</td><td>A test payment, renewal and refund work end to end by card, Direct Debit and transfer. Return rates are healthy enough to charge for. First sponsor conversation held.</td></tr>
+  <tr><td><b>1. Plus</b><br><span class="small">weeks 3–8</span></td><td>P1 coach (capped, with an abuse filter), P2 Stories folded in, P3 Streak Guard, P4 offline mode, the 7-day trial, the price test. <b>Start writing Study content now</b>, since it is the longest job.</td><td>At least 10% of people who see the paywall start checkout; about 3% of active users pay; 60%+ of payers still paying after 30 days; AI cost under 8% of Plus revenue.</td></tr>
+  <tr><td><b>2. Pro and Curi Study</b><br><span class="small">weeks 8–20</span></td><td>R1 Study first for English (class topics and JAMB Use of English), with notes quizzes, mocks, mistakes notebook and readiness score. R2 JAMB Use of English track and certificate. R3 host tools. Pilot with 50–100 students first, through a school, a tutor or campus ambassadors. Then add subjects in waves (for example WAEC English, Maths, Biology), each with a paid teacher reviewer.</td><td>Pilot students finish at least 3 quizzes a week; they say it helped them; at least 15% of Plus users move to Pro within 60 days; reported-question rate stays low.</td></tr>
+  <tr><td><b>3. Kids pilot, then Family</b><br><span class="small">weeks 20–32</span></td><td>M2 Curi Kids for 30–50 invited parents (one age band, about 120 words, tracing, 12 videos, parent gate). Then launch Family with M1 four seats.</td><td>40% of pilot children active in week 4; at least 25% of parents willing to pay; legal review of children&rsquo;s data done.</td></tr>
+  <tr><td><b>4. Only if demanded</b></td><td>Pronunciation scoring, Say it better, story series, local-language bridge, schools plan.</td><td>Case by case.</td></tr>
+</table>
+
+<h2>9. The money</h2>
+<h3>What each plan leaves per payer per month</h3>
+<table>
+  <tr><th>Plan</th><th class="n">Price</th><th class="n">VAT 7.5% (assumed)</th><th class="n">Paystack fee</th><th class="n">Serve cost: typical</th><th class="n">Left: typical</th><th class="n">Serve cost: heavy</th><th class="n">Left: heavy</th></tr>
+  <tr><td>Plus</td><td class="n">₦1,500</td><td class="n">₦105</td><td class="n">₦23</td><td class="n">₦80</td><td class="n"><b>₦1,292 (86%)</b></td><td class="n">₦450</td><td class="n">₦922 (61%)</td></tr>
+  <tr><td>Pro</td><td class="n">₦2,400</td><td class="n">₦167</td><td class="n">₦36</td><td class="n">₦500</td><td class="n"><b>₦1,697 (71%)</b></td><td class="n">₦1,000</td><td class="n">₦1,197 (50%)</td></tr>
+  <tr><td>Family</td><td class="n">₦4,500</td><td class="n">₦314</td><td class="n">₦168</td><td class="n">₦1,400</td><td class="n"><b>₦2,618 (58%)</b></td><td class="n">₦3,000</td><td class="n">₦1,018 (23%)</td></tr>
+</table>
+<p class="small">All serve costs are my estimates. Study keeps costs low because topic quizzes come from a stored, reviewed bank; only notes quizzes (about ₦1.50 each) and extra explanations use AI. Heavy cases assume users hit every daily cap. AI prices are from the provider&rsquo;s page [11]; video delivery from Cloudflare&rsquo;s [12].</p>
+
+<div class="box">
+  <div class="t">Break-even</div>
+  <p>With fixed costs of about ₦150,000 a month (a placeholder: please replace with your real figure) plus ₦21,700 in prizes, and about ₦1,500 left per payer, you need about <b>115 payers</b>. At 2–4% of active users paying (the typical freemium range is about 2% [7]), that is roughly <b>3,000–6,000 monthly active users</b>. Check this against your real user count first. It tells you whether the next job is building plans or finding more users.</p>
+</div>
+
+<h2 class="pb">10. Risks and decisions</h2>
+<h3>Main risks</h3>
+<table>
+  <tr><th style="width:26%">Risk</th><th style="width:9%">Level</th><th>What to do</th></tr>
+  <tr><td>Wrong answers in Study quizzes. AI can state false things confidently, and school subjects such as Maths and Science are the hardest to get right.</td><td><span class="tag drop">High</span></td><td>Launch with English. Serve topic quizzes from a reviewed bank, not live AI. Ground notes quizzes in the student&rsquo;s own text. Add a &ldquo;report this question&rdquo; button and pay teachers to review each new subject. Show the source for each answer where possible.</td></tr>
+  <tr><td>Student accounts are children&rsquo;s data. Under Nigeria&rsquo;s Data Protection Act a child is anyone under 18, and parental consent is the default [8].</td><td><span class="tag drop">High</span></td><td>Lawyer review before launch; a parent-consent step at sign-up for under-18s; collect the minimum data; easy deletion. This affects Study as well as Kids. Law-firm summaries are what I found, so confirm with counsel.</td></tr>
+  <tr><td>Stories narration uses an unofficial Microsoft Edge voice route with no commercial terms [14]</td><td><span class="tag drop">High</span></td><td>Move to the official Azure Speech service, which also offers Nigerian-English voices, before charging for Stories.</td></tr>
+  <tr><td>Exam content copyright and accuracy</td><td><span class="tag mod">Medium</span></td><td>Write original questions in the style of past papers, or license them. Never copy past papers wholesale. Check the current syllabus for each exam.</td></tr>
+  <tr><td>Competition from free tools and cheap JAMB apps</td><td><span class="tag mod">Medium</span></td><td>Compete on explanations, the readiness score, mistakes review and the parent-pay link, not on the number of questions.</td></tr>
+  <tr><td>Host rooms and voice</td><td><span class="tag mod">Medium</span></td><td>Voice connects every player to every other, so it suits small rooms. Keep voice for hosts and small groups in paid rooms, or move to a media server if Host tools sell.</td></tr>
+  <tr><td>Payment reliability and dollar costs</td><td><span class="tag mod">Medium</span></td><td>Keep a second payment provider and a manual way to grant access. Review prices every six months and keep a 15% margin buffer.</td></tr>
+  <tr><td>Fraud in referrals, vouchers and student plans</td><td><span class="tag mod">Medium</span></td><td>Reuse the XP anti-farming checks; rate-limit redemptions; require a verified email.</td></tr>
+</table>
+
+<h3>Decisions for the founders</h3>
+<ol>
+  <li><b>How many monthly active users do we have, and how many return after 7 and 30 days?</b> This sets how fast to move.</li>
+  <li><b>Which exams and subjects first?</b> I recommend English only at launch (class English and JAMB Use of English), then add subjects by demand.</li>
+  <li><b>Who writes and checks the questions?</b> Teachers on a per-question-set fee, or a content partner. This is the real limit on Pro, more than code.</li>
+  <li><b>Is the business VAT-registered, and are prices VAT-inclusive?</b> It moves every margin by about 7%.</li>
+  <li><b>How do we verify students for the student price?</b> School email, ID upload, or an ambassador code.</li>
+  <li><b>Refunds on prepaid passes.</b> In practice this becomes &ldquo;turn off auto-renew&rdquo;.</li>
+  <li><b>Plan names.</b> I suggest Plus, Scholar and Family. &ldquo;Family&rdquo; tells a parent why to buy; &ldquo;Max&rdquo; reads only as &ldquo;most expensive&rdquo;.</li>
+</ol>
+
+<div class="box warn">
+  <div class="t">What I could not verify</div>
+  <p>Duolingo&rsquo;s Naira price; whether Duolingo Max is being discontinued (my sources disagree); breakdowns of what paying users buy in Quizlet, Babbel or Headspace; Paystack&rsquo;s recurring-payment fee line; what Nigerian parents and students will pay for a study app; current WAEC, NECO and JAMB syllabus details; and the cost of reviewing questions by subject. Treat related numbers as planning assumptions and test prices with real users.</p>
+</div>
+
+<h2 class="pb">Sources</h2>
+<p class="small">Accessed 16–17 December 2026. Search results were read as summaries; check the original pages before making decisions on figures marked as estimates.</p>
+<ol class="src">
+  <li>Founder research notes on Duolingo&rsquo;s Q3 2026 results (subscriptions about $270M of $309M, ads $20.8M, English Test $9.9M, about 13.1M payers, 64.9M daily users, in-app purchase revenue down 38%), which cite Zacks, INDmoney and Quartr. Not re-checked against Duolingo&rsquo;s filing.</li>
+  <li>RevenueCat Sub Club interview with Duolingo&rsquo;s former product chief, <a href="https://www.revenuecat.com/blog/growth/cem-kansu-duolingo-sub-club-podcast-2026">Cem Kansu</a> (streak repair as the first paid product; risk of locking learning behind a paywall; secondhand summary). Also <a href="https://www.fool.com/investing/2026/03/01/duolingos-freemium-model-faces-its-biggest-test">Motley Fool on Duolingo&rsquo;s freemium model</a> and <a href="https://www.pcworld.com/article/2924235/duolingo-got-easier-when-i-paid-for-it-that-was-the-problem.html">PCWorld</a>.</li>
+  <li><a href="https://www.nasdaq.com/articles/duolingos-pushy-paywall-play-smart-or-risky">Duolingo&rsquo;s pushy paywall play</a> (Nasdaq/Zacks); <a href="https://adplist.substack.com/p/how-duolingo-pushes-users-from-freemium">How Duolingo pushes users from freemium</a> (about seven entry points to its paid plan).</li>
+  <li>Spotify prices in Nigeria: <a href="https://awajis.com/?p=55892">awajis.com</a> (Individual ₦1,600, Student ₦800, Family ₦2,500); <a href="https://techcabal.com/2026/05/25/spotify-on-nigerias-streaming-economy/">TechCabal, 25 May 2026</a>.</li>
+  <li>Data and payment habits: <a href="https://nairametrics.com/2025/01/14/tariff-increase-cost-of-data-in-nigeria-ghana-south-africa-and-kenya-compared/">Nairametrics, Jan 2025</a> (data price per GB); <a href="https://techpoint.africa/insight/bank-transfers-nigeria/">Techpoint Africa</a> and <a href="https://techcabal.com/2024/12/27/everyone-does-transfers/">TechCabal, Dec 2024</a> (bank transfer about 52% of payments).</li>
+  <li>Paystack: <a href="https://support.paystack.com/en/articles/2130306">transaction pricing</a> (1.5% + ₦100, waived under ₦2,500); <a href="https://paystack.com/docs/v2/payments/recurring">recurring payments</a> (card and Direct Debit only).</li>
+  <li>Freemium conversion benchmark: <a href="https://adapty.io/blog/freemium-to-premium-conversion-techniques">Adapty</a> (median about 2.18%).</li>
+  <li>Data protection and children: <a href="https://fpf.org/blog/nigerias-new-data-protection-act-explained/">Future of Privacy Forum</a>; <a href="https://aluko-oyebode.com/insights/child-data-protection-in-nigeria/">Aluko &amp; Oyebode</a> (law-firm summaries; confirm with a lawyer).</li>
+  <li>Edtech and parents: <a href="https://techcabal.com/2025/03/12/why-nigerian-edtech-startups-fail/">TechCabal, Mar 2025</a>; <a href="https://techcabal.com/2025/10/09/5-educational-apps-to-use-instead-of-private-tutors-in-nigeria/">TechCabal, Oct 2025</a> (private tutoring as the main spend); uLesson price cut, <a href="https://techpoint.africa/2024/02/20/ulesson-halves-educational-subscription-fees-nigeria/">Techpoint Africa, Feb 2024</a>.</li>
+  <li>JAMB 2026: <a href="https://nairametrics.com/2026/03/02/2026-utme-jamb-registers-over-2-24-million-candidates-see-top-10-states/">Nairametrics, 2 Mar 2026</a> (2,243,816 UTME candidates). JAMB-prep app prices (US-dollar App Store listings): <a href="https://apps.apple.com/app/id1611388586">Lawvee</a>, <a href="https://apps.apple.com/app/id6474943490">ExamVaults</a>.</li>
+  <li>Claude API pricing: <a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview">Claude Haiku 5.5 overview</a> ($0.10 input / $0.50 output per million tokens).</li>
+  <li>Video delivery: <a href="https://developers.cloudflare.com/stream/pricing/">Cloudflare Stream pricing</a>.</li>
+  <li>Exchange rate: <a href="https://www.withinnigeria.com/2026/12/11/dollar-to-naira-today-december-11-2026-official-cbn-and-black-market-rates/">Within Nigeria, 11 Dec 2026</a>.</li>
+  <li>Speech: <a href="https://azure.microsoft.com/en-us/pricing/details/speech/">Azure Speech pricing</a>; Edge Read Aloud and commercial use, <a href="https://learn.microsoft.com/answers/a/12839267">Microsoft Q&amp;A</a>.</li>
+  <li>Internal: <i>Curi paid features and Curi Plus plan</i> (14 Dec 2026); <code>docs/STORIES_BILLING.md</code>; earlier drafts of this document.</li>
+</ol>
+
+</body>
+</html>

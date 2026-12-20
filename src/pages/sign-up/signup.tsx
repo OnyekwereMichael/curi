@@ -2,12 +2,20 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { Eye, EyeOff, X } from 'lucide-react';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { Eye, EyeOff } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/superbase';
 import { markFreshSignup } from '../../lib/pendingOnboarding';
 import { friendlyAuthError } from '../../lib/authErrors';
+import {
+    AuthShell,
+    AuthMascot,
+    AuthHeadline,
+    AuthField,
+    AuthButton,
+    AuthAlert,
+    GoogleMark,
+} from '../../components/auth/AuthKit';
 
 export function SignupScreen() {
     const navigate = useNavigate();
@@ -108,136 +116,111 @@ export function SignupScreen() {
         // On success, the browser redirects away — no further action needed here.
     }
 
+    // The otter reacts to the name being typed (only once it is a valid name).
+    const nameOk = formik.values.name.trim().length >= 2 && !formik.errors.name;
+    const firstName = formik.values.name.trim().split(/\s+/)[0];
+    const bubble = formError
+        ? "Oops, something's off. Check the details?"
+        : nameOk
+            ? `${firstName}! I like that name.`
+            : "Hi, I'm Curi! What's your name?";
+    const mood = formError ? 'curious' : nameOk ? 'excited' : 'waving';
+
     return (
-        <div className="min-h-screen bg-paper flex flex-col font-ui text-ink">
-            {/* Minimal Header */}
-            <header className="p-6 flex items-center justify-between max-w-lg mx-auto w-full">
-                <Link to="/" className="font-display font-semibold text-xl text-ink tracking-tight">
-                    Curi
-                </Link>
-                <button
-                    onClick={() => navigate(-1)}
-                    className="p-2 text-faded-ink hover:text-ink transition-colors rounded-full hover:bg-ink/5"
-                    aria-label="Go back"
-                >
-                    <X size={24} />
-                </button>
-            </header>
+        <AuthShell label="Let's get you set up" onClose={() => navigate(-1)}>
+            <AuthMascot mood={mood} message={bubble} />
+            <AuthHeadline
+                before="Let's get you"
+                accent="started"
+                sub="Your first word is waiting. It takes a minute."
+            />
 
-            {/* Main Content */}
-            <main className="flex-1 flex flex-col justify-center items-center px-6 pb-20">
-                <div className="w-full max-w-md">
-                    {/* Headline Block */}
-                    <div className="text-center mb-8">
-                        <h1 className="font-display text-3xl font-bold text-ink mb-2">Create your account</h1>
-                        <p className="text-faded-ink text-sm">Your first word is waiting.</p>
-                    </div>
+            {/* Form-level error banner */}
+            <AnimatePresence>
+                {formError && <AuthAlert>{formError}</AuthAlert>}
+            </AnimatePresence>
 
-                    {/* Form-level error banner */}
-                    {formError && (
-                        <div className="mb-6 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-                            {formError}
-                        </div>
-                    )}
+            {/* Google Sign Up */}
+            <AuthButton
+                variant="ghost"
+                onClick={handleGoogleSignUp}
+                isLoading={googleLoading}
+                type="button"
+            >
+                <GoogleMark />
+                Continue with Google
+            </AuthButton>
 
-                    {/* Google Sign Up */}
-                    <Button
-                        variant="secondary"
-                        className="w-full mb-6"
-                        onClick={handleGoogleSignUp}
-                        isLoading={googleLoading}
-                        type="button"
-                    >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-                        </svg>
-                        Continue with Google
-                    </Button>
+            {/* Divider */}
+            <div className="au-or"><span className="au-mono">or</span></div>
 
-                    {/* Divider */}
-                    <div className="relative flex items-center py-5 mb-2">
-                        <div className="flex-grow border-t border-ink/10"></div>
-                        <span className="flex-shrink-0 mx-4 text-faded-ink text-sm">or</span>
-                        <div className="flex-grow border-t border-ink/10"></div>
-                    </div>
+            {/* Email/Password Form */}
+            <form onSubmit={formik.handleSubmit} className="au-form" noValidate>
+                <AuthField
+                    label="Name"
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="Jane Doe"
+                    maxLength={50}
+                    autoComplete="name"
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.name}
+                    error={formik.errors.name}
+                    touched={formik.touched.name}
+                />
 
-                    {/* Email/Password Form */}
-                    <form onSubmit={formik.handleSubmit} className="flex flex-col gap-5">
-                        <div className="grid grid-cols-2 gap-4">
-                            <Input
-                                label="Name"
-                                id="name"
-                                name="name"
-                                type="text"
-                                placeholder="Jane Doe"
-                                maxLength={50}
-                                onChange={formik.handleChange}
-                                onBlur={formik.handleBlur}
-                                value={formik.values.name}
-                                error={formik.errors.name}
-                                touched={formik.touched.name}
-                            />
+                <AuthField
+                    label="Email"
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.email}
+                    error={formik.errors.email}
+                    touched={formik.touched.email}
+                />
 
-                            <Input
-                                label="Email"
-                                id="email"
-                                name="email"
-                                type="email"
-                                placeholder="you@example.com"
-                                onChange={formik.handleChange}
-                                onBlur={formik.handleBlur}
-                                value={formik.values.email}
-                                error={formik.errors.email}
-                                touched={formik.touched.email}
-                            />
-                        </div>
-
-                        <Input
-                            label="Password"
-                            id="password"
-                            name="password"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="••••••••"
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                            value={formik.values.password}
-                            error={formik.errors.password}
-                            touched={formik.touched.password}
-                            rightElement={
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="p-1.5 text-faded-ink hover:text-ink transition-colors rounded-lg hover:bg-ink/5 focus:outline-none"
-                                    aria-label={showPassword ? "Hide password" : "Show password"}
-                                >
-                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </button>
-                            }
-                        />
-
-                        <Button
-                            type="submit"
-                            isLoading={formik.isSubmitting}
-                            className="mt-2 w-full font-display"
+                <AuthField
+                    label="Password"
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="At least 8 characters"
+                    autoComplete="new-password"
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.password}
+                    error={formik.errors.password}
+                    touched={formik.touched.password}
+                    rightElement={
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="au-eye"
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
-                            {formik.isSubmitting ? "Creating account..." : "Create account"}
-                        </Button>
-                    </form>
+                            {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                        </button>
+                    }
+                />
 
-                    {/* Footer Links */}
-                    <div className="mt-8 text-center">
-                        <p className="text-sm text-ink mb-6">
-                            Already have an account? <Link to="/login" className="text-ember font-medium hover:underline">Log in</Link>
-                        </p>
-                        <p className="text-xs text-faded-ink leading-relaxed">
-                            By creating an account, you agree to our <Link to="/terms" className="underline hover:text-ink transition-colors">Terms</Link> and <Link to="/privacy" className="underline hover:text-ink transition-colors">Privacy Policy</Link>.
-                        </p>
-                    </div>
-                </div>
-            </main>
-        </div>
+                <AuthButton type="submit" isLoading={formik.isSubmitting} arrow>
+                    {formik.isSubmitting ? 'Creating account...' : 'Create account'}
+                </AuthButton>
+            </form>
+
+            {/* Footer Links */}
+            <p className="au-foot">
+                Already have an account? <Link to="/login" className="au-link">Log in</Link>
+            </p>
+            <p className="au-legal">
+                By creating an account, you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
+            </p>
+        </AuthShell>
     );
 }

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curi paid plans: research, pricing and build plan</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm;
+    @bottom-left { content: "Curi paid plans · working draft · 16 Dec 2026"; font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; } }
+  @page :first { margin-top: 0; @bottom-left { content: ""; } @bottom-right { content: ""; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10pt/1.55 'Segoe UI', Arial, sans-serif; color: #1C2B3A; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; letter-spacing: -0.4pt; }
+  h2 { font-size: 15pt; margin: 22pt 0 6pt; padding-bottom: 4pt; border-bottom: 2px solid #F2694D; letter-spacing: -0.2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+  h4 { font-size: 10pt; margin: 10pt 0 3pt; color: #3E4C56; text-transform: uppercase; letter-spacing: .5pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  a { color: #B8412B; text-decoration: none; }
+  .cover { background: #1C2B3A; color: #F6F4EF; padding: 34mm 16mm 16mm; margin: 0 -16mm 10mm; min-height: 112mm; }
+  .cover .kicker { font-size: 9pt; letter-spacing: 2pt; text-transform: uppercase; color: #F2A190; margin-bottom: 10pt; }
+  .cover h1 { font-size: 30pt; color: #fff; }
+  .cover p { color: #D5DCE1; font-size: 11pt; max-width: 150mm; }
+  .cover .meta { margin-top: 22pt; font-size: 9pt; color: #9FB0BC; }
+  .box { border: 1px solid #E4DFD3; background: #FBFAF6; border-radius: 6px; padding: 9pt 11pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .box.key { border-color: #F2694D; background: #FFF4F0; }
+  .box.warn { border-color: #C7962E; background: #FFF9E8; }
+  .box.ok { border-color: #5E8C6A; background: #F0F7F1; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .box .t { font-weight: 700; margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 11pt; font-size: 8.6pt; line-height: 1.4; }
+  th { background: #1C2B3A; color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
+  td { padding: 5pt 6pt; border-bottom: 1px solid #E4DFD3; vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #FBFAF6; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 1pt 5pt; border-radius: 8px; white-space: nowrap; }
+  .keep { background: #DDEEDD; color: #2F6B3F; } .mod { background: #FFF0C9; color: #8A6410; }
+  .defer { background: #E6EAEE; color: #3E4C56; } .drop { background: #FADBD3; color: #A3341E; }
+  .new { background: #DCE8FA; color: #254E8F; }
+  .tier-free { background:#E6EAEE } .tier-plus { background:#FFE3DB } .tier-pro { background:#FFD2C5 } .tier-max { background:#F7B7A4 }
+  .yes { color: #2F6B3F; font-weight: 700; text-align: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .small { font-size: 8.5pt; color: #5B6A75; }
+  .pb { break-before: page; }
+  .card { border: 1px solid #E4DFD3; border-radius: 6px; padding: 8pt 10pt; margin: 6pt 0 9pt; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card dl { margin: 4pt 0 0; display: grid; grid-template-columns: 26mm 1fr; gap: 2pt 8pt; font-size: 9pt; }
+  .card dt { font-weight: 700; color: #5B6A75; } .card dd { margin: 0; }
+  .price { font-size: 17pt; font-weight: 700; color: #B8412B; }
+  code { font: 8.5pt Consolas, monospace; background: #F0EDE4; padding: 0 3pt; border-radius: 3px; }
+  ol.src { font-size: 8.3pt; line-height: 1.4; } ol.src li { margin-bottom: 3pt; word-break: break-word; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Working draft for founder review</div>
+  <h1>Curi paid plans</h1>
+  <p>Research, feature ideas, tiers, Naira pricing, cost estimates and a build order for taking Curi from a free habit app to a business, in a market where every Naira is weighed against a data bundle.</p>
+  <div class="meta">Prepared 16 December 2026 · Builds on the 14 December PRD (&ldquo;Curi paid features and Curi Plus plan&rdquo;) and on the current app · Brainstorm only: no code has been written for this</div>
+</div>
+
+<h2 style="margin-top:0">1. Summary and pricing strategy</h2>
+
+<div class="box key">
+  <div class="t">The recommendation in one paragraph</div>
+  <p>Keep the daily habit free, and charge for <b>depth, protection, practice with feedback, exam outcomes and family use</b>. Sell three tiers as <b>prepaid passes with optional auto-renew</b>, because most Nigerians pay by bank transfer and Paystack&rsquo;s subscription product only auto-renews cards and Direct Debit. Start at <b>Curi Plus ₦1,500</b>, <b>Curi Pro ₦2,400</b> and <b>Curi Max ₦4,500</b> a month, with 3-month and yearly discounts and a half-price student option. The AI features are cheap to run; the real costs are content, Kids safety and a few infrastructure choices flagged below.</p>
+</div>
+
+<h3>Proposed tiers at a glance</h3>
+<table>
+  <tr><th>Tier</th><th>Who it is for</th><th>Monthly</th><th>3 months</th><th>Yearly</th><th>Headline unlocks</th></tr>
+  <tr><td><b>Free</b></td><td>Everyone, forever</td><td class="n">₦0</td><td class="n">–</td><td class="n">–</td><td>Daily word, fact and quiz, review, dictionary, games, leaderboard and cash prizes, voice rooms</td></tr>
+  <tr><td><b>Curi Plus</b></td><td>The committed daily learner</td><td class="n">₦1,500</td><td class="n">₦4,000</td><td class="n">₦15,000</td><td>Stories library, AI sentence coach, 5 words a day, streak shields and repair, archive and notes, offline packs</td></tr>
+  <tr><td><b>Curi Pro</b> <span class="small">(suggested name: Scholar)</span></td><td>Exam takers, job seekers, hosts</td><td class="n">₦2,400</td><td class="n">₦6,500</td><td class="n">₦24,000</td><td>Everything in Plus, plus exam prep, bigger AI limits, quiz-from-my-notes, pronunciation coach, Story series, host tools</td></tr>
+  <tr><td><b>Curi Max</b> <span class="small">(suggested name: Family)</span></td><td>Parents, siblings, study groups</td><td class="n">₦4,500</td><td class="n">₦12,000</td><td class="n">₦45,000</td><td>Pro for up to 4 people, plus <b>Curi Kids</b> with up to 3 child profiles and a parent dashboard</td></tr>
+</table>
+<p class="small">Student price: Plus ₦800 and Pro ₦1,300 a month with proof of enrolment. Curi Kids can also be bought alone: ₦1,500 a month or ₦4,000 per school term. Naira figures use the CBN central rate of about ₦1,396 per US dollar on 11 December 2026 [9].</p>
+
+<h3>The pricing logic</h3>
+<ul>
+  <li><b>Anchor to what Nigerians already pay for entertainment.</b> Spotify costs ₦1,600 (Individual), ₦800 (Student) and ₦2,500 (Family) [1]. Plus at ₦1,500 sits just under Spotify; the student price matches Spotify&rsquo;s; Max matches its family price level. Your own Stories price of ₦1,200 is already in this range.</li>
+  <li><b>Remember the data bill.</b> A gigabyte costs roughly ₦430 to ₦800 depending on who is measuring and how people buy [5]. A ₦1,500 plan is about 2 to 3.5 gigabytes of someone&rsquo;s data. It must feel worth that.</li>
+  <li><b>Keep monthly prices under ₦2,500.</b> Paystack waives its extra ₦100 fee on transactions below ₦2,500 [7], so ₦1,500 and ₦2,400 lose only 1.5%. A ₦2,500 charge loses 5.5%.</li>
+  <li><b>Sell outcomes with an end date.</b> Local reporting on failed Nigerian edtech finds parents and students pay for a defined result with a clear start and finish, and resist open-ended access [14]. That points to <b>season passes</b> (JAMB season, school term) next to monthly plans.</li>
+  <li><b>Never charge for the habit.</b> The PRD&rsquo;s own rule, and I agree with it: nothing free today moves behind a paywall.</li>
+</ul>
+
+<h3>Five findings that change the PRD</h3>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:36%">Current assumption</th><th>What I found</th></tr>
+  <tr><td>1</td><td>PRD: Paystack subscriptions &ldquo;accept cards, bank transfer and USSD&rdquo;.</td><td>Paystack&rsquo;s subscription product supports only <b>card and Direct Debit</b> in Nigeria [7]. Bank transfer is the single most-used payment method in the country (about 52% of payments in Flutterwave&rsquo;s 2024 data) [6]. So transfer users need <b>one-off prepaid passes</b>, not subscriptions. This is the biggest design change in this document.</td></tr>
+  <tr><td>2</td><td>PRD: &ldquo;Unlimited Word Duels&rdquo; as a Plus perk.</td><td>Word Duel has <b>no limit today</b>. Adding a daily cap just to unlock it later breaks the PRD&rsquo;s own &ldquo;never take away free features&rdquo; rule. Drop it; sell private leagues and host tools instead.</td></tr>
+  <tr><td>3</td><td>PRD and billing notes: Stories at ₦1,200 on its own, and Plus at ₦1,500–2,500.</td><td>Two overlapping subscriptions will confuse people. Billing has not launched, so fold Stories into Plus now (Sections 4.4 and 5). Series and downloads move to Pro.</td></tr>
+  <tr><td>4</td><td>Stories narration is generated with a &ldquo;neural voice&rdquo; (Overview document).</td><td>The video tooling uses <code>msedge-tts</code>, an unofficial route into Microsoft&rsquo;s Edge Read Aloud service. No public terms permit commercial use [12]. Move to the official Azure Speech service before charging for Stories. Azure also offers Nigerian-English voices (Abeo and Ezinne) [12], which suits Kids and Stories.</td></tr>
+  <tr><td>5</td><td>Fact or Fiction supports 100 players and has voice chat.</td><td>Voice in the code is a <b>full mesh</b>: each player connects to every other player. That works for small groups but not for a 100-person room. Paid &ldquo;big event&rdquo; voice would need a different architecture (Sections 6 and 8).</td></tr>
+</table>
+
+<h2 class="pb">2. What exists today, so we do not duplicate it</h2>
+<p>I read the PRD, the Curi Project Overview (9 December), the Stories billing notes, the routes in <code>App.tsx</code>, the Supabase functions and the voice code.</p>
+<table>
+  <tr><th style="width:24%">Area</th><th>What is built</th><th style="width:30%">Implication for paid plans</th></tr>
+  <tr><td><b>Daily loop</b></td><td>Daily words and facts (user picks up to 3 words), quizzes, XP, streaks with shields, daily quests, notifications, weekly recap email</td><td>Stays free. Paid adds more, not different, content.</td></tr>
+  <tr><td><b>Review and saving</b></td><td>&ldquo;Your pouch&rdquo;: saved words and facts, spaced-review status (Review now, Learning, Mastered), View cards, word lists, dictionary</td><td>Already free. Paid part of &ldquo;archive and lists&rdquo; must be the <i>extras</i> (full archive, notes, insights), not saving itself.</td></tr>
+  <tr><td><b>Games</b></td><td>Word Duel (realtime, no limit), Daily Challenge, Fact or Fiction (up to 100 players, 300+ questions, host mute, auto-joined voice chat)</td><td>Players should always be free; monetise <i>hosts</i> and events.</td></tr>
+  <tr><td><b>Competition</b></td><td>Weekly and all-time leaderboard, cash prizes ₦2,500 / ₦1,500 / ₦1,000 each week (₦5,000 a week), friends</td><td>Prizes are a cost today (about ₦21,700 a month). Sponsors can offset them. Payers must never get bigger prizes.</td></tr>
+  <tr><td><b>Stories</b></td><td>Narrated, interactive story-videos with word highlighting, quiz moments, Paystack gate at ₦1,200 a month (built, not switched on)</td><td>Foundation for Extended Stories and Kids videos. Billing today is card/Direct Debit only.</td></tr>
+  <tr><td><b>Stack</b></td><td>React 19, TypeScript, Vite, Tailwind, installable PWA; Supabase (Postgres, RLS, Edge Functions, scheduled jobs); Paystack; WebRTC with a relay; Remotion video templates; PostHog and Sentry</td><td>A web app, so no app-store cut. Payment, relay and video are the main places costs can grow.</td></tr>
+</table>
+
+<h2>3. Market and pricing research</h2>
+<p class="small">Confidence key: <b>Verified</b> = read on the provider&rsquo;s own page or in current reporting. <b>Reported</b> = a single secondary source. <b>Estimate</b> = my calculation from verified inputs. Where I could not confirm a figure I say so.</p>
+
+<h3>3.1 What Nigerians pay for comparable products</h3>
+<table>
+  <tr><th style="width:21%">Product</th><th style="width:25%">Price in Nigeria</th><th>Read-across for Curi</th><th style="width:11%">Confidence</th></tr>
+  <tr><td>Spotify Premium</td><td>₦1,600 Individual; ₦800 Student; ₦2,100 Duo; ₦2,500 Family [1]</td><td>The cleanest anchor for a daily-use app. Student at half price is accepted practice.</td><td>Reported (3 sources agree)</td></tr>
+  <tr><td>Netflix</td><td>Sources disagree: ₦2,500 mobile plan and ₦8,500 Premium in one comparison [2]; about ₦1,600 mobile in another</td><td>Entertainment video tops out far above ₦2,500, so a video-led Kids or Stories plan can sit near ₦1,500–2,500.</td><td>Conflicting</td></tr>
+  <tr><td>uLesson (school lessons)</td><td>3-month plan cut from ₦20,000 to ₦12,000 in 2024 (about ₦4,000 a month) [3]</td><td>Parents will pay several thousand Naira a month for curriculum help, but the company felt it had to cut prices by half. Do not exceed this for Kids.</td><td>Reported; current price unclear</td></tr>
+  <tr><td>JAMB prep apps</td><td>Lawvee $1.99 a month; ExamVaults $0.99 a month, $2.99 a year; O3Schools one-time activation [4]</td><td>About ₦1,400–2,800 a month at today&rsquo;s rate. Exam prep must beat a ₦1,400 competitor on quality, or be sold as a season pass.</td><td>Verified (App Store; US-dollar listings)</td></tr>
+  <tr><td>Duolingo Super</td><td>Not found</td><td>I could not find a confirmed Naira price. Check the in-app Shop from a Nigerian account before using it as a benchmark.</td><td>Unverified</td></tr>
+  <tr><td>Showmax, Audiomack</td><td>Showmax Pro listed at ₦6,300 on an undated page; Audiomack Premium not found</td><td>Not used for pricing.</td><td>Unverified</td></tr>
+</table>
+
+<h3>3.2 Affordability backdrop</h3>
+<ul>
+  <li><b>Data.</b> The regulator&rsquo;s January 2025 increase put the average regulated price near ₦431 per GB; market estimates run ₦575–₦800, and people buying small daily bundles pay more [5]. Video-heavy features cost the <i>user</i> as well as us: about 11 MB for a 90-second story at 1 Mbps (my estimate), roughly ₦5–9 of data each.</li>
+  <li><b>Incomes.</b> The national minimum wage is ₦70,000 and the government has said it no longer reflects reality, with labour demanding a review [16]. Plus at ₦1,500 is about 2% of a minimum-wage salary, which is plausible only if the value is obvious.</li>
+  <li><b>Exchange rate.</b> Central rate about ₦1,396 per dollar; parallel market about ₦1,515, roughly 8% weaker [9]. Many of our costs (AI, video, relay) are in dollars, so price reviews every six months are wise.</li>
+  <li><b>Exam demand.</b> JAMB registered <b>2,243,816</b> candidates for the 2026 UTME, up 10.5% on 2025 [13]. That is a large, annual, motivated audience for exam prep.</li>
+</ul>
+
+<h3>3.3 How people pay, and what that means for billing</h3>
+<table>
+  <tr><th style="width:20%">Method</th><th>Evidence</th><th style="width:34%">Implication</th></tr>
+  <tr><td>Bank transfer</td><td>About 52% of payments in Nigeria in Flutterwave&rsquo;s 2024 report; internet transfers 51.9% of volume in central-bank data [6]</td><td>Must be supported. Cannot auto-renew through Paystack Subscriptions, so sell prepaid passes.</td></tr>
+  <tr><td>Debit cards</td><td>Top online method in a 2025 consumer survey, alongside cash on delivery [6]. Cards and Direct Debit are the only methods Paystack Subscriptions can renew [7].</td><td>Offer auto-renew to card and Direct Debit users.</td></tr>
+  <tr><td>USSD</td><td>USSD value was reported at ₦2.19 trillion in the first half of 2024 against ₦4.84 trillion the year before, with commentary that apps are taking over; banks are moving USSD fees onto airtime [6]</td><td>Nice to have through Paystack, not a priority.</td></tr>
+  <tr><td>Airtime or carrier billing</td><td>I found airtime-top-up vendor APIs but <b>no evidence</b> of direct carrier billing for app subscriptions [17]</td><td>Do not plan around it. Revisit only through an aggregator partner.</td></tr>
+  <tr><td>Cash</td><td>The informal economy stays cash-first [6]</td><td>Voucher codes sold by agents can reach people without cards (Section 4.2, N7).</td></tr>
+</table>
+
+<h3>3.4 Payment provider costs</h3>
+<table>
+  <tr><th style="width:20%">Provider</th><th>Fees</th><th style="width:30%">Notes</th></tr>
+  <tr><td>Paystack</td><td>1.5% + ₦100 on local payments; the ₦100 is waived under ₦2,500; capped at ₦2,000 per transaction [7]</td><td>Fee on ₦1,500 is ₦22.50; on ₦4,500 it is ₦167.50; on ₦24,000 it is ₦460. I could not confirm a separate recurring or USSD rate; check with Paystack.</td></tr>
+  <tr><td>Flutterwave</td><td>Reported move to a flat 2% in April 2025; sources disagree on any cap [8]</td><td>Backup only (the PRD mentions last week&rsquo;s payout problem). Confirm current terms.</td></tr>
+  <tr><td>Stamp duty and tax</td><td>Paystack must deduct statutory stamp duty on electronic transfers of ₦10,000 or more [7]. VAT on digital services is likely to apply (7.5% is my assumption).</td><td>Ask an accountant whether prices are VAT-inclusive. My unit economics deduct 7.5% to be safe.</td></tr>
+</table>
+
+<h3>3.5 Kids and families</h3>
+<ul>
+  <li>I found <b>no direct data</b> on what Nigerian parents will pay for a children&rsquo;s learning app.</li>
+  <li>Reporting on closed or struggling K-12 edtech finds parents will pay for a defined intervention, such as tutoring or exam preparation, but resist ongoing digital add-ons, and that inflation has pushed learning spend down the household list [14]. Private tutoring, a US$1.1 billion a year market, is where the money goes today [14].</li>
+  <li>The Condia&rsquo;s coverage of a Nigerian-founded kids edtech company explains a parent-led model, which supports building for the <b>parent as the buyer</b> [14].</li>
+  <li>Under the Nigeria Data Protection Act 2023 a child is anyone under 18, and parental or guardian consent is the default; the commission can set rules for teenagers 13 and over [15]. These come from law-firm summaries, so a lawyer should confirm before Kids launches.</li>
+</ul>
+
+<div class="box warn">
+  <div class="t">What I could not verify</div>
+  <p>Duolingo&rsquo;s Naira price; Showmax and Audiomack current prices; uLesson&rsquo;s current plan prices; Paystack&rsquo;s recurring and USSD fee lines; Flutterwave&rsquo;s cap; Azure&rsquo;s US-dollar speech prices (the page masked them); direct carrier billing; and any survey of what Nigerian parents will pay for a kids app. Treat the related numbers as planning assumptions, and test prices with real users.</p>
+</div>
+
+<h2 class="pb">4. Feature catalogue</h2>
+<p>Features are numbered <b>P1–P23</b> where they come from the PRD and <b>N1–N11</b> where they are new. Effort uses the PRD scale: <b>S</b> about a week, <b>M</b> two to three weeks, <b>L</b> a month or more of one developer.</p>
+
+<h3>4.1 PRD features: my verdict</h3>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:19%">Feature</th><th style="width:9%">Verdict</th><th>Reasoning and changes</th><th style="width:9%">Goes in</th></tr>
+  <tr><td>P1</td><td>Exam prep tracks</td><td><span class="tag keep">Keep</span></td><td>Biggest outcome-based reason to pay. Start with one: JAMB Use of English, sold as a season pass. Content is the cost, not code. Check licensing of past questions.</td><td>Pro</td></tr>
+  <tr><td>P2</td><td>AI sentence coach</td><td><span class="tag keep">Keep, first</span></td><td>Headline feature and cheap to run on Haiku 5.5 (under ₦1 a use). Needs daily limits, a profanity and abuse filter, and a clear &ldquo;this is a teacher, not a chatbot&rdquo; framing.</td><td>Plus (10 a day); Pro (30)</td></tr>
+  <tr><td>P3</td><td>Extra shields, streak repair</td><td><span class="tag keep">Keep</span></td><td>Protects something people care about, almost no cost. Keep free users&rsquo; 2 shields and free restore unchanged.</td><td>Plus</td></tr>
+  <tr><td>P4</td><td>Bigger daily plans</td><td><span class="tag keep">Keep</span></td><td>Free stays at up to 3 words. Easy to build, easy to explain.</td><td>Plus</td></tr>
+  <tr><td>P5</td><td>Full archive and word lists</td><td><span class="tag mod">Modify</span></td><td>Saving, collections and lists already exist for free. Paid part is the <b>full archive of past words and facts, personal notes and export</b> only.</td><td>Plus</td></tr>
+  <tr><td>P6</td><td>Pronunciation coach</td><td><span class="tag mod">Modify, later</span></td><td>Highest cost per use of any idea. Start with browser speech recognition and a hard daily cap; add server scoring only if people use it.</td><td>Pro</td></tr>
+  <tr><td>P7</td><td>Deeper progress insights</td><td><span class="tag keep">Keep</span></td><td>Uses review data you already store (mastery, due dates). Small build, near-zero cost.</td><td>Plus</td></tr>
+  <tr><td>P8</td><td>Unlimited Word Duels</td><td><span class="tag drop">Drop</span></td><td>No limit exists today. Do not create one. Keep &ldquo;private leagues&rdquo; and fold it into host tools (N3).</td><td>Pro / Max (leagues)</td></tr>
+  <tr><td>P9</td><td>Offline packs</td><td><span class="tag keep">Keep, extend</span></td><td>High value where data is dear. The PWA service worker already exists. Extend to Stories (N9).</td><td>Plus; Pro for Stories</td></tr>
+  <tr><td>P10, P15</td><td>Plus badge, outfits, themes</td><td><span class="tag keep">Keep, bundle</span></td><td>Merge into one cosmetics item. Cheap and good for identity, but not a reason to buy alone.</td><td>Plus</td></tr>
+  <tr><td>P11</td><td>Themed word packs</td><td><span class="tag keep">Keep</span></td><td>One-time purchase (₦1,000–2,000) for non-subscribers; included free for Pro. Good first &ldquo;try paying&rdquo; step.</td><td>One-time; Pro</td></tr>
+  <tr><td>P12, P13</td><td>Gift subscription, shield packs</td><td><span class="tag keep">Keep</span></td><td>Gifts pair with vouchers (N7). Shield packs fit people who will not subscribe; keep cheap.</td><td>One-time</td></tr>
+  <tr><td>P14</td><td>Completion certificates</td><td><span class="tag keep">Keep, small</span></td><td>Pair with 30-day challenges (N10). Low effort, good for sharing and CVs.</td><td>Pro</td></tr>
+  <tr><td>P16, P20</td><td>Sponsored prizes, brand challenge weeks</td><td><span class="tag keep">Keep, first</span></td><td>Fastest income and it offsets the ₦5,000 weekly prize cost. Add airtime or data prizes (N11). Needs the legal check the PRD already asks for.</td><td>Revenue</td></tr>
+  <tr><td>P17</td><td>Sponsored word of the day</td><td><span class="tag defer">Defer</span></td><td>Risks trust in the daily habit. Revisit when traffic is large enough to sell.</td><td>Revenue</td></tr>
+  <tr><td>P18, P19</td><td>Curi for Schools, Teams</td><td><span class="tag defer">Defer</span></td><td>Long sales cycles and a dashboard to build. Host tools (N3) and Max give a cheap test of group demand first.</td><td>Later</td></tr>
+  <tr><td>P21</td><td>Rewarded ads</td><td><span class="tag defer">Defer</span></td><td>Medium effort, small income and it breaks the no-ads promise. Referrals and streak rewards earn Plus time more cleanly.</td><td>Later</td></tr>
+  <tr><td>P22, P23</td><td>Referral and streak rewards</td><td><span class="tag keep">Keep, first</span></td><td>Growth and a free taste of Plus. Reuse the existing anti-farming and flag system to stop fake-account abuse.</td><td>Growth</td></tr>
+</table>
+
+<h3>4.2 New feature ideas</h3>
+<p>Each is something a specific person would pay for. Costs are explained in Section 6.</p>
+
+<div class="card">
+  <h3><span class="tag new">N1</span> Curi Kids <span class="small">(your idea, detailed in 4.3)</span></h3>
+  <dl><dt>What</dt><dd>A separate tab where children learn new words with pictures and sound, trace letters and words, say words aloud, watch short videos and play simple activities, with a parent dashboard.</dd>
+  <dt>Buyer</dt><dd>Parents of children aged about 3–12.</dd>
+  <dt>Why pay</dt><dd>Safe, structured, fun screen time that visibly builds vocabulary and confidence. Parents already spend on tutoring; this must feel like a better-organised, cheaper version of that.</dd>
+  <dt>Effort / risk</dt><dd>L (first release 6–8 weeks). High content volume and child-safety obligations.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N2</span> Extended Stories <span class="small">(your idea, detailed in 4.4)</span></h3>
+  <dl><dt>What</dt><dd>Multi-episode series, weekly new episodes, downloads for offline viewing, quiz tie-ins that earn XP.</dd>
+  <dt>Buyer</dt><dd>Curious adults and teenagers who liked a sample story; Pro users who want a reason to open Curi every week.</dd>
+  <dt>Why pay</dt><dd>A reason to return weekly, and the one feature that feels like entertainment, which Nigerians already pay for.</dd>
+  <dt>Effort / risk</dt><dd>M to build the series player; ongoing production work per episode.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N3</span> Host Pass: run your own Fact or Fiction event</h3>
+  <dl><dt>What</dt><dd>Private rooms with <b>custom question packs</b> (a class, church youth group, office quiz night, NYSC camp), saved results and export, host controls and optional branding. All players still join free.</dd>
+  <dt>Buyer</dt><dd>Teachers, group leaders, community and company organisers.</dd>
+  <dt>Why pay</dt><dd>It solves a real task (run a fun quiz for 30 people tonight) and every event brings new free players into Curi. Sold as <b>₦1,000–₦3,000 per event</b> or included in Pro and Max.</dd>
+  <dt>Effort / risk</dt><dd>M. Voice for big rooms is the risk (full-mesh limit, Section 8); the game itself already handles 100 players.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N4</span> Make-a-Quiz from my notes</h3>
+  <dl><dt>What</dt><dd>Paste text or photograph a page of notes and get a short quiz and flashcards that feed the existing review system.</dd>
+  <dt>Buyer</dt><dd>Secondary and university students.</dd>
+  <dt>Why pay</dt><dd>Turns Curi from &ldquo;what we teach&rdquo; into &ldquo;what I need to learn&rdquo;. Costs about ₦1–2 per quiz with Haiku (Section 6).</dd>
+  <dt>Effort / risk</dt><dd>M. Copyright if users upload textbooks; wrong answers; need a &ldquo;report this question&rdquo; button.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N5</span> Local-language bridge</h3>
+  <dl><dt>What</dt><dd>Explain words and facts in Nigerian Pidgin, Yoruba, Igbo and Hausa next to English, with the Nigerian-English audio voice.</dd>
+  <dt>Buyer</dt><dd>Learners who think in another language, and parents of young children.</dd>
+  <dt>Why pay</dt><dd>Nobody else offers it and it makes the app feel made for Nigeria. Strong for word-of-mouth.</dd>
+  <dt>Effort / risk</dt><dd>M plus review time. Bad translations hurt trust, so native reviewers must check every entry.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N6</span> &ldquo;Say it better&rdquo;: polish my message</h3>
+  <dl><dt>What</dt><dd>Paste a work email, CV line or message and get a clearer version, with the vocabulary explained.</dd>
+  <dt>Buyer</dt><dd>Job seekers, early-career professionals, small-business owners.</dd>
+  <dt>Why pay</dt><dd>Immediate practical result. Differs from free chatbots by teaching the words and tying them to the daily loop.</dd>
+  <dt>Effort / risk</dt><dd>S once the sentence coach exists (same engine). Do not over-promote: free chatbots compete.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N7</span> Voucher codes and campus ambassadors</h3>
+  <dl><dt>What</dt><dd>Prepaid codes (30 days of Plus, a Pro season pass) sold by agents, campus ambassadors and community leaders, who keep a share. Codes are redeemed in the app.</dd>
+  <dt>Buyer</dt><dd>People without cards, parents who pay for children, gift buyers.</dd>
+  <dt>Why pay</dt><dd>Matches how many Nigerians prefer to pay (cash or transfer, no recurring charge).</dd>
+  <dt>Effort / risk</dt><dd>S to build (an admin code generator and redeem screen). Operational risk: fraud, reseller support, margin to agents (suggest 15–20%).</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N8</span> Prepaid passes and a no-card trial</h3>
+  <dl><dt>What</dt><dd>Every plan can be bought as 30, 90 or 365 days by any method; auto-renew is optional for card or Direct Debit users. The 7-day trial needs <b>no card</b> and simply ends, with reminders by email and push before expiry.</dd>
+  <dt>Why</dt><dd>Fits how Nigerians pay (Section 3.3), avoids surprise charges and chargebacks, and builds trust.</dd>
+  <dt>Effort / risk</dt><dd>M. Replaces the Stories-only access table with a general <i>entitlements</i> system that every feature checks.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N9</span> Data-saver mode and offline Stories</h3>
+  <dl><dt>What</dt><dd>Lower-quality video, audio-only story mode and Wi-Fi downloads, with a data counter.</dd>
+  <dt>Buyer</dt><dd>Anyone watching on mobile data.</dd>
+  <dt>Why pay</dt><dd>Saves the viewer money, which makes the plan feel cheaper. Free users get the audio-only mode; downloads are paid.</dd>
+  <dt>Effort / risk</dt><dd>M. Downloaded video needs a licence-protection decision.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N10</span> 30-day challenges with certificates</h3>
+  <dl><dt>What</dt><dd>Structured month-long programmes such as &ldquo;Business English in 30 days&rdquo; with daily tasks, a final test and a shareable certificate.</dd>
+  <dt>Buyer</dt><dd>Goal-driven learners who like a start and finish.</dd>
+  <dt>Why pay</dt><dd>A defined outcome with an end date, the buying pattern that works locally. Sold at ₦1,500 or included in Pro.</dd>
+  <dt>Effort / risk</dt><dd>M. Mostly content, reusing quizzes and the PRD&rsquo;s certificates.</dd></dl>
+</div>
+
+<div class="card">
+  <h3><span class="tag new">N11</span> Telco and brand sponsored data prizes; WhatsApp delivery <span class="small">(exploratory)</span></h3>
+  <dl><dt>What</dt><dd>(a) Sponsors fund airtime or data as weekly prizes, which is cheap for them and valued by winners. (b) Daily word and fact delivered by WhatsApp, the dominant chat channel.</dd>
+  <dt>Why</dt><dd>(a) Extends P16 with a sponsor-friendly prize type. (b) Strong reach, but WhatsApp message fees and template approvals are unresearched; I have not costed it.</dd>
+  <dt>Effort / risk</dt><dd>(a) S plus a legal check. (b) M, treat as an experiment after Plus has launched.</dd></dl>
+</div>
+
+<h3>4.3 Curi Kids in detail</h3>
+<div class="grid2">
+<div>
+<h4>Structure</h4>
+<ul>
+  <li><b>Three age bands:</b> Little (3–5): sounds, letters, first words. Junior (6–8): words, spelling, simple sentences. Explorer (9–12): word games, facts, short stories.</li>
+  <li><b>Word Garden:</b> a new word with picture, tap-to-hear audio in a Nigerian-English voice, and a one-line example.</li>
+  <li><b>Trace It:</b> finger-tracing on a canvas with a guide path and stars for staying on the line.</li>
+  <li><b>Say It:</b> repeat-after-me. First release records and plays back (&ldquo;listen to yourself&rdquo;); scoring comes later.</li>
+  <li><b>Watch:</b> 1–3 minute rhymes, mini-stories and word videos built on the existing Remotion pipeline.</li>
+  <li><b>Play:</b> matching, spelling bubbles, memory.</li>
+  <li><b>Parent corner:</b> progress, time limits, a weekly summary and downloads for offline use.</li>
+</ul>
+</div>
+<div>
+<h4>Design rules for children</h4>
+<ul>
+  <li>Local content: jollof, danfo, harmattan, market days. This is the main difference from imported kids apps.</li>
+  <li>A <b>10-minute session with a finish line</b>, not an endless feed. Parents will value it.</li>
+  <li><b>No chat, no ads, no cash prizes, no public leaderboards, no real names.</b> A nickname and avatar only.</li>
+  <li>Parent gate (a simple maths question or PIN) before settings, billing or leaving the tab.</li>
+  <li>Kids data kept apart from the adult account and the XP prize system.</li>
+  <li>Parental consent captured at sign-up; collect the minimum data; easy delete (Nigeria Data Protection Act) [15].</li>
+</ul>
+</div>
+</div>
+<table>
+  <tr><th style="width:25%">Item</th><th>Assumption / estimate</th></tr>
+  <tr><td>First release scope</td><td>~120 words with illustrations, 12 videos, one age band done well (Junior), tracing for letters and the first 60 words, parent dashboard</td></tr>
+  <tr><td>Build time</td><td>6–8 weeks for one developer: profiles and parent gate (S), Word Garden (M), tracing (M), video player and downloads (M), parent corner (S)</td></tr>
+  <tr><td>Cash to build</td><td>₦0.8–2.5m (assumption, get quotes): illustrations ₦0.4–1.0m, voice recordings or Azure Nigerian voice (near zero), any outsourced videos ₦0.6–1.8m; much lower if videos are templated in-house</td></tr>
+  <tr><td>Cost to serve</td><td>About ₦100–200 per child a month, mostly video delivery (60 minutes at Cloudflare Stream&rsquo;s $1 per 1,000 minutes is ₦84) [11]</td></tr>
+  <tr><td>Price</td><td>₦1,500 a month or <b>₦4,000 per school term</b> (about three months, matching the Nigerian school year); included in Max. Free sampler: 5 words a week plus one video. 7-day no-card trial.</td></tr>
+  <tr><td>Main risks</td><td>Content volume and quality; child-safety and consent compliance; parents on shared phones; low willingness to pay for ongoing add-ons [14]; support load</td></tr>
+</table>
+
+<h3>4.4 Extended Stories in detail</h3>
+<ul>
+  <li><b>Today:</b> a demo story and a ₦1,200 Paystack gate, with the access check failing closed. The narration file currently sits in a public folder; real videos must move to private storage with signed links before launch (already noted in your billing doc).</li>
+  <li><b>Proposed packaging:</b> Free = one sample story a week and audio-only mode. <b>Plus</b> = the full standalone library. <b>Pro</b> = multi-episode <b>series</b>, a new episode each week, early access, downloads and a story quiz that earns XP. <b>Max</b> = the same on four profiles, plus Kids-safe stories.</li>
+  <li><b>Series roadmap:</b> three series of six episodes (for example Nigerian inventors and history, the science of everyday life, money words), then monthly additions. A <b>Series Pass</b> (about ₦800–1,500, one-off) lets non-subscribers buy one series.</li>
+  <li><b>Production cost per 90-second episode:</b> narration about ₦25 on Azure, music generated, plus script, review and render time of roughly 4–8 hours (assumption). The scarce resource is your time, not cloud spend.</li>
+  <li><b>Retention test:</b> if weekly episode viewers do not stay payers at a higher rate than non-viewers after two months, stop adding series.</li>
+</ul>
+
+<h2 class="pb">5. Tier breakdown and what stays free</h2>
+
+<h3>5.1 What is free forever</h3>
+<div class="box ok">
+  <ul>
+    <li>Daily word (up to 3 a day), daily fact, quizzes, XP, quests and streaks with 2 shields and the free restore</li>
+    <li>Saving words and facts, the pouch review (Review now, Learning, Mastered), View cards, collections and word lists, the dictionary</li>
+    <li>Word Duel (unlimited), Daily Challenge, and joining or hosting a basic Fact or Fiction room, <b>including the auto-joined voice chat</b></li>
+    <li>Leaderboard, friends and the weekly cash prizes, with identical eligibility for everyone</li>
+    <li>All reminders and the weekly recap</li>
+    <li>A taste of everything paid: one sample story a week, a 5-word Kids sampler, 3 AI coach uses a day, and a 7-day trial of Plus with no card</li>
+  </ul>
+</div>
+
+<h3>5.2 Tier feature matrix</h3>
+<table>
+  <tr><th style="width:36%">Feature</th><th style="width:11%">Free</th><th style="width:11%">Plus</th><th style="width:11%">Pro</th><th style="width:11%">Max</th><th>Notes</th></tr>
+  <tr><td>Daily word, fact, quiz, review, dictionary, games, prizes</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td></td></tr>
+  <tr><td>Words a day</td><td class="n">up to 3</td><td class="n">5 + bonus facts</td><td class="n">5 + bonus facts</td><td class="n">5 + bonus facts</td><td>P4</td></tr>
+  <tr><td>Streak shields / repair</td><td class="n">2 / free restore</td><td class="n">5 / 1 repair a month</td><td class="n">5 / 2 a month</td><td class="n">5 / 2 a month</td><td>P3</td></tr>
+  <tr><td>Stories</td><td class="n">1 a week</td><td class="n">full library</td><td class="n">+ series, weekly episodes, downloads</td><td class="n">same, 4 profiles</td><td>N2, N9</td></tr>
+  <tr><td>AI sentence coach</td><td class="n">3 a day</td><td class="n">10 a day</td><td class="n">30 a day</td><td class="n">pooled 60 a day</td><td>P2</td></tr>
+  <tr><td>Archive, notes, insights, offline words and facts</td><td></td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>P5, P7, P9</td></tr>
+  <tr><td>Local-language bridge</td><td class="n">sample</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>N5</td></tr>
+  <tr><td>Plus badge, outfits, themes</td><td></td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>P10, P15</td></tr>
+  <tr><td>Exam prep (JAMB Use of English first)</td><td></td><td></td><td class="yes">✓</td><td class="yes">✓</td><td>P1, season pass</td></tr>
+  <tr><td>Make-a-Quiz from notes, Say it better</td><td></td><td></td><td class="yes">✓</td><td class="yes">✓</td><td>N4, N6</td></tr>
+  <tr><td>Pronunciation coach</td><td></td><td></td><td class="n">10 tries a day</td><td class="n">10 a day each</td><td>P6</td></tr>
+  <tr><td>Host tools: private rooms, custom packs, results export</td><td></td><td></td><td class="n">up to 30 players</td><td class="n">up to 100</td><td>N3</td></tr>
+  <tr><td>Themed word packs, certificates, 30-day challenges</td><td></td><td></td><td class="yes">✓</td><td class="yes">✓</td><td>P11, P14, N10</td></tr>
+  <tr><td>Seats</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">4 adults</td><td></td></tr>
+  <tr><td>Curi Kids and parent dashboard</td><td class="n">sampler</td><td class="n">sampler</td><td class="n">sampler</td><td class="n">3 child profiles</td><td>N1</td></tr>
+</table>
+
+<h3>5.3 Prices and passes</h3>
+<table>
+  <tr><th>Plan</th><th class="n">Monthly (30 days)</th><th class="n">3 months</th><th class="n">Yearly</th><th class="n">Student monthly</th><th>Why this number</th></tr>
+  <tr><td><b>Plus</b></td><td class="n">₦1,500</td><td class="n">₦4,000 (11% off)</td><td class="n">₦15,000 (2 months free)</td><td class="n">₦800</td><td>Just under Spotify at ₦1,600; student matches Spotify&rsquo;s ₦800 [1]</td></tr>
+  <tr><td><b>Pro</b></td><td class="n">₦2,400</td><td class="n">₦6,500 (10% off)</td><td class="n">₦24,000 (2 months free)</td><td class="n">₦1,300</td><td>Under the ₦2,500 fee line [7]; inside the ₦1,400–2,800 range of JAMB apps [4]</td></tr>
+  <tr><td><b>Max</b></td><td class="n">₦4,500</td><td class="n">₦12,000 (11% off)</td><td class="n">₦45,000 (2 months free)</td><td class="n">–</td><td>About ₦1,125 a person for four, below a single Plus plan</td></tr>
+  <tr><td>Curi Kids alone</td><td class="n">₦1,500</td><td class="n">₦4,000 per term</td><td class="n">₦15,000</td><td class="n">–</td><td>Matches Plus; the term pass fits school calendars</td></tr>
+  <tr><td>One-off items</td><td colspan="5">Themed word pack ₦1,000–2,000 · Shield pack ₦300–500 · Series Pass ₦800–1,500 · Host event ₦1,000–3,000 · 30-day challenge ₦1,500 · JAMB season pass ₦6,500 for 3 months (Pro)</td></tr>
+</table>
+<p class="small">Test two Plus prices (₦1,500 and ₦2,000) on different groups for the first month, as the PRD suggests. Name suggestion: replace <b>Plus / Pro / Max</b> with <b>Plus / Scholar / Family</b>. &ldquo;Max&rdquo; says &ldquo;most expensive&rdquo;; &ldquo;Family&rdquo; tells a parent exactly why to buy it. Your brief mentions both &ldquo;Plus / Pro / Max&rdquo; and &ldquo;Starter / Pro / Plus&rdquo;, so I used the first set.</p>
+
+<h2 class="pb">6. Cost and effort estimates</h2>
+<p>Unit prices are from the providers&rsquo; own pages where I could read them [10][11][12]; everything else is labelled as an assumption. Dollar costs converted at ₦1,396 per dollar.</p>
+
+<h3>6.1 Per-feature estimates</h3>
+<table>
+  <tr><th style="width:16%">Feature</th><th style="width:9%">Effort</th><th style="width:21%">Cost to build (cash)</th><th style="width:28%">Cost to serve</th><th>Risk</th></tr>
+  <tr><td>Entitlements, passes, trial (N8), Plus basics (P3, P4, P5, P7)</td><td>M + S×4</td><td>₦0 plus payment setup; legal and tax advice</td><td>Paystack 1.5% (₦22.50 on ₦1,500); about ₦20 a month database and storage</td><td>Low. Test failed renewals and refunds.</td></tr>
+  <tr><td>P2 AI sentence coach</td><td>M</td><td>₦0</td><td><b>Haiku 5.5 ($0.10 input / $0.50 output per million tokens):</b> a 800-in, 300-out call is about $0.00023, or ₦0.32. 60 uses a month is about ₦19; at the 20-a-day cap it is about ₦193. On Sonnet 5.5 ($2 / $10) the same call is about ₦6.40, and the cap would cost ₦1,900 a month.</td><td>Low on Haiku. Abuse and bad advice need filters and limits.</td></tr>
+  <tr><td>N4 Make-a-Quiz, N6 Say it better</td><td>M, S</td><td>₦0</td><td>About ₦1.5 per quiz and ₦0.4 per rewrite on Haiku (3,000-token input, 1,500 out)</td><td>Medium: copyright on uploads, wrong answers.</td></tr>
+  <tr><td>P6 Pronunciation coach</td><td>M</td><td>₦0–200k</td><td><b>Expensive.</b> About ₦2–4 per attempt if server-scored (Azure charges per audio hour; US-dollar figures were masked on its page, so this is an estimate) [12]. 300 attempts a month is about ₦900. Browser-only version costs nothing.</td><td><b>High.</b> Cap tries; start browser-only.</td></tr>
+  <tr><td>P1 Exam prep (JAMB Use of English)</td><td>L</td><td>₦150–600k for question writing and review (assumption), or AI-drafted with human check</td><td>Negligible compute; questions are stored data</td><td>High: content accuracy and past-question copyright; competitors at about ₦1,400 a month [4].</td></tr>
+  <tr><td>N2 Extended Stories</td><td>M, then ongoing</td><td>₦15–40k of effort per episode; ₦0 voice on Azure (first 0.5m characters a month are free) [12]</td><td>Cloudflare Stream: $1 per 1,000 minutes delivered, $5 per 1,000 stored [11]. A 90-second view is about ₦2; 20 views a month about ₦42; 200 stories stored about ₦2,100 a month (billed in $5 blocks, so ₦7,000 minimum).</td><td>Medium: move voice to official Azure; private storage; production time.</td></tr>
+  <tr><td>N9 Offline and data-saver</td><td>M</td><td>₦0</td><td>Lower than streaming; saves the user data</td><td>Medium: protecting downloaded video.</td></tr>
+  <tr><td>N1 Curi Kids</td><td>L (6–8 weeks)</td><td>₦0.8–2.5m (Section 4.3)</td><td>₦100–200 per child a month</td><td><b>High:</b> consent, safety, content volume.</td></tr>
+  <tr><td>N3 Host Pass</td><td>M</td><td>₦0</td><td>Small for game data. Voice relay is the cost (below).</td><td>Medium: voice for big rooms.</td></tr>
+  <tr><td>Voice relay (existing)</td><td>S to switch</td><td>₦0</td><td>Metered&rsquo;s current page lists a $99 plan for 150 GB and $0.40 per extra GB (about ₦550 per GB) and a 500 MB free tier. Cloudflare Realtime TURN gives <b>1,000 GB free</b> then $0.05 per GB (₦70) [11]. Your code already supports Cloudflare credentials.</td><td>Medium. Not a paid feature, but it grows with free voice use. Check which plan you are on now.</td></tr>
+  <tr><td>N7 Vouchers</td><td>S</td><td>₦0</td><td>Agent margin 15–20% (assumption)</td><td>Medium: fraud and reseller support.</td></tr>
+  <tr><td>P16 Sponsored prizes, P22 referrals, P23 streak rewards</td><td>S each</td><td>₦0</td><td>A Plus week given away costs about ₦80 in compute</td><td>Medium: prize law (get legal check), referral fraud.</td></tr>
+  <tr><td>N5 Local-language bridge</td><td>M</td><td>₦100–300k for reviewers (assumption)</td><td>Negligible</td><td>Medium: translation quality.</td></tr>
+</table>
+
+<h3>6.2 Unit economics per tier (monthly, per payer)</h3>
+<table>
+  <tr><th style="width:16%">Plan</th><th class="n">Price</th><th class="n">VAT (7.5%, assumed)</th><th class="n">Paystack fee</th><th class="n">Serve cost: typical</th><th class="n">Left: typical</th><th class="n">Serve cost: heavy user at caps</th><th class="n">Left: heavy</th></tr>
+  <tr><td>Plus</td><td class="n">₦1,500</td><td class="n">₦105</td><td class="n">₦23</td><td class="n">₦80</td><td class="n"><b>₦1,292 (86%)</b></td><td class="n">₦450</td><td class="n">₦922 (61%)</td></tr>
+  <tr><td>Pro</td><td class="n">₦2,400</td><td class="n">₦167</td><td class="n">₦36</td><td class="n">₦480</td><td class="n"><b>₦1,717 (72%)</b></td><td class="n">₦1,400</td><td class="n">₦797 (33%)</td></tr>
+  <tr><td>Max</td><td class="n">₦4,500</td><td class="n">₦314</td><td class="n">₦168</td><td class="n">₦1,200</td><td class="n"><b>₦2,818 (63%)</b></td><td class="n">₦2,800</td><td class="n">₦1,218 (27%)</td></tr>
+</table>
+<p class="small">Serve costs combine AI, video delivery, storage and a small share of database cost. Pro&rsquo;s heavy case assumes 10 pronunciation tries a day (₦900), the AI cap and 100 video views. If pronunciation scoring had no cap, a heavy user would cost more than they pay, which is why it is capped. Max is protected by pooled family limits.</p>
+
+<h3>6.3 What the numbers imply</h3>
+<ul>
+  <li><b>Blended revenue.</b> If 70% of payers take Plus, 20% Pro and 10% Max, the average is about ₦1,980 a month, or about ₦1,500 after VAT, fees and serve costs.</li>
+  <li><b>Break-even.</b> Assuming fixed costs of about ₦150,000 a month (hosting, relay, monitoring, domain, tools; please replace with your real number) plus ₦21,700 for weekly prizes, you need about <b>115 payers</b> to break even. At an assumed 2–4% of active users paying, that means roughly 3,000–6,000 monthly active users. This is the single most important number to check against your real user count.</li>
+  <li><b>Scale feel:</b> 500 payers is about ₦1m a month gross (about $710); 1,000 is about ₦2m ($1,420).</li>
+</ul>
+
+<h2 class="pb">7. Recommended build order and priorities</h2>
+<p>Principles: earn first from things that need no paywall, then launch the cheapest paid plan, then add one big feature at a time and measure it before the next. Each phase has a gate; do not start the next phase until the gate is met.</p>
+<table>
+  <tr><th style="width:14%">Phase</th><th style="width:36%">Build</th><th style="width:20%">Why now</th><th>Gate to continue</th></tr>
+  <tr><td><b>0. Foundations</b><br><span class="small">weeks 0–3</span></td><td>Paystack live keys and a general entitlements system (replacing the Stories-only table); prepaid passes and the no-card trial (N8); <b>switch Stories narration to official Azure voices</b>; move story media to private signed links; move the voice relay to Cloudflare if you are paying Metered; legal and tax check (prizes, VAT, Kids)<br>In parallel: <b>sponsored prizes (P16)</b>, <b>referrals (P22)</b>, <b>streak rewards (P23)</b></td><td>Unblocks everything and earns or grows without a paywall. Fixes the two compliance risks before any money is taken.</td><td>A test payment, renewal and refund pass end to end for card, Direct Debit and transfer. First sponsor conversation held.</td></tr>
+  <tr><td><b>1. Plus launch</b><br><span class="small">weeks 3–8</span></td><td>Stories included, AI sentence coach (Haiku, capped), 5 words a day, shields and repair, archive and notes, insights, offline words and facts, vouchers (N7), 7-day trial after a 3-day streak; price test ₦1,500 vs ₦2,000</td><td>Small builds that make a first plan worth buying; coach is the headline.</td><td>At least 10% of users who see the paywall start checkout and about 3% of active users pay; 30-day payer retention of 60% or more; AI cost under 8% of Plus revenue.</td></tr>
+  <tr><td><b>2. Kids pilot and Stories growth</b><br><span class="small">weeks 8–16</span></td><td>Curi Kids MVP to 30–50 invited parents (Junior band, 120 words, tracing, 12 videos, parent gate); first Story series; Series Pass and downloads; Host Pass (N3) for small rooms</td><td>Kids needs the longest build and the most care, so test with a small group before committing to more content.</td><td>Kids: 40% of pilot children active in week 4 and at least 25% of parents willing to pay. Series: viewers retain better than non-viewers.</td></tr>
+  <tr><td><b>3. Pro and Family</b><br><span class="small">weeks 16–26</span></td><td>Pro: JAMB Use of English season pass (P1), Make-a-Quiz (N4), Say it better (N6), pronunciation coach with browser scoring first (P6), themed packs, certificates and challenges (N10); launch Family (Max) with Kids and 4 seats; local-language bridge (N5) if reviewers are secured</td><td>Heavier content and tiers that need proven demand under them. Launch JAMB features ahead of the exam registration window.</td><td>Pro conversion from Plus above 15% of Plus users within 60 days; Max pays back its extra serve cost.</td></tr>
+  <tr><td><b>4. Based on demand</b></td><td>Server-scored pronunciation, WhatsApp delivery, sponsored word of the day, schools and teams, rewarded ads (probably never)</td><td>Only if earlier phases show the demand.</td><td>Case by case.</td></tr>
+</table>
+
+<div class="box">
+  <div class="t">Why Kids is not first</div>
+  <p>You asked for Kids and I think it can become your best product for parents. It is placed in Phase 2 because it needs the most content, the most compliance work and an unproven willingness to pay. Phase 0 and 1 give you the payments, entitlements and voice that Kids will rely on. If you want Kids earlier, the safest route is to run the Phase 2 pilot in parallel with Phase 1 using a second pair of hands for content.</p>
+</div>
+
+<h2>8. Open questions and risks</h2>
+
+<h3>8.1 Decisions for you</h3>
+<ol>
+  <li><b>How many monthly active users do you have today?</b> The repo shows a 100-users milestone post. Break-even above assumes thousands; if you have hundreds, the first goal is growth and a fast price test, not new tiers.</li>
+  <li><b>Is the business VAT-registered, and are prices VAT-inclusive?</b> It changes every margin above by about 7%.</li>
+  <li><b>Prize law.</b> Confirm with a lawyer that sponsored prizes, and prizes funded partly by subscriptions, are fine. Keep payers and non-payers on equal terms.</li>
+  <li><b>Who creates the content?</b> Kids illustrations and videos, JAMB questions, translations. Cash and people are the real limit.</li>
+  <li><b>Student verification method:</b> school email, ID upload or an ambassador code.</li>
+  <li><b>Refund and cancellation policy</b> for prepaid passes. The PRD says one-tap cancel; for a pass the practical form is &ldquo;turn off auto-renew&rdquo;.</li>
+  <li><b>Distribution beyond the web:</b> if you later publish to an app store, platform billing rules and fees would apply to digital goods; the PRD&rsquo;s &ldquo;no store fee&rdquo; holds only for the web app.</li>
+</ol>
+
+<h3>8.2 Risks</h3>
+<table>
+  <tr><th style="width:21%">Risk</th><th style="width:9%">Level</th><th>What to do</th></tr>
+  <tr><td>Unofficial Edge TTS in the Stories pipeline</td><td><span class="tag drop">High</span></td><td>Switch to Azure Speech (with Nigerian voices) before charging. The same work removes a platform-blocking risk (a Firefox add-on author reports Microsoft blocked the free route in December 2025, which I could not confirm independently [12]).</td></tr>
+  <tr><td>Kids safety and consent</td><td><span class="tag drop">High</span></td><td>Lawyer review of the Data Protection Act position, parental consent flow, no chat or ads, kids data kept separate, easy deletion [15].</td></tr>
+  <tr><td>Parents resist recurring charges</td><td><span class="tag mod">Medium</span></td><td>Term passes, free sampler, no-card trial, vouchers, show weekly progress to the parent.</td></tr>
+  <tr><td>Pronunciation scoring cost</td><td><span class="tag mod">Medium</span></td><td>Browser-only first; cap tries; measure cost per user before server scoring.</td></tr>
+  <tr><td>Voice mesh limits and relay cost</td><td><span class="tag mod">Medium</span></td><td>The current design connects every pair of players, so a person in an 8-player voice room sends 7 audio streams and 20 players would send 19. Keep paid events small, or move to a media server (Cloudflare Realtime or similar) only if Host Pass sells. Switch the relay to the cheaper provider now.</td></tr>
+  <tr><td>Dollar costs against Naira income</td><td><span class="tag mod">Medium</span></td><td>AI, video and relay are in dollars; review prices every six months and keep a 15% margin buffer. The parallel rate is about 8% weaker than the official rate [9].</td></tr>
+  <tr><td>Payment reliability</td><td><span class="tag mod">Medium</span></td><td>The PRD already notes last week&rsquo;s payout problem. Keep a second provider ready and a manual way to grant access.</td></tr>
+  <tr><td>Exam content copyright and accuracy</td><td><span class="tag mod">Medium</span></td><td>Write original questions or licence them; human review of every AI-drafted question.</td></tr>
+  <tr><td>Trust: taking things away</td><td><span class="tag keep">Low</span></td><td>Follow the rule in Section 5.1. Announce Plus as &ldquo;more&rdquo;, never as &ldquo;less for free users&rdquo;.</td></tr>
+  <tr><td>Fraud: referrals, vouchers, student plans</td><td><span class="tag mod">Medium</span></td><td>Reuse the XP anti-farming signals, rate-limit redemptions, require verified email.</td></tr>
+</table>
+
+<h2 class="pb">9. Sources</h2>
+<p class="small">Accessed 16 December 2026. Search results were read as summaries; figures marked as estimates or unverified in the text should be checked against the original pages before decisions are made.</p>
+<ol class="src">
+  <li>Spotify prices in Nigeria: <a href="https://awajis.com/?p=55892">awajis.com</a> (Individual ₦1,600, Student ₦800, Duo ₦2,100, Family ₦2,500); <a href="https://techcabal.com/2026/05/25/spotify-on-nigerias-streaming-economy/">TechCabal, 25 May 2026</a>; <a href="https://www.pulse.ng/story/spotify-us-price-hike-2026-nigeria-users-2025112811223618507">Pulse Nigeria</a>.</li>
+  <li>Netflix Nigeria: <a href="https://thecondia.com/netflix-vs-prime-video-nigeria/">The Condia</a>; <a href="https://allafrica.com/stories/202506090113.html">AllAfrica, June 2025</a>; a conflicting 2026 estimate at <a href="https://bryme.onrender.com/tech/best-streaming-apps-nigeria/">bryme.onrender.com</a>.</li>
+  <li>uLesson price cut: <a href="https://techpoint.africa/2024/02/20/ulesson-halves-educational-subscription-fees-nigeria/">Techpoint Africa, 20 Feb 2024</a>; <a href="https://www.techcityng.com/?p=54219">TechCity</a> (3-month plan ₦20,000 to ₦12,000).</li>
+  <li>JAMB-prep apps (US-dollar App Store listings): <a href="https://apps.apple.com/app/id1611388586">Lawvee</a>; <a href="https://apps.apple.com/app/id6474943490">ExamVaults</a>; <a href="https://apps.apple.com/app/id6743569200">O3Schools</a>.</li>
+  <li>Data prices and spending: <a href="https://nairametrics.com/2025/01/14/tariff-increase-cost-of-data-in-nigeria-ghana-south-africa-and-kenya-compared/">Nairametrics, Jan 2025</a>; <a href="https://techcabal.com/2026/02/09/how-nigerians-spent-%E2%82%A620-87billion-daily-on-data-in-2025/">TechCabal, Feb 2026</a>; <a href="https://businessday.ng/technology/article/nigerians-spent-nearly-one-fifth-of-poverty-income-on-data-in-q1/">BusinessDay</a>.</li>
+  <li>Payment methods: <a href="https://techpoint.africa/insight/bank-transfers-nigeria/">Techpoint Africa</a>; <a href="https://techcabal.com/2024/12/27/everyone-does-transfers/">TechCabal, Dec 2024</a>; <a href="https://statista.com/statistics/826226/most-common-online-payments-by-type-in-nigeria">Statista</a>; <a href="https://techcabal.com/2025/06/19/mtn-airtel-deduct-ussd-charges-from-airtime/">TechCabal on USSD charges from airtime</a>; <a href="https://techcabal.com/2025/10/17/moniepoint-informal-economy-report-2025">Moniepoint informal economy report</a>.</li>
+  <li>Paystack: <a href="https://support.paystack.com/en/articles/2130306">transaction pricing</a>; <a href="https://paystack.com/docs/v2/payments/recurring">recurring payments</a>; <a href="https://paystack.com/docs/v2/payments/recurring/charge-authorization/direct-debit">Direct Debit</a>; <a href="https://support.paystack.com/en/articles/7573314">stamp duty</a>.</li>
+  <li>Flutterwave fees: <a href="https://kolonell.com/en/blog/paystack-vs-flutterwave-pricing-nigeria-2026">Kolonell, 2026</a>; <a href="https://makerstack.co/reviews/flutterwave-review/">MakerStack review</a> (not confirmed on Flutterwave&rsquo;s own page).</li>
+  <li>Exchange rate: <a href="https://www.withinnigeria.com/2026/12/11/dollar-to-naira-today-december-11-2026-official-cbn-and-black-market-rates/">Within Nigeria, 11 Dec 2026</a>; <a href="https://www.withinnigeria.com/2026/12/14/dollar-to-naira-today-december-14-2026-black-market-at-%E2%82%A61515-nfem-at-%E2%82%A61396/">14 Dec 2026</a>.</li>
+  <li>Claude API pricing: <a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview">Claude Haiku 5.5 overview</a> (Haiku 5.5 $0.10 / $0.50 per million tokens up to 100,000-token prompts; Sonnet 5.5 $2 / $10 in the comparison table).</li>
+  <li>Hosting and relay: <a href="https://developers.cloudflare.com/stream/pricing/">Cloudflare Stream pricing</a>; <a href="https://developers.cloudflare.com/realtime/turn/faq/">Cloudflare Realtime TURN</a>; <a href="https://metered.ca/pricing">Metered pricing</a>.</li>
+  <li>Speech: <a href="https://azure.microsoft.com/en-us/pricing/details/speech/">Azure Speech pricing</a> (US-dollar values masked in the version I read); <a href="https://azure.cn/en-us/pricing/details/cognitive-services">Azure China pricing</a> (used for the estimate); Nigerian voices <a href="https://json2video.com/ai-voices/azure/voices/en-ng-ezinneneural/">en-NG-Ezinne</a>; Edge Read Aloud and commercial use: <a href="https://learn.microsoft.com/answers/a/12839267">Microsoft Q&amp;A</a>, <a href="https://learn.microsoft.com/en-us/answers/questions/2392491/unofficial-edge-tts-api">Unofficial Edge TTS API</a>.</li>
+  <li>JAMB 2026: <a href="https://nairametrics.com/2026/03/02/2026-utme-jamb-registers-over-2-24-million-candidates-see-top-10-states/">Nairametrics, 2 Mar 2026</a> (2,243,816 UTME candidates).</li>
+  <li>Edtech and parents: <a href="https://techcabal.com/2025/03/12/why-nigerian-edtech-startups-fail/">TechCabal, Mar 2025</a>; <a href="https://thecondia.com/tensai-kids-african-edtech-parent-model/">The Condia on a kids edtech parent model</a>; <a href="https://techcabal.com/2025/10/09/5-educational-apps-to-use-instead-of-private-tutors-in-nigeria/">TechCabal, Oct 2025</a>.</li>
+  <li>Data protection and children: <a href="https://fpf.org/blog/nigerias-new-data-protection-act-explained/">Future of Privacy Forum</a>; <a href="https://aluko-oyebode.com/insights/child-data-protection-in-nigeria/">Aluko &amp; Oyebode</a>.</li>
+  <li>Minimum wage: <a href="https://allafrica.com/stories/202606260042.html">AllAfrica, June 2026</a>; <a href="https://allafrica.com/stories/202610080071.html">AllAfrica, Oct 2026</a>.</li>
+  <li>Airtime vendor APIs: <a href="https://www.reloadly.com/blog/?p=1603">Reloadly</a> (vendor claims only; no carrier billing for subscriptions found).</li>
+  <li>Firefox add-on page reporting the block: <a href="https://addons.mozilla.org/addon/edge-tts/">Edge TTS add-on</a>.</li>
+  <li>Internal: <i>Curi paid features and Curi Plus plan</i> (14 Dec 2026); <i>Curi Project Overview</i> (9 Dec 2026); <code>docs/STORIES_BILLING.md</code>; <code>src/lib/fofVoice.ts</code> and <code>supabase/functions/get-turn-credentials</code>; <code>docs/video/remotion</code> (TTS tooling).</li>
+</ol>
+
+</body>
+</html>

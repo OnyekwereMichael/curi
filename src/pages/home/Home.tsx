@@ -21,6 +21,9 @@ import { RuleXpChip } from '../../components/XpChip';
 import { WeeklyPrizesCard } from '../../components/WeeklyPrizesCard';
 import { PrizeCenter } from '../../components/PrizeCenter';
 import { fetchWordProgress, fetchTodayActivity } from '../../services/progress';
+import { Otter, type OtterMood } from '../../components/Otter';
+import '../../components/page-skin.css';
+import { GemAnnouncement } from '../../components/GemAnnouncement';
 
 function SkeletonCard() {
   return (
@@ -125,7 +128,10 @@ export function HomeScreen() {
       done: wordDone,
       icon: <BookOpen size={16} />,
       title: todaysWords.data.length > 1 ? `Today's ${todaysWords.data.length} words` : "Today's word",
-      subtitle: todaysWords.data.length > 0 ? todaysWords.data.map((w) => w.word).join(', ') : 'Loading…',
+      subtitle:
+        todaysWords.data.length > 0
+          ? todaysWords.data.map((w) => (todaysWords.wotd && w.id === todaysWords.wotd.word_id ? `${w.word} (chosen by ${todaysWords.wotd.by})` : w.word)).join(', ')
+          : 'Loading…',
       onAction: () => navigate('/learn/word'),
       reward: <RuleXpChip rule="quest_learn_words" />,
     },
@@ -161,6 +167,15 @@ export function HomeScreen() {
     return { ...item, state };
   });
 
+  const doneCount = planRows.filter((r) => r.state === 'done').length;
+  const mascotMood: OtterMood = doneCount === planRows.length ? 'cheering' : doneCount > 0 ? 'excited' : 'waving';
+  const mascotLine =
+    doneCount === planRows.length
+      ? 'All done today. Proud of you!'
+      : doneCount === 0
+        ? (currentStreak > 0 ? `Day ${currentStreak} is waiting. Let's go!` : "Ready when you are. Let's start!")
+        : `${doneCount} of ${planRows.length} done. Keep going!`;
+
   return (
     <AppShell title="Home">
       <ShieldSavedNotice shieldsUsed={shieldsJustUsed} shieldsLeft={shieldCount} />
@@ -172,19 +187,34 @@ export function HomeScreen() {
         onRestore={recoverStreak}
         onStartFresh={dismissLostStreak}
       />
-      <div className="py-5 w-full flex flex-col gap-10">
+      <div className="page-skin py-5 w-full flex flex-col gap-10">
+        <GemAnnouncement />
         <PrizeCenter />
-        <div className="flex items-start gap-4">
-          {/* <MascotCompanion
-            size={72}
-           
-          /> */}
+        <div className="ps-hero">
+          <span className="ps-shape ring" aria-hidden="true" />
+          <span className="ps-shape sun" aria-hidden="true" />
+          <svg className="ps-shape star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0 C12.8 7.5 16.5 11.2 24 12 C16.5 12.8 12.8 16.5 12 24 C11.2 16.5 7.5 12.8 0 12 C7.5 11.2 11.2 7.5 12 0Z" fill="currentColor" />
+          </svg>
+
+          <div className="ps-greet">
+            <Otter mood={mascotMood} size={64} />
+            <p className="ps-bubble">{mascotLine}</p>
+          </div>
+
           <div>
-            <p className="text-ink-500 text-base font-medium mb-1 font-ui">{greeting} 👋</p>
-            <h1 className="font-display text-display font-bold text-ink-900 leading-tight max-sm:text-[28px]">
-              {firstName}, here's your daily dose.
+            <p className="ps-mono mb-2">{greeting}</p>
+            <h1 className="ps-h1">
+              {firstName}, here&rsquo;s your{' '}
+              <span className="ps-accent">
+                daily dose
+                <svg className="ps-underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 9 Q 19 1 35 8 T 67 8 T 99 8 T 131 8 T 163 8 T 197 7" fill="none" stroke="#F2D24F" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+              </span>
+              .
             </h1>
-            <p className="text-ink-500 text-sm font-ui mt-1">
+            <p className="ps-sub mt-3">
               {[
                 todaysWords.data.length > 0 && `${todaysWords.data.length} word${todaysWords.data.length !== 1 ? 's' : ''}`,
                 todaysFacts.length > 0 && `${todaysFacts.length} fact${todaysFacts.length !== 1 ? 's' : ''}`,

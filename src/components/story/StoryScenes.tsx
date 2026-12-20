@@ -378,7 +378,7 @@ function SetupScene() {
         <rect x="116" y="338" width="124" height="44" rx="10" fill="#F3E6D3" />
         <rect x="116" y="338" width="124" height="44" rx="10" fill="none" stroke="#D8C7AA" strokeWidth="3" />
         <path d="M138 352 v18 M129 361 h18" stroke={HEART} strokeWidth="5" strokeLinecap="round" />
-        <text x="196" y="366" textAnchor="middle" fontSize="12" fontWeight="800" letterSpacing="1.2" fill={INK} fontFamily="Sora, sans-serif">CHECK-UP</text>
+        <text x="196" y="366" textAnchor="middle" fontSize="12" fontWeight="800" letterSpacing="1.2" fill={INK} fontFamily="Bricolage Grotesque, sans-serif">CHECK-UP</text>
       </motion.g>
       <motion.g initial={{ x: -120, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 60, damping: 16, delay: 0.3 }}>
         <Tap say={['Hello!', 'I’m a bit nervous…', 'Is it a big needle?']} label="Pip">
@@ -474,7 +474,7 @@ function RevealScene() {
     return (
       <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay }}>
         <path d={`M${x} ${y} L ${ex} ${ey} H ${edge}`} fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="1.5" strokeLinejoin="round" />
-        <text x={edge} y={ey - 6} textAnchor={side === 'left' ? 'start' : 'end'} fontSize="11" fontWeight="700" letterSpacing="0.8" fill="#fff" fontFamily="Sora, sans-serif">
+        <text x={edge} y={ey - 6} textAnchor={side === 'left' ? 'start' : 'end'} fontSize="11" fontWeight="700" letterSpacing="0.8" fill="#fff" fontFamily="Bricolage Grotesque, sans-serif">
           {text}
         </text>
       </motion.g>
@@ -594,7 +594,7 @@ function RecapScene() {
             fontSize="14"
             fontWeight="800"
             fill="#fff"
-            fontFamily="Sora, sans-serif"
+            fontFamily="Bricolage Grotesque, sans-serif"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: [cueAt('recap', 1, 0.3), cueAt('recap', 1, 0.45), cueAt('recap', 1, 0.85)][i] }}

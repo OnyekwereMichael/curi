@@ -32,7 +32,7 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg text-ink-500 mb-8 max-w-lg leading-relaxed font-ui"
           >
-            Two minutes a day to grow your vocabulary and curiosity — then play, climb the leaderboard and win weekly prizes.
+            Two minutes a day to grow your vocabulary and curiosity — then play, climb the leaderboard and win weekly rewards.
           </motion.p>
 
           <motion.div

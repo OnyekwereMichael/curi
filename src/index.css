@@ -95,9 +95,9 @@
   --color-moss: var(--moss-600);
   --color-gold-stamp: var(--gold-500);
 
-  --font-display: "Fraunces", serif;
-  --font-ui: "Sora", sans-serif;
-  --font-utility: "IBM Plex Mono", monospace;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-ui: "Bricolage Grotesque", sans-serif;
+  --font-utility: "Bricolage Grotesque", sans-serif;
 
   --text-word-hero: 2.75rem;
   --text-word-hero--line-height: 1.1;
@@ -119,6 +119,8 @@
 }
 
 @layer base {
+  html, body, button, input, select, textarea { font-family: var(--font-ui); }
+  .font-mono, .font-serif, .font-sans { font-family: var(--font-ui); }
   body {
     background-color: var(--color-paper);
     color: var(--color-ink);

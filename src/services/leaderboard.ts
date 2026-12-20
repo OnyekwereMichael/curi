@@ -11,6 +11,12 @@ export interface LeaderboardEntry {
   avatarUrl: string | null;
   xp: number;
   isMe: boolean;
+  /** Rank of their latest approved gem win (Champion badge), or null. */
+  badgeRank: number | null;
+  badgeWeekNo: number | null;
+  /** Bought profile frame key and title name, if worn. */
+  frame: string | null;
+  title: string | null;
 }
 
 export interface LeaderboardMe extends LeaderboardEntry {
@@ -18,6 +24,8 @@ export interface LeaderboardMe extends LeaderboardEntry {
   xpToNext: number | null;
   /** XP needed to enter the top 3; null when already in it. */
   xpToPodium: number | null;
+  /** XP needed to enter the top 10 (gem weeks); null when already in it. */
+  xpToTop10: number | null;
 }
 
 export interface LeaderboardPage {
@@ -39,6 +47,10 @@ interface RawEntry {
   avatar_url: string | null;
   xp: number;
   is_me: boolean;
+  badge_rank?: number | null;
+  badge_week_no?: number | null;
+  frame?: string | null;
+  title?: string | null;
 }
 
 const toEntry = (r: RawEntry): LeaderboardEntry => ({
@@ -48,6 +60,10 @@ const toEntry = (r: RawEntry): LeaderboardEntry => ({
   avatarUrl: r.avatar_url,
   xp: r.xp,
   isMe: r.is_me,
+  badgeRank: r.badge_rank ?? null,
+  badgeWeekNo: r.badge_week_no ?? null,
+  frame: r.frame ?? null,
+  title: r.title ?? null,
 });
 
 /**
@@ -68,7 +84,7 @@ export async function getLeaderboard(
     competition_start: string;
     total: number;
     rows: RawEntry[];
-    me: (RawEntry & { xp_to_next: number | null; xp_to_podium: number | null }) | null;
+    me: (RawEntry & { xp_to_next: number | null; xp_to_podium: number | null; xp_to_top10?: number | null }) | null;
   };
   const competitionStart = new Date(d.competition_start);
   if (competitionStart.getTime() !== COMPETITION.startsAt.getTime()) {
@@ -80,6 +96,6 @@ export async function getLeaderboard(
     periodEnd: new Date(d.period_end),
     total: d.total,
     rows: d.rows.map(toEntry),
-    me: d.me ? { ...toEntry(d.me), xpToNext: d.me.xp_to_next, xpToPodium: d.me.xp_to_podium } : null,
+    me: d.me ? { ...toEntry(d.me), xpToNext: d.me.xp_to_next, xpToPodium: d.me.xp_to_podium, xpToTop10: d.me.xp_to_top10 ?? null } : null,
   };
 }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { PageHero } from '../../components/PageHero';
 import { AnimatePresence } from 'framer-motion';
-import { CalendarClock} from 'lucide-react';
+import { CalendarClock, ChevronRight, Landmark } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { AppShell } from '../../components/AppShell';
 import { ErrorState } from '../../components/ErrorState';
 import { LeaderboardPodium } from '../../components/LeaderboardPodium';
@@ -14,7 +16,9 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { useCompetitionPhase } from '../../hooks/useCompetitionPhase';
 import { useInView } from '../../hooks/useInView';
 import { useLeaderboard } from '../../hooks/useLeaderboard';
-import { COMPETITION, LEADERBOARD_COPY, WEEKLY_PRIZES, formatStartDate, prizeFor } from '../../lib/leaderboardConfig';
+import { COMPETITION, WEEKLY_PRIZES, formatStartDate, gemsFor, leaderboardSubtitle, prizeFor } from '../../lib/leaderboardConfig';
+import { useGemEra } from '../../hooks/useGemEra';
+import '../../components/page-skin.css';
 import type { LeaderboardPeriod } from '../../services/leaderboard';
 
 const PERIOD_OPTIONS: { value: LeaderboardPeriod; label: string }[] = [
@@ -66,6 +70,7 @@ function SkeletonBoard() {
 export function LeaderboardPage() {
   const [period, setPeriod] = useState<LeaderboardPeriod>('week');
   const phase = useCompetitionPhase();
+  const gemEra = useGemEra();
   const upcoming = phase === 'upcoming';
   const { rows, me, periodEnd, loading, loadingMore, error, hasMore, reload, loadMore } = useLeaderboard(period);
 
@@ -87,20 +92,27 @@ export function LeaderboardPage() {
   const showBoard = !loading && !error && hasScores;
   const weeklyBoard = period === 'week';
   // The weekly board always shows the prizes; before launch it is a preview of this week's XP.
-  const podiumPrize = weeklyBoard ? (e: { rank: number; xp: number }) => prizeFor(e.rank, e.xp) : undefined;
+  const podiumPrize = weeklyBoard ? (e: { rank: number; xp: number }) => (gemEra ? gemsFor(e.rank, e.xp) : prizeFor(e.rank, e.xp)) : undefined;
 
   return (
     <AppShell title="Leaderboard">
-      <div className="py-5 w-full  flex flex-col gap-5">
-        <header className="flex flex-col gap-1">
-          <h1 className="font-display text-display font-bold text-ink-900 flex items-center gap-2 max-sm:text-[28px]">
-            {/* <Trophy size={26} className="text-gold-500" /> */}
-            {LEADERBOARD_COPY.title}
-          </h1>
-          <p className="text-sm text-ink-500 font-ui leading-6">{LEADERBOARD_COPY.subtitle}</p>
-        </header>
+      <div className="page-skin py-5 w-full  flex flex-col gap-5">
+        <PageHero caption="Leaderboard" title="Climb the" accent="board" sub={leaderboardSubtitle()} bubble="Every XP counts. Go get that podium!" mood="cheering" />
 
         <SegmentedControl aria-label="Leaderboard period" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
+
+        {gemEra && (
+          <Link to="/hall-of-fame" className="flex items-center justify-between gap-3 rounded-card bg-surface border border-line px-4 py-3 font-ui hover:-translate-y-0.5 transition-transform">
+            <span className="flex items-center gap-3">
+              <Landmark size={18} className="text-ember-600" aria-hidden="true" />
+              <span>
+                <span className="block text-sm font-bold text-ink-900">Hall of Fame</span>
+                <span className="block text-xs text-ink-500">Every week's top 10, kept for good</span>
+              </span>
+            </span>
+            <ChevronRight size={18} className="text-ink-500" aria-hidden="true" />
+          </Link>
+        )}
 
         <PrizeBanner prizes={WEEKLY_PRIZES} phase={phase} countdownTo={upcoming ? COMPETITION.startsAt : periodEnd} />
 
@@ -128,7 +140,7 @@ export function LeaderboardPage() {
 
         {showBoard && (
           <>
-            <LeaderboardPodium entries={rows.slice(0, 3)} meRef={meRef} prizeFor={podiumPrize} />
+            <LeaderboardPodium entries={rows.slice(0, 3)} meRef={meRef} prizeFor={podiumPrize} prizeUnit={gemEra ? 'gems' : 'cash'} />
 
             {rows.length > 3 && (
               <div className="bg-surface rounded-card border border-line shadow-card divide-y divide-line">

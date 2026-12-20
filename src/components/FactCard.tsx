@@ -14,10 +14,14 @@ interface FactCardProps {
   bullets: [string, string, string, string];
   className?: string;
   variant?: 'new' | 'old';
+  /** Heading above the fact. Defaults to "Fact of the day". */
+  label?: string;
+  /** Date shown on the stamp. Defaults to today; pass the item's own date when showing an older one. */
+  stampDate?: string;
   onSavedChange?: (saved: boolean) => void;
 }
 
-export function FactCard({ id, imageUrl, hookLine, contextLine, bullets, className, variant = 'new', onSavedChange }: FactCardProps) {
+export function FactCard({ id, imageUrl, hookLine, contextLine, bullets, className, variant = 'new', label = 'Fact of the day', stampDate, onSavedChange }: FactCardProps) {
   const { isSaved, saveFlash, toggleSave } = useFactCardInteractions(id, onSavedChange);
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -28,7 +32,7 @@ export function FactCard({ id, imageUrl, hookLine, contextLine, bullets, classNa
         className
       )}>
         <div className="absolute top-4 right-4 z-10">
-          <DailyStamp variant={variant} />
+          <DailyStamp variant={variant} date={stampDate} />
         </div>
 
         <div className="h-44 bg-moss-50 w-full relative overflow-hidden">
@@ -48,7 +52,7 @@ export function FactCard({ id, imageUrl, hookLine, contextLine, bullets, classNa
         <div className="p-6 flex flex-col gap-4">
           <div>
             <div className="text-ink-500 text-xs font-bold tracking-wider uppercase mb-2 font-ui">
-              Fact of the day
+              {label}
             </div>
 
             <h3 className="font-display text-title font-bold text-ink-900 leading-[1.7] mb-2">

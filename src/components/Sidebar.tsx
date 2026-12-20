@@ -1,16 +1,19 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, BookOpen, LogOut, Download, LineChart, User, Gamepad2, Trophy, Clapperboard } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Home, BookOpen, LogOut, Download, LineChart, User, Gamepad2, Trophy, X /* , Clapperboard */ } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/superbase';
 import { usePlatform } from '../lib/usePlatform';
 import { cn } from '../lib/utils';
 import logo from '../../public/icon-192.png'
+import './nav-skin.css';
 
 export const NAV_ITEMS = [
   { to: '/home', icon: Home, label: 'Today' },
   { to: '/collection', icon: BookOpen, label: 'Review' },
   { to: '/play', icon: Gamepad2, label: 'Play' },
-  { to: '/stories', icon: Clapperboard, label: 'Stories' },
+  // Stories is hidden from the menu for now (the page and route still exist). Un-comment this line, and the Clapperboard import above, to bring the tab back.
+  // { to: '/stories', icon: Clapperboard, label: 'Stories' },
   { to: '/leaderboard', icon: Trophy, label: 'Ranks' },
   { to: '/progress', icon: LineChart, label: 'Progress' },
   { to: '/profile', icon: User, label: 'You' },
@@ -20,17 +23,20 @@ function NavItem({
   to,
   icon: Icon,
   label,
+  roomy = false,
 }: {
   to: string;
   icon: React.ElementType;
   label: string;
+  roomy?: boolean;
 }) {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex items-center gap-3 px-4 py-3 rounded-control text-sm font-medium font-ui transition-all duration-200',
+          'flex items-center gap-3 px-4 rounded-control font-medium font-ui transition-all duration-200',
+          roomy ? 'py-3.5 text-base' : 'py-3 text-sm',
           isActive
             ? 'bg-ember-50 text-ember-600 font-semibold'
             : 'text-ink-500 hover:text-ink-900 hover:bg-ink-900/5'
@@ -39,7 +45,7 @@ function NavItem({
     >
       {({ isActive }) => (
         <>
-          <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />
+          <Icon size={roomy ? 20 : 18} strokeWidth={isActive ? 2.5 : 2} />
           <span>{label}</span>
         </>
       )}
@@ -48,10 +54,10 @@ function NavItem({
 }
 
 /**
- * Desktop left rail — 240px, always visible at lg+. On mobile the same
- * routes live in <BottomNav>, so this component renders nothing below lg.
+ * The menu itself: logo, the tabs, install/log-out and the user card. The desktop rail and the
+ * mobile slide-out drawer both render this. In the drawer (`animated`) the items glide in one by one.
  */
-export function Sidebar() {
+export function NavPanel({ animated = false, roomy = false, onClose }: { animated?: boolean; roomy?: boolean; onClose?: () => void }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { isStandalone } = usePlatform();
@@ -76,22 +82,34 @@ export function Sidebar() {
     navigate('/login');
   }
 
+  const glide = (i: number, children: React.ReactNode) =>
+    animated ? (
+      <motion.div key={i} initial={{ opacity: 0, x: -28 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.09, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
+        {children}
+      </motion.div>
+    ) : (
+      <div key={i}>{children}</div>
+    );
+
   return (
-    <aside className="hidden lg:flex flex-col w-60 shrink-0 h-screen sticky top-0 bg-paper border-r border-line">
+    <>
       {/* Header */}
       <div className="flex items-center gap-2 px-6 pt-6 pb-4">
         <img src={logo} alt="Curi" className="w-8 h-8 rounded-lg" />
         <span className="font-display font-bold text-xl text-ink-900 tracking-tight">Curi</span>
+        {onClose && (
+          <button onClick={onClose} aria-label="Close menu" className="ml-auto -mr-2 grid h-10 w-10 place-items-center rounded-full text-ink-500 hover:text-ink-900">
+            <X size={20} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 flex flex-col gap-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <nav className="flex-1 px-3 flex flex-col gap-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" aria-label="Main">
         <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider px-4 mb-2 mt-2 font-ui">
           Learn
         </p>
-        {NAV_ITEMS.map((item) => (
-          <NavItem key={item.to} {...item} />
-        ))}
+        {NAV_ITEMS.map((item, i) => glide(i, <NavItem {...item} roomy={roomy} />))}
       </nav>
 
       {/* Bottom actions */}
@@ -99,7 +117,7 @@ export function Sidebar() {
         {!isStandalone && (
           <button
             onClick={() => navigate('/install-nudge')}
-            className="flex items-center gap-3 px-4 py-3 rounded-control text-sm font-medium font-ui text-ink-500 hover:bg-moss-50 hover:text-moss-600 transition-all duration-200 w-full text-left"
+            className={cn('flex items-center gap-3 px-4 py-3 rounded-control font-medium font-ui text-ink-500 hover:bg-moss-50 hover:text-moss-600 transition-all duration-200 w-full text-left', roomy ? 'text-base' : 'text-sm')}
           >
             <Download size={18} strokeWidth={2} />
             <span>Install App</span>
@@ -108,7 +126,7 @@ export function Sidebar() {
 
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-4 py-3 rounded-control text-sm font-medium font-ui text-ink-500 hover:text-ember-600 hover:bg-ember-50 transition-all duration-200 w-full text-left"
+          className={cn('flex items-center gap-3 px-4 py-3 rounded-control font-medium font-ui text-ink-500 hover:text-ember-600 hover:bg-ember-50 transition-all duration-200 w-full text-left', roomy ? 'text-base' : 'text-sm')}
         >
           <LogOut size={18} strokeWidth={2} />
           <span>Log out</span>
@@ -134,6 +152,18 @@ export function Sidebar() {
           </div>
         </div>
       </div>
+    </>
+  );
+}
+
+/**
+ * Desktop left rail: 240px, always visible at lg+. On mobile the same menu lives in the
+ * hamburger drawer (see MobileMenu), so this component renders nothing below lg.
+ */
+export function Sidebar() {
+  return (
+    <aside className="nav-skin hidden lg:flex flex-col w-60 shrink-0 h-screen sticky top-0 bg-paper border-r border-line">
+      <NavPanel />
     </aside>
   );
 }

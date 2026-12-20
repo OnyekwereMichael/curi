@@ -9,6 +9,9 @@ export interface WinnerBlock {
   currency: string;
   status: ClaimStatus;
   claimDeadline: string;
+  /** 'gems' for gem weeks: the prize is `gems` in the wallet, not money. */
+  rewardType: 'cash' | 'gems';
+  gems: number;
 }
 
 /** The last finished week, for the results modal. */
@@ -22,6 +25,8 @@ export interface WeekResult {
   currency: string;
   /** XP of whoever finished 3rd, for "you were N XP away". Null if fewer than 3 people played. */
   thirdXp: number | null;
+  /** XP of whoever finished 10th, for "you were N XP away from the top 10" in gem weeks. */
+  tenthXp: number | null;
   winner: WinnerBlock | null;
   /** Set when an admin disqualified this player for the week; `reason` is the admin's brief note. */
   removal: { reason: string | null } | null;
@@ -52,7 +57,7 @@ export interface MyResults {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const toWinner = (w: any): WinnerBlock | null =>
   w
-    ? { id: w.id, rank: w.rank, prizeAmount: w.prize_amount, currency: w.currency, status: w.status, claimDeadline: w.claim_deadline }
+    ? { id: w.id, rank: w.rank, prizeAmount: w.prize_amount, currency: w.currency, status: w.status, claimDeadline: w.claim_deadline, rewardType: w.reward_type === 'gems' ? 'gems' : 'cash', gems: w.gems ?? 0 }
     : null;
 
 export async function getMyResults(): Promise<MyResults> {
@@ -70,6 +75,7 @@ export async function getMyResults(): Promise<MyResults> {
           minWeeklyXp: u.min_weekly_xp,
           currency: u.currency,
           thirdXp: u.third_xp ?? null,
+          tenthXp: u.tenth_xp ?? null,
           winner: toWinner(u.winner),
           removal: u.removal ? { reason: u.removal.reason ?? null } : null,
         }

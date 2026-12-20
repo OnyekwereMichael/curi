@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PageHero } from '../../components/PageHero';
 import { Flame, Shield, Star, Circle } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { useAuth } from '../../contexts/AuthContext';
@@ -7,6 +8,7 @@ import { fetchActivityRange, fetchWordStats, fetchQuizAccuracy, fetchWeeklyProgr
 import { WeeklyRing } from '../../components/WeeklyRing';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { CountUp } from '../../components/CountUp';
+import '../../components/page-skin.css';
 import { cn } from '../../lib/utils';
 
 const DAYS_PER_SHIELD = 7;
@@ -118,8 +120,8 @@ export function ProgressPage() {
 
   return (
     <AppShell title="Progress">
-      <div className="py-5 w-full flex flex-col gap-6">
-        <h1 className="font-display text-display font-bold text-ink-900 max-sm:text-[28px]">Progress</h1>
+      <div className="page-skin py-5 w-full flex flex-col gap-6">
+        <PageHero caption="Progress" title="Look how far you've" accent="come" bubble="Small steps add up!" mood="proud" />
 
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-surface rounded-card border border-line shadow-card p-4 font-ui">

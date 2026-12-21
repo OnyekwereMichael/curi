@@ -1,0 +1,28 @@
+{
+  "hook": [
+    "Meet Pip, a little octopus with a check-up today.",
+    "But first: how many hearts does she have?"
+  ],
+  "setup": [
+    "At the reef clinic, Dr. Star gets ready.",
+    "Rocco the crab waits his turn."
+  ],
+  "listen": [
+    "Dr. Star listens closely, and hears a beat.",
+    "Then another. And then… a third?",
+    "She checks again. Still three."
+  ],
+  "reveal": [
+    "Here’s the answer: octopuses have three hearts.",
+    "Two push blood through the gills.",
+    "The third pumps it around the rest of the body."
+  ],
+  "payoff": [
+    "Pip is perfectly healthy.",
+    "Rocco is speechless."
+  ],
+  "recap": [
+    "So remember: octopuses have three hearts.",
+    "Two for the gills, one for the body."
+  ]
+}

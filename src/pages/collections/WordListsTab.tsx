@@ -85,7 +85,7 @@ export function WordListsTab({ lists, setLists, savedWords }: Props) {
   }
 
   async function handleDelete(listId: string) {
-    if (!window.confirm('Delete this list? The words stay in your pouch.')) return;
+    if (!window.confirm('Delete this list? The words stay in your Review.')) return;
     try {
       await deleteWordList(listId);
       setLists((prev) => prev.filter((l) => l.id !== listId));

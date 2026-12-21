@@ -1,40 +1,77 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { FloatingShapes } from '../../components/auth/AuthKit';
+import '../../components/auth/auth.css';
 
 interface Props {
   step: number;
   totalSteps: number;
   backTo?: string;
-  skipTo: string;
+  /** Leave out on the last step, where skipping makes no sense. */
+  skipTo?: string;
+  /** The primary button for this step (usually an AuthButton). */
+  cta: React.ReactNode;
   children: React.ReactNode;
 }
 
-/** Shared chrome for the mock onboarding wizard — progress bar, back/skip. */
-export function OnboardingShell({ step, totalSteps, backTo, skipTo, children }: Props) {
+/** Progress track: a clay line, a node per step, and a "face" node on the current one. */
+function StepTrack({ step, totalSteps }: { step: number; totalSteps: number }) {
+  const span = Math.max(totalSteps - 1, 1);
+  return (
+    <div
+      className="au-track"
+      role="progressbar"
+      aria-label="Setup progress"
+      aria-valuemin={1}
+      aria-valuemax={totalSteps}
+      aria-valuenow={step}
+    >
+      <div className="au-track-line">
+        <div className="au-track-fill" style={{ width: `${((step - 1) / span) * 100}%` }} />
+      </div>
+      {Array.from({ length: totalSteps }, (_, i) => {
+        const n = i + 1;
+        const state = n < step ? 'done' : n === step ? 'current' : 'todo';
+        return <span key={n} className="au-node" data-state={state} style={{ left: `${(i / span) * 100}%` }} />;
+      })}
+    </div>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Shared chrome for the onboarding wizard: label + counter, progress track, sticky back / skip / continue. */
+export function OnboardingShell({ step, totalSteps, backTo, skipTo, cta, children }: Props) {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-paper flex flex-col font-ui">
-      <header className="px-5 pt-5 pb-2 flex items-center gap-4 max-w-md mx-auto w-full">
-        {backTo ? (
-          <button onClick={() => navigate(backTo)} aria-label="Back" className="text-ink-500 hover:text-ink-900 transition-colors">
-            <ChevronLeft size={20} />
-          </button>
-        ) : (
-          <div className="w-5" />
-        )}
-        <div className="flex-1 h-1.5 rounded-full bg-ink-900/10 overflow-hidden">
-          <div
-            className="h-full bg-ember-600 rounded-full transition-all duration-300"
-            style={{ width: `${(step / totalSteps) * 100}%` }}
-          />
-        </div>
-        <button onClick={() => navigate(skipTo)} className="text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors">
-          Skip
-        </button>
+    <div className="auth-page">
+      <FloatingShapes />
+      <header className="au-top narrow">
+        <span className="au-mono">Let&rsquo;s set things up</span>
+        <span className="au-mono" aria-hidden="true">{pad(step)} of {pad(totalSteps)}</span>
       </header>
+      <StepTrack step={step} totalSteps={totalSteps} />
 
-      <main className="flex-1 px-5 pb-8 max-w-md mx-auto w-full flex flex-col">{children}</main>
+      <main className="au-main with-footer">
+        <div className="au-card wide">{children}</div>
+      </main>
+
+      <footer className="au-footer">
+        <div className="au-footer-in">
+          <div className="cta">{cta}</div>
+          {backTo && (
+            <button type="button" className="au-textbtn back" onClick={() => navigate(backTo)}>
+              <ArrowLeft size={17} strokeWidth={2.6} /> Back
+            </button>
+          )}
+          {skipTo && (
+            <button type="button" className="au-textbtn skip" onClick={() => navigate(skipTo)}>
+              Skip
+            </button>
+          )}
+        </div>
+      </footer>
     </div>
   );
 }

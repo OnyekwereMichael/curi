@@ -22,6 +22,9 @@ export interface ReviewRow {
     rank: number;
     prizeAmount: number;
     currency: string;
+    /** 'gems' weeks pay into the wallet on approval; 'cash' weeks go to the payout form. */
+    rewardType: 'cash' | 'gems';
+    gems: number;
     reviewStatus: 'pending' | ReviewDecision;
     paidStatus: string;
     reviewNotes: string | null;
@@ -91,6 +94,8 @@ export async function adminWeekReview(weekStart: string): Promise<WeekReview> {
             rank: r.winner.rank,
             prizeAmount: r.winner.prize_amount,
             currency: r.winner.currency,
+            rewardType: r.winner.reward_type === 'gems' ? 'gems' : 'cash',
+            gems: r.winner.gems ?? 0,
             reviewStatus: r.winner.review_status,
             paidStatus: r.winner.paid_status,
             reviewNotes: r.winner.review_notes,

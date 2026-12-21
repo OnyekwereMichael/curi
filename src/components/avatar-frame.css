@@ -1,0 +1,38 @@
+/* Profile frames (gem store). A gradient ring with a paper-coloured gap before the picture. */
+.cm-frame {
+  display: inline-flex; flex-shrink: 0; border-radius: 9999px; padding: var(--cm-pad, 3px);
+  background: var(--cm-bg); box-shadow: var(--cm-glow, none);
+}
+.cm-frame-inner { display: inline-flex; border-radius: 9999px; box-shadow: 0 0 0 2px var(--paper, #F3F0E6); }
+.cm-frame > .cm-frame-inner > * { border-radius: 9999px; }
+
+.cm-frame.frame-sunrise {
+  --cm-bg: linear-gradient(135deg, #FFE98A 0%, #F2B418 45%, #E8472A 100%);
+  --cm-glow: 0 0 10px rgba(242, 180, 24, .55);
+}
+.cm-frame.frame-evergreen {
+  --cm-bg: conic-gradient(from 20deg, #2F4634, #7FA878, #C4DDB4, #7FA878, #2F4634, #7FA878, #C4DDB4, #7FA878, #2F4634);
+  --cm-glow: 0 0 8px rgba(63, 91, 69, .5);
+}
+.cm-frame.frame-midnight {
+  --cm-bg: linear-gradient(120deg, #0B1330, #3B4FBF, #A9B8FF, #3B4FBF, #0B1330);
+  --cm-glow: 0 0 12px rgba(80, 100, 220, .6);
+  background-size: 300% 300%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cm-frame.frame-midnight { animation: cm-shimmer 5s linear infinite; }
+}
+@keyframes cm-shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+
+/* Seasonal Legend, Term 1 2027 (limited edition, retired after the term). Animated gold and ember with a soft pulse. */
+.cm-frame.frame-legend-t1-2027 {
+  --cm-bg: conic-gradient(from 0deg, #F2D24F, #E8472A, #FFF3B0, #F2B418, #E8472A, #FFF3B0, #F2D24F);
+  --cm-glow: 0 0 14px rgba(242, 180, 24, .75), 0 0 2px rgba(232, 71, 42, .8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cm-frame.frame-legend-t1-2027 { animation: cm-legend-pulse 3s ease-in-out infinite; }
+}
+@keyframes cm-legend-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(242, 180, 24, .55), 0 0 2px rgba(232, 71, 42, .8); filter: hue-rotate(0deg); }
+  50% { box-shadow: 0 0 20px rgba(242, 180, 24, .95), 0 0 4px rgba(232, 71, 42, 1); filter: hue-rotate(-14deg); }
+}

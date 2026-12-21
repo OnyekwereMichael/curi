@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DeepDivePanel } from './DeepDivePanel';
 import { Volume2, Check, Share2 } from 'lucide-react';
 import { DailyStamp } from './DailyStamp';
 import { cn } from '../lib/utils';
@@ -20,10 +21,12 @@ interface WordCardProps {
   className?: string;
   variant?: 'new' | 'old';
   label?: string;
+  /** Date shown on the stamp. Defaults to today; pass the item's own date when showing an older one. */
+  stampDate?: string;
   onSavedChange?: (saved: boolean) => void;
 }
 
-export function WordCard({ id, word, definition, exampleSentence, audioUrl, className, variant = 'new', label, onSavedChange }: WordCardProps) {
+export function WordCard({ id, word, definition, exampleSentence, audioUrl, className, variant = 'new', label, stampDate, onSavedChange }: WordCardProps) {
   const { isKnown, isPlaying, markKnownLocal, play } = useWordCardInteractions(id, audioUrl, word);
   const save = useSaveItem('word', id, { source: 'word_card', onChange: onSavedChange });
   const [shareOpen, setShareOpen] = useState(false);
@@ -39,7 +42,7 @@ export function WordCard({ id, word, definition, exampleSentence, audioUrl, clas
         className
       )}>
         <div className="absolute top-4 right-4 z-10">
-          <DailyStamp variant={variant} />
+          <DailyStamp variant={variant} date={stampDate} />
         </div>
 
         <div className="pr-14">
@@ -96,6 +99,8 @@ export function WordCard({ id, word, definition, exampleSentence, audioUrl, clas
             )}
           </div>
         </div>
+
+        {!checkOpen && <DeepDivePanel wordId={id} />}
 
         {/* Quick Recall + Share + Save */}
       {/* Drop this in place of your existing action row. Needs: Check, Share2 from lucide-react, and cn. */}

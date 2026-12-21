@@ -5,6 +5,8 @@ import type { Word, Fact } from '../pages/home/hooks';
 export interface DailyPlan {
   words: Word[];
   fact: Fact | null;
+  /** Set when a winner booked today as the Word of the Day: which word, and who chose it. */
+  wotd?: { word_id: string; by: string } | null;
 }
 
 // Home, Word focus and Fact focus all need today's plan; share one request
@@ -39,8 +41,8 @@ export function getDailyPlan(userId: string): Promise<DailyPlan> {
       console.warn('get_or_build_daily_plan failed, using publish_date fallback', error?.message);
       return legacyPlan(today);
     }
-    const plan = data as { words?: Word[]; fact?: Fact | null };
-    return { words: plan.words ?? [], fact: plan.fact ?? null };
+    const plan = data as { words?: Word[]; fact?: Fact | null; wotd?: { word_id: string; by: string } | null };
+    return { words: plan.words ?? [], fact: plan.fact ?? null, wotd: plan.wotd ?? null };
   })();
 
   cache.set(key, promise);

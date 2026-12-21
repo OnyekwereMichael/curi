@@ -7,8 +7,8 @@ const EMBER = '#C73B20';
 const GOLD = '#C7962E';
 const FADED = '#7C8A93';
 
-const DISPLAY_FONT = 'Fraunces, Georgia, "Times New Roman", serif';
-const UI_FONT = 'Sora, "Helvetica Neue", Arial, sans-serif';
+const DISPLAY_FONT = '"Bricolage Grotesque", sans-serif';
+const UI_FONT = '"Bricolage Grotesque", sans-serif';
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350; // 4:5, works for feeds, WhatsApp and stories
@@ -96,7 +96,7 @@ async function waitForFonts() {
   if (typeof document === 'undefined' || !('fonts' in document)) return;
   try {
     await Promise.race([
-      Promise.all([document.fonts.load('700 100px Fraunces'), document.fonts.load('600 40px Sora')]),
+      Promise.all([document.fonts.load('700 100px Bricolage Grotesque'), document.fonts.load('600 40px Bricolage Grotesque')]),
       new Promise((resolve) => setTimeout(resolve, 1500)),
     ]);
   } catch {

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PRD: Curi Gem Rewards</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm;
+    @bottom-left { content: "PRD · Curi Gem Rewards · draft 1 · 17 Dec 2026"; font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Segoe UI', Arial, sans-serif; color: #7C8A93; } }
+  @page :first { margin-top: 0; @bottom-left { content: ""; } @bottom-right { content: ""; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10pt/1.55 'Segoe UI', Arial, sans-serif; color: #1C2B3A; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; letter-spacing: -0.4pt; }
+  h2 { font-size: 14.5pt; margin: 20pt 0 6pt; padding-bottom: 4pt; border-bottom: 2px solid #F2694D; letter-spacing: -0.2pt; break-after: avoid; }
+  h3 { font-size: 11.2pt; margin: 13pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  .cover { background: #1C2B3A; color: #F6F4EF; padding: 26mm 16mm 12mm; margin: 0 -16mm 8mm; }
+  .cover .kicker { font-size: 9pt; letter-spacing: 2pt; text-transform: uppercase; color: #F2A190; margin-bottom: 10pt; }
+  .cover h1 { font-size: 28pt; color: #fff; }
+  .cover p { color: #D5DCE1; font-size: 11pt; max-width: 150mm; }
+  .meta { width: 100%; border-collapse: collapse; margin: 10pt 0 0; font-size: 8.8pt; }
+  .meta td { padding: 3pt 8pt 3pt 0; border: 0; color: #C5D0D8; background: none !important; }
+  .meta td:first-child { width: 28mm; color: #9FB0BC; text-transform: uppercase; letter-spacing: .8pt; font-size: 7.8pt; }
+  .box { border: 1px solid #E4DFD3; background: #FBFAF6; border-radius: 6px; padding: 9pt 11pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .box.key { border-color: #F2694D; background: #FFF4F0; }
+  .box.warn { border-color: #C7962E; background: #FFF9E8; }
+  .box.ok { border-color: #5E8C6A; background: #F0F7F1; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .box .t { font-weight: 700; margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 11pt; font-size: 8.8pt; line-height: 1.4; }
+  th { background: #1C2B3A; color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
+  td { padding: 5pt 6pt; border-bottom: 1px solid #E4DFD3; vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #FBFAF6; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 1pt 5pt; border-radius: 8px; white-space: nowrap; }
+  .must { background: #FADBD3; color: #A3341E; } .should { background: #FFF0C9; color: #8A6410; } .could { background: #E6EAEE; color: #3E4C56; }
+  .small { font-size: 8.5pt; color: #5B6A75; }
+  .pb { break-before: page; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7pt; margin: 6pt 0 10pt; }
+  .card { border: 1px solid #E4DFD3; border-radius: 8px; background: #fff; overflow: hidden; break-inside: avoid; }
+  .card .ch { background: #DCE8FA; padding: 6pt 9pt; }
+  .card .ch b { font-size: 10.2pt; display: block; }
+  .card .ch span { font-size: 9.5pt; font-weight: 700; color: #254E8F; }
+  .card.pre .ch { background: #AFC8EE; }
+  .card.pre { border-color: #8FB0E3; }
+  .card .cb { padding: 6pt 9pt 7pt; font-size: 8.7pt; line-height: 1.42; }
+  .card .cb p { margin: 0 0 4pt; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5pt; margin: 6pt 0 10pt; }
+  .flow div { border: 1px solid #E4DFD3; border-radius: 6px; background: #FBFAF6; padding: 6pt; font-size: 8.3pt; line-height: 1.35; break-inside: avoid; }
+  .flow b { display: block; font-size: 8.8pt; color: #254E8F; margin-bottom: 2pt; }
+  code { font: 8.4pt Consolas, monospace; background: #F0EDE4; padding: 0 3pt; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Product requirements document · draft 1</div>
+  <h1>Curi Gem Rewards</h1>
+  <p>Replace the weekly cash prizes with a small, useful reward system built on gems, starting in 2027.</p>
+  <table class="meta">
+    <tr><td>Status</td><td>Draft for co-founder review</td></tr>
+    <tr><td>Date</td><td>17 December 2026</td></tr>
+    <tr><td>Target launch</td><td>First gem week starts Monday 28 December 2026 (proposed), store open by Monday 4 January 2027</td></tr>
+    <tr><td>Related</td><td>Independent of the paid-plans document. No gem reward gives away a paid feature.</td></tr>
+  </table>
+</div>
+
+<h2 style="margin-top:0">1. Summary</h2>
+<div class="box key">
+  <p><b>Problem.</b> The ₦5,000 weekly cash prize is attracting people who come for money, not to learn, which works against the product.</p>
+  <p><b>Solution.</b> Keep the weekly leaderboard. Each Monday, the top 10 earn <b>gems</b>. Gems can only be spent inside Curi, on <b>six rewards in two levels</b>. <b>Everyday rewards</b> (3 to 10 gems) that winners will want soon: a profile frame or title, a vocabulary-rich Vault card, and the right to pick the app&rsquo;s featured word for a day. <b>Prestige rewards</b> (20 to 30 gems) that are worth saving for: a ticket to a live Season Finale, your own named word collection in the app, and an Insider pass with direct access to the founders. Winners also receive a Champion badge and a place in a Hall of Fame. Gems expire after 12 weeks.</p>
+  <p><b>Why it is worth doing.</b> It removes about ₦260,000 a year in cash prizes (₦5,000 × 52), attracts people who want to learn and compete, and gives winners something to show off, which also brings in new users when they share it.</p>
+</div>
+
+<h3>Goals and non-goals</h3>
+<table>
+  <tr><th style="width:50%">Goals</th><th>Non-goals</th></tr>
+  <tr><td><ul style="margin:0">
+    <li>Stop paying cash for leaderboard places from the first gem week</li>
+    <li>Keep the competition exciting with rewards winners want</li>
+    <li>Keep the rewards small to build and cheap to run</li>
+    <li>Protect the paid plans and the fairness of the leaderboard</li>
+    <li>Reward learning: every reward is status, influence or vocabulary</li>
+  </ul></td><td><ul style="margin:0">
+    <li>No cash, airtime, data bundles or vouchers</li>
+    <li>No gifting, trading or buying gems with money</li>
+    <li>No reward that changes XP or leaderboard rank</li>
+    <li>No paid-plan features as rewards (Plus, Pro, Study, Stories, shields)</li>
+    <li>No change to how XP is earned or to the anti-farming rules</li>
+  </ul></td></tr>
+</table>
+
+<h2>2. Background: what exists today</h2>
+<p>From the app and its database, as built in November 2026:</p>
+<ul>
+  <li><b>Leaderboard:</b> weekly and all-time boards ranked by XP. The week runs Monday to Monday at 12:00 AM Lagos time.</li>
+  <li><b>Prizes:</b> ₦2,500, ₦1,500 and ₦1,000 for the top 3, who need at least 50 weekly XP. Amounts and eligibility live in <code>leaderboardConfig.ts</code> and the <code>leaderboard_config</code> table.</li>
+  <li><b>Winners and checks:</b> each week is closed into pending winners (<code>weekly_winners</code>). The founder approves every winner at <code>/admin/review</code>; the database blocks payment until approved. Admins can disqualify a player with a reason, and nobody is promoted into the removed player&rsquo;s place.</li>
+  <li><b>Claim and payout:</b> a winner submits bank details before a deadline (<code>PayoutForm</code>), and an admin marks it paid.</li>
+  <li><b>XP protection:</b> one server path awards XP, a daily ceiling, cheat flags, and excluded test accounts.</li>
+  <li><b>Useful building blocks:</b> the weekly result window, share cards, the review list (saved words), word pages, a Home page, profiles and the admin pages.</li>
+  <li><b>Not there:</b> a shared &ldquo;word of the day&rdquo; screen. Each user&rsquo;s daily words are personalised, so the featured-word reward needs one small new Home card.</li>
+</ul>
+
+<h2 class="pb">3. The rewards</h2>
+
+<h3>3.1 Earning gems</h3>
+<table>
+  <tr><th>Finish</th><th class="n">Gems</th><th>Conditions</th></tr>
+  <tr><td>1st</td><td class="n">10</td><td rowspan="3">At least 50 weekly XP, as today. Gems are credited after the winner approval step. A disqualified player earns nothing and no one is moved up.</td></tr>
+  <tr><td>2nd, 3rd</td><td class="n">6 each</td></tr>
+  <tr><td>4th to 10th</td><td class="n">3 each</td></tr>
+</table>
+<p class="small">Total supply: 43 gems a week. These numbers are a starting point; they are stored in one config so they can change without a release.</p>
+
+<h3>3.2 Honours (automatic, free)</h3>
+<table>
+  <tr><th style="width:26%">Honour</th><th>What it is</th></tr>
+  <tr><td><b>Champion badge</b></td><td>A badge on the profile and beside the name on the leaderboard: gold (1st), silver (2nd, 3rd), &ldquo;Top 10&rdquo; (4th to 10th). The most recent badge is shown; older ones stay on the profile.</td></tr>
+  <tr><td><b>Hall of Fame</b></td><td>A page listing every week&rsquo;s top 10, permanently.</td></tr>
+  <tr><td><b>Founding Champion</b></td><td>A special badge for everyone who won in the cash weeks (about six), as thanks to the first winners.</td></tr>
+</table>
+
+<h3>3.3 The Gem Store: everyday rewards</h3>
+<div class="cards">
+  <div class="card"><div class="ch"><b>R1. Frames and titles</b><span>4 gems each</span></div><div class="cb">
+    <p><b>What:</b> a frame around the profile picture and a title under the name (&ldquo;The Wordsmith&rdquo;, &ldquo;Fact Hunter&rdquo;). Launch with 3 frames and 4 titles.</p>
+    <p><b>Why they want it:</b> visible status that cannot be bought anywhere else.</p>
+    <p><b>Rules:</b> kept forever once unlocked (gems expire, items do not). One frame and one title can be worn at a time.</p></div></div>
+  <div class="card"><div class="ch"><b>R2. Vault cards</b><span>3 gems each</span></div><div class="cb">
+    <p><b>What:</b> a rare, impressive word with its meaning, origin and an example sentence. A new set of 5 cards appears each week, and the cards exist only in the Vault.</p>
+    <p><b>Why they want it:</b> real vocabulary to show off, and sets to collect. A full set earns a &ldquo;Collector&rdquo; badge.</p>
+    <p><b>Rules:</b> unlocking a card saves it to the user&rsquo;s review list, so it is learned, not just owned.</p></div></div>
+  <div class="card"><div class="ch"><b>R3. Champion&rsquo;s Pick</b><span>10 gems</span></div><div class="cb">
+    <p><b>What:</b> choose the featured word for one day from an approved shortlist. It appears on every user&rsquo;s Home page as &ldquo;Champion&rsquo;s Pick: <i>word</i>, chosen by @name&rdquo;.</p>
+    <p><b>Why they want it:</b> the whole app sees their choice and their name.</p>
+    <p><b>Rules:</b> one slot a day, booked up to 14 days ahead, one booking per person per week.</p></div></div>
+</div>
+<h3>3.4 The Gem Store: prestige rewards</h3>
+<p>These are the rewards worth saving for. They are rare, public and exclusive to people who earn gems. They give <b>status, access and a stage</b>, and no extra learning capacity, so they cannot stand in for a paid plan. A Plus plan gives daily practice, feedback and stories; nothing here does.</p>
+<div class="cards">
+  <div class="card pre"><div class="ch"><b>R4. Season Finale ticket</b><span>25 gems</span></div><div class="cb">
+    <p><b>What:</b> once every 12-week season, Curi hosts a live Fact or Fiction tournament for 50 players, run by the founders. Entry needs a ticket.</p>
+    <p><b>Prize:</b> no cash. The winner becomes <b>Season Champion</b>, with a permanent title and an animated Legend frame sold nowhere else. Everyone who plays gets a &ldquo;Finale&rdquo; badge.</p>
+    <p><b>Why they save for it:</b> a real competition with an audience and a trophy.</p>
+    <p><b>Rules:</b> no XP is awarded. Tickets are not transferable, and are refunded if the event is cancelled.</p></div></div>
+  <div class="card pre"><div class="ch"><b>R5. Your Vault Collection</b><span>30 gems</span></div><div class="cb">
+    <p><b>What:</b> the winner picks a theme and 5 words from approved lists. The collection appears in the Vault as <b>&ldquo;Curated by @you&rdquo;</b>, free for every user to view and save, with a live counter of how many learners saved it.</p>
+    <p><b>Why they save for it:</b> it stays in the app for good, and the counter keeps showing their influence.</p>
+    <p><b>Rules:</b> one new collection a month. No free text, so nothing needs moderating.</p></div></div>
+  <div class="card pre"><div class="ch"><b>R6. Insider pass</b><span>20 gems</span></div><div class="cb">
+    <p><b>What:</b> for 12 weeks, a seat at the monthly <b>Founders&rsquo; Table</b> (a group call of about an hour: questions, and votes on what we build next), early access to new <i>free</i> games and modes, and the holder&rsquo;s name on the credits page.</p>
+    <p><b>Why they save for it:</b> direct access to the founders is rare.</p>
+    <p><b>Rules:</b> 20 seats a season. Paid features are never part of early access.</p></div></div>
+</div>
+
+<h3>How long it takes to afford</h3>
+<table>
+  <tr><th style="width:34%">Weeks of finishing at that rank</th><th class="n">R6 Insider (20)</th><th class="n">R4 Finale (25)</th><th class="n">R5 Collection (30)</th></tr>
+  <tr><td>1st place (10 gems a week)</td><td class="n">2 weeks</td><td class="n">3 weeks</td><td class="n">3 weeks</td></tr>
+  <tr><td>2nd or 3rd place (6 a week)</td><td class="n">4 weeks</td><td class="n">5 weeks</td><td class="n">5 weeks</td></tr>
+  <tr><td>4th to 10th place (3 a week)</td><td class="n">7 weeks</td><td class="n">9 weeks</td><td class="n">10 weeks</td></tr>
+</table>
+<p class="small">Everything is reachable inside the 12-week expiry for a steady top-10 finisher, but only if they save instead of spending on everyday rewards. That trade-off is the point. The first gem week closes on 4 January 2027, so gems earned that week expire around 29 March, and the first Finale is planned for the week of 22 March 2027 (check against the school calendar). Gems running out at that point give people a reason to spend them on the ticket.</p>
+
+<div class="box">
+  <div class="t">What the prestige rewards cost Curi</div>
+  <p>No cash. They cost <b>founder time</b>: about 2 hours to prepare and run each Finale (three a year), and about 1 hour a month for the Founders&rsquo; Table. Collections need a few minutes of review each. Seats are limited on purpose, both to keep the event personal and to make each reward feel scarce.</p>
+</div>
+
+<p class="small">Parked and not in this release: Theme Setter, Champion Room, Deep Dive, Question Master, Council, Champion&rsquo;s Challenge, Champion T-shirt. See Section 9.</p>
+
+<h3>3.5 What a winner experiences</h3>
+<div class="flow">
+  <div><b>1. Week closes</b>Monday 12:00 AM. Top 10 are ranked and held for approval.</div>
+  <div><b>2. Approved</b>Admin approves the list. Gems are credited and badges awarded.</div>
+  <div><b>3. Result window</b>&ldquo;You finished 2nd: +6 gems, Silver Champion.&rdquo; Buttons: Share, Spend gems.</div>
+  <div><b>4. Gem Store</b>Wallet shows balance and expiry. Spend on a frame, card or Pick, or save for a prestige reward.</div>
+  <div><b>5. Show off</b>Badge and frame appear on the leaderboard and profile; Pick shows on Home.</div>
+</div>
+
+<h2 class="pb">4. Requirements</h2>
+<p>Priority: <span class="tag must">Must</span> needed for the first gem week or first store opening · <span class="tag should">Should</span> in the first weeks of January · <span class="tag could">Could</span> later.</p>
+
+<h3>4.1 Gems and wallet</h3>
+<table>
+  <tr><th style="width:6%">ID</th><th>Requirement</th><th style="width:9%">Priority</th></tr>
+  <tr><td>W1</td><td>Each user has a gem wallet. The balance is shown on the leaderboard, profile and Gem Store.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>W2</td><td>Every credit and spend is recorded in a server-side ledger (who, how many, why, which week, when). Balances can only change through server functions; the app cannot write to them.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>W3</td><td>Gems expire 12 weeks after they are earned (one school term). Spending uses the oldest gems first. The wallet shows how many gems expire soon and on which date.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>W4</td><td>Gems cannot be transferred, gifted, sold or exchanged for cash. The wording appears in the Terms.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>W5</td><td>An award is applied once per user per week, even if the job runs twice.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>W6</td><td>Admins can revoke or adjust gems with a written reason, which is logged. Unlocked cosmetic items can also be revoked.</td><td><span class="tag should">Should</span></td></tr>
+</table>
+
+<h3>4.2 Weekly awards and honours</h3>
+<table>
+  <tr><th style="width:6%">ID</th><th>Requirement</th><th style="width:9%">Priority</th></tr>
+  <tr><td>A1</td><td>When a week closes, the top 10 with at least 50 weekly XP are recorded as pending winners, as today. Gem amounts come from config.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>A2</td><td>Gems are credited only after an admin approves the week. Disqualified players receive nothing, and nobody is promoted into their place.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>A3</td><td>Winners get the Champion badge for their rank. The leaderboard shows the latest badge beside the name.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>A4</td><td>The weekly result window shows rank, gems earned, badge, and buttons to Share (existing share card) and Spend gems. It does not ask for bank details.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>A5</td><td>Hall of Fame page lists every approved week&rsquo;s top 10 with usernames and ranks.</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>A6</td><td>Founding Champion badge granted to winners of the cash weeks.</td><td><span class="tag should">Should</span></td></tr>
+</table>
+
+<h3>4.3 Gem Store</h3>
+<table>
+  <tr><th style="width:6%">ID</th><th>Requirement</th><th style="width:9%">Priority</th></tr>
+  <tr><td>S1</td><td>A Gem Store page with the wallet, the everyday and prestige rewards, prices, and what the user already owns. Spending needs one confirmation tap and shows the new balance.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>S2</td><td>Frames and titles: catalogue of 3 frames and 4 titles at 4 gems each. Owned items can be equipped on the profile. They show on the profile and the leaderboard.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>S3</td><td>Vault: at least 2 sets of 5 cards ready at the first store opening, then one new set each week. Unlocking a card costs 3 gems, shows the full card, and saves the word to the review list. Owning a full set grants the Collector badge.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>S4</td><td>Champion&rsquo;s Pick: the user books a date within 14 days from a list of open days and chooses a word from the approved shortlist (at least 100 words). One booking per user per week. If a booking is cancelled by an admin, the gems are returned.</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>S5</td><td>Home shows a Champion&rsquo;s Pick card for the day (word, short meaning, chosen by @name). Tapping it opens the word page. With no booking, the card is hidden.</td><td><span class="tag should">Should</span></td></tr>
+</table>
+
+<h3>4.4 Prestige rewards</h3>
+<table>
+  <tr><th style="width:6%">ID</th><th>Requirement</th><th style="width:9%">Priority</th></tr>
+  <tr><td>P1</td><td>From the first store opening, the store shows the three prestige rewards as &ldquo;Coming soon&rdquo; with their prices and planned month, so winners have a goal to save toward.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>P2</td><td><b>Insider pass (R6).</b> A user can buy one pass for 20 gems while seats remain (20 a season, set in config). It lasts 12 weeks. Passholders see the Founders&rsquo; Table invitation (a call link shown only to passholders), get early access to new free games and modes through a feature flag, and appear on a credits page by username. If seats are full, the user can join a waitlist. Passes are not transferable. Admins can remove a passholder for misconduct.</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>P3</td><td><b>Vault Collection (R5).</b> A user with 30 gems can book the next free monthly slot, choose a theme from an approved list and 5 words from an approved shortlist, and confirm. There is no free text. The collection shows in the Vault as &ldquo;Curated by @name&rdquo;, is visible and saveable by all users for free, and shows how many learners saved it. Admins can unpublish it, and gems are returned if they do.</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>P4</td><td><b>Season Finale ticket (R4).</b> When sales open (about 3 weeks before the event), a user can buy one ticket for 25 gems while seats remain (50, set in config). There is a waitlist. Tickets are not transferable and are refunded in full if the event is cancelled. No refund for a no-show.</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>P5</td><td><b>Finale event.</b> A Fact or Fiction room that only ticket holders can enter. Audio is from the host only and players are muted, because voice currently connects every player to every other and does not suit 50 people. The event awards <b>no XP</b> and produces a results page.</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>P6</td><td><b>Finale honours.</b> The winner receives the Season Champion title and the animated Legend frame for that season, which cannot be bought. Every participant receives a &ldquo;Finale&rdquo; badge for the season.</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>P7</td><td>Seat counts, prices, slot rules and the event date are all set from config, so they can change without a release.</td><td><span class="tag should">Should</span></td></tr>
+</table>
+
+<h3>4.5 Admin</h3>
+<table>
+  <tr><th style="width:6%">ID</th><th>Requirement</th><th style="width:9%">Priority</th></tr>
+  <tr><td>D1</td><td>The existing winner review page approves or disqualifies weeks for gems, with the same rules as for cash.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>D2</td><td>Manage the shortlist of words for Champion&rsquo;s Pick and the weekly Vault sets (create, edit, publish).</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>D3</td><td>Look up a user&rsquo;s wallet and ledger; revoke or adjust with a reason (W6).</td><td><span class="tag should">Should</span></td></tr>
+  <tr><td>D4</td><td>Frame and title catalogue can be added to through a database update at launch (no admin screen needed yet).</td><td><span class="tag could">Could</span></td></tr>
+  <tr><td>D5</td><td>Admin tools for prestige rewards: set the Finale date, seats and sales window and view the ticket list and waitlist; manage collection slots, themes and the word shortlist; view and edit the Insider list; refund gems for a cancelled reward.</td><td><span class="tag should">Should</span></td></tr>
+</table>
+
+<h3>4.6 Changing the cash copy and flows</h3>
+<table>
+  <tr><th style="width:6%">ID</th><th>Requirement</th><th style="width:9%">Priority</th></tr>
+  <tr><td>C1</td><td>Replace cash wording on the leaderboard, prize banner, weekly prize card, landing page and Home with gem wording. The subtitle becomes &ldquo;Earn XP every day. The top 10 each week win gems.&rdquo;</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>C2</td><td>Keep the cash claim and payout screens working until the last cash week&rsquo;s claims close. New weeks never create a cash claim.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>C3</td><td>Update the Terms of Service and Privacy Policy: no cash value, no transfer, 12-week expiry, admin right to revoke, no guarantee of seats at events, and the usernames shown on the Hall of Fame, Champion&rsquo;s Pick, collections and the Insider credits page.</td><td><span class="tag must">Must</span></td></tr>
+  <tr><td>C4</td><td>Announce the change in the app and by email or push at least one week before the first gem week, including the date of the last cash week.</td><td><span class="tag must">Must</span></td></tr>
+</table>
+
+<h2 class="pb">5. Rules that protect the system</h2>
+<table>
+  <tr><th style="width:30%">Risk</th><th>Rule</th></tr>
+  <tr><td>People still farm XP for gems</td><td>The same anti-farming checks decide rank. Winners are approved before gems are credited. Gems are worth much less than ₦2,500, so the incentive is lower.</td></tr>
+  <tr><td>Multiple accounts, gem selling</td><td>Non-transferable, one wallet per person, 12-week expiry, flagged accounts are held back in review. Tickets and passes are also non-transferable.</td></tr>
+  <tr><td>Rewards help winners win again</td><td>No reward touches XP, rank or attempts. This is a requirement for any future reward as well.</td></tr>
+  <tr><td>Paid plans undercut</td><td>None of the six rewards is a plan feature. Vault cards, frames and the Legend frame are not sold anywhere. Champion&rsquo;s Pick, collections and the Finale are public showcases, not tools. Insider early access covers free features only. Nothing adds practice, coaching, stories or study capacity.</td></tr>
+  <tr><td>The Finale becomes unfair or a way to farm XP</td><td>The event awards no XP and no gems, and changes no leaderboard rank. Its only prizes are a title and a frame.</td></tr>
+  <tr><td>Disappointment when seats or slots are full</td><td>Show remaining seats before people save. Offer a waitlist. Refund gems when an event is cancelled. Gems still expire at 12 weeks, so show the expiry date clearly.</td></tr>
+  <tr><td>Insider group call leaks, or a member misbehaves</td><td>Call link shown only to passholders. Admins can remove a member. Start with an external call tool; keep nothing sensitive in the call.</td></tr>
+  <tr><td>Founder time becomes a bottleneck</td><td>Cap seats (20 and 50). Hold three Finales a year and one Founders&rsquo; Table a month. If time runs short, shrink the seats first, not the quality.</td></tr>
+  <tr><td>Inappropriate featured word or title</td><td>Words come only from your approved shortlist. Titles come only from the fixed catalogue. Users cannot type text.</td></tr>
+  <tr><td>Revoking after cheating is found</td><td>Admin can remove unspent gems and unlocked items, with a reason, as in W6.</td></tr>
+</table>
+
+<h2>6. Data and system notes</h2>
+<p class="small">Suggested, for the developer to confirm. This is not a final design.</p>
+<table>
+  <tr><th style="width:26%">New piece</th><th>Purpose</th></tr>
+  <tr><td><code>gem_ledger</code></td><td>Every credit and spend: user, amount (plus or minus), kind (award, spend, expire, adjust), reference (week, item), created and expiry dates. A unique rule on (user, week, kind) stops double awards (W5).</td></tr>
+  <tr><td>Server functions (RPCs)</td><td>Award for an approved week; spend on an item; claim a Champion&rsquo;s Pick; get wallet. All use the same safe pattern as the existing XP award function, and the app can only read.</td></tr>
+  <tr><td><code>cosmetic_items</code>, <code>user_items</code></td><td>The catalogue of frames and titles and what each user owns and has equipped.</td></tr>
+  <tr><td><code>vault_sets</code>, <code>vault_cards</code>, <code>user_vault</code></td><td>Weekly sets, cards, and which cards a user has unlocked.</td></tr>
+  <tr><td><code>champion_picks</code></td><td>One row per date: the word, the user, status. Unique on date, so a day cannot be booked twice.</td></tr>
+  <tr><td><code>seasons</code>, <code>finale_events</code>, <code>finale_tickets</code></td><td>Each 12-week season, its Finale (date, seats, sales window, status), and tickets (user, event, status). The seat limit must be enforced by the database so it cannot be oversold; add a waitlist.</td></tr>
+  <tr><td><code>collections</code></td><td>Monthly slot, curator, theme, the 5 words, status, and a saved-by count. Unique on month, so a slot cannot be booked twice.</td></tr>
+  <tr><td><code>insider_passes</code>, feature flags</td><td>Passholder, season, start and end dates, status; and flags that decide which users see new free games early.</td></tr>
+  <tr><td>Changes to <code>weekly_winners</code></td><td>Record gems awarded and a reward type (cash for old weeks, gems for new ones) so history stays correct. Reuse the existing approval status and disqualification fields.</td></tr>
+  <tr><td>Expiry job</td><td>A scheduled job marks expired gems and writes an expire entry, like the existing weekly jobs.</td></tr>
+  <tr><td>Config</td><td>Gem amounts, minimum XP, top-N size, prices and the expiry period live in one place, like <code>leaderboardConfig.ts</code> does now.</td></tr>
+</table>
+
+<h2>7. Screens</h2>
+<table>
+  <tr><th style="width:24%">Screen</th><th>Change</th></tr>
+  <tr><td>Leaderboard</td><td>Prize banner becomes a gem banner (top 10, gems per place). Badges beside names. Wallet chip in the header.</td></tr>
+  <tr><td>Weekly result window</td><td>Shows rank, gems, badge; Share and Spend gems buttons. Replaces the claim and bank-details steps for gem weeks.</td></tr>
+  <tr><td>Gem Store (new)</td><td>Wallet with expiry, two groups. Everyday: Frames and Titles, Vault, Champion&rsquo;s Pick. Prestige: Insider pass, Season Finale ticket, Vault Collection, each with seats left or the next open slot.</td></tr>
+  <tr><td>Season Finale page (new)</td><td>Event details, seats left, ticket and waitlist, the live room for ticket holders, and results afterwards.</td></tr>
+  <tr><td>Insider page and credits (new)</td><td>Founders&rsquo; Table invitation and the list of members for passholders; a public credits page.</td></tr>
+  <tr><td>Vault (collections)</td><td>A &ldquo;Curated by&rdquo; section showing each month&rsquo;s collection, its curator and its saved count.</td></tr>
+  <tr><td>Profile</td><td>Frame, title, badges, Vault collection, link to Hall of Fame.</td></tr>
+  <tr><td>Hall of Fame (new)</td><td>Week-by-week list of top 10.</td></tr>
+  <tr><td>Home</td><td>Champion&rsquo;s Pick card (new). Cash copy removed.</td></tr>
+  <tr><td>Admin</td><td>Winner review (reuse), word shortlist, Vault sets, wallet look-up.</td></tr>
+</table>
+
+<h2 class="pb">8. Transition, timeline and success measures</h2>
+
+<h3>8.1 Dates</h3>
+<table>
+  <tr><th style="width:30%">Date</th><th>What happens</th></tr>
+  <tr><td>By 20 Dec</td><td>Announce the change in the app and by email or push (C4): last cash week, first gem week, what gems are.</td></tr>
+  <tr><td>Mon 21 Dec</td><td>Week of 14–20 December closes. Normal cash process.</td></tr>
+  <tr><td>Mon 28 Dec, 12:00 AM</td><td>Week of 21–27 December closes: <b>the last cash week</b>. Cash claims for it stay open until their deadline.</td></tr>
+  <tr><td>Mon 28 Dec</td><td><b>First gem week begins</b> (Option A). It starts a few days before 1 January, but is announced well in advance.</td></tr>
+  <tr><td>Mon 4 Jan 2027</td><td>First gem week closes. After approval, gems are credited and the Gem Store must be open (R1 and R2).</td></tr>
+  <tr><td>By about 18 Jan</td><td>Champion&rsquo;s Pick (R3), Home card and Hall of Fame live.</td></tr>
+  <tr><td>About 1 Feb</td><td>Insider pass (R6) on sale; first Founders&rsquo; Table in February.</td></tr>
+  <tr><td>About 15 Feb</td><td>First Vault Collection slot (R5) opens.</td></tr>
+  <tr><td>About 1 Mar</td><td>Season Finale tickets (R4) go on sale.</td></tr>
+  <tr><td>Week of 22 Mar</td><td>First Season Finale (date to confirm against the school calendar). Season 2 starts.</td></tr>
+</table>
+<p class="small"><b>Option B</b> (not recommended): keep cash until the week closing Monday 4 January, and start gems on 4 January. It matches &ldquo;from January&rdquo; more closely, but pays cash for a week longer.</p>
+
+<h3>8.2 Build plan</h3>
+<table>
+  <tr><th style="width:15%">Phase</th><th style="width:52%">Scope</th><th>Estimate (one developer)</th></tr>
+  <tr><td><b>Phase 1: by 4 Jan</b></td><td>W1–W5, A1–A4, S1–S3, D1, C1–C4. Gem ledger, weekly award, expiry, badges, result window, Gem Store with frames, titles and Vault, copy and Terms. Prepare 2 Vault sets (10 cards) and the cosmetics.</td><td>About 2–3 weeks. Tight: this is the hard deadline, so cut scope before moving the date.</td></tr>
+  <tr><td><b>Phase 2: by 18 Jan</b></td><td>S4, S5, A5, A6, D2, D3. Champion&rsquo;s Pick, Home card, Hall of Fame, Founding Champion, admin tools.</td><td>About 1–1.5 weeks</td></tr>
+  <tr><td><b>Phase 3: Feb to mid-Mar</b></td><td>P1 (from launch), P2 Insider pass, P3 Collections, P4 to P7 Finale ticket, event room and honours, D5 admin tools. Build the Insider pass first (smallest), then Collections, then the Finale.</td><td>Insider about 3–4 days, Collections about 1 week, Finale about 1–1.5 weeks, plus the event itself</td></tr>
+  <tr><td><b>Content (parallel)</b></td><td>10 Vault cards for launch, then 5 a week; a shortlist of 100 words for Champion&rsquo;s Pick; 3 frames and 4 titles designed.</td><td>About 3–4 hours a week once set up, plus design time</td></tr>
+</table>
+<p class="small">If the store is not ready on 4 January, gems can still be credited and held. In that case the 12-week expiry clock should start only when the store opens, so nobody loses gems because of our schedule.</p>
+
+<h3>8.3 Success measures (30 days after the first gem week)</h3>
+<table>
+  <tr><th style="width:42%">Measure</th><th>Target</th></tr>
+  <tr><td>New sign-ups that look prize-driven (cheat flags, very short sessions)</td><td>Fewer than in the last cash weeks</td></tr>
+  <tr><td>7-day and 30-day return rate</td><td>No worse than before the change</td></tr>
+  <tr><td>Gems spent within 4 weeks of being earned</td><td>70% or more</td></tr>
+  <tr><td>Users in the top 50 still active week to week</td><td>At least 70% of the cash-era level</td></tr>
+  <tr><td>Champion cards shared</td><td>At least 30% of winners share their result</td></tr>
+  <tr><td>Vault cards unlocked per set</td><td>Used to decide whether to make more sets</td></tr>
+  <tr><td>Share of top-10 finishers who save for a prestige reward (balance above 20 at some point)</td><td>At least 30%. If lower, the prestige rewards are not exciting enough.</td></tr>
+  <tr><td>Finale seats sold, and players who show up</td><td>Seats sold out; at least 80% of ticket holders attend</td></tr>
+  <tr><td>Insider seats filled, and Founders&rsquo; Table attendance</td><td>Seats filled; at least half of passholders attend each call</td></tr>
+  <tr><td>Gems that expire unspent</td><td>Under 20% of gems earned</td></tr>
+</table>
+<p class="small">All targets are proposals; there is no baseline yet for some of them. Record the baseline during the two weeks before launch.</p>
+
+<h2>9. Parked ideas</h2>
+<p>Not in this release, to keep it small. Reconsider after the first month if gems are being spent and winners ask for more:</p>
+<table>
+  <tr><th style="width:30%">Idea</th><th>Note</th></tr>
+  <tr><td>Theme Setter</td><td>Winner chooses next week&rsquo;s Daily Challenge or Fact or Fiction category.</td></tr>
+  <tr><td>Champion Room</td><td>Winner hosts a public showcase game of Fact or Fiction (not the private Pro host tools).</td></tr>
+  <tr><td>Deep Dive pass</td><td>7 days of extra detail on words (origin, tricks, Nigerian examples). Needs writing for the top 200 words first.</td></tr>
+  <tr><td>Question Master, Curi Council</td><td>Winners write a quiz question; winners vote on stories and word sets.</td></tr>
+  <tr><td>Champion&rsquo;s Challenge</td><td>A 24-hour public Word Duel boss fight: anyone who beats the champion earns a &ldquo;Giant Slayer&rdquo; badge. No XP.</td></tr>
+  <tr><td>Champion T-shirt</td><td>A physical reward. It is a real cash cost plus delivery, and may attract the same prize-chasers as before, so it is not recommended yet.</td></tr>
+  <tr><td>Consistency gems</td><td>Gems for finishing every daily quest in a week, not only for rank. Could be farmed, so wait for data.</td></tr>
+  <tr><td>Sponsored Vault sets</td><td>A company sponsors a themed set. Could replace the old sponsored-prizes idea.</td></tr>
+</table>
+
+<h2>10. Open questions</h2>
+<ol>
+  <li><b>Cut-off:</b> Option A (gems from 28 December) or Option B (from 4 January)?</li>
+  <li><b>Top 10 or top 3?</b> I recommend top 10 so more people feel rewarded. The cost is the same (no cash).</li>
+  <li><b>Approval:</b> keep approving every week by hand, or switch to automatic approval for clean weeks once the first few look good?</li>
+  <li><b>Gem amounts and prices:</b> are 10/6/6/3 and 4/3/10 right? They should be reviewed after two weeks of spending data.</li>
+  <li><b>Founding Champion:</b> include it for the cash winners?</li>
+  <li><b>Who writes the Vault cards and approves the shortlist</b> each week, and how much time can that take?</li>
+  <li><b>Who hosts the Season Finale, and is the first one realistic for the week of 22 March?</b> Check the school calendar and your own diary.</li>
+  <li><b>Seats:</b> are 50 Finale seats and 20 Insider seats right for a first season? Fewer seats mean a more personal event and easier hosting.</li>
+  <li><b>Founders&rsquo; Table:</b> can you and your co-founder commit about an hour a month, and which call tool will you use?</li>
+  <li><b>Prestige prices:</b> are 20, 25 and 30 gems right? Review after the first season&rsquo;s spending data.</li>
+  <li><b>Paid-plans document:</b> it still counts the ₦21,700 monthly prize cost. Update it once this is approved?</li>
+</ol>
+
+<div class="box warn">
+  <div class="t">Assumptions to check</div>
+  <p>The gem amounts, prices, expiry period, targets and build estimates are proposals, not measured figures. The description of today&rsquo;s system comes from reading the app code and database migrations, and the XP and winner-review behaviour from notes written in November. Confirm with your developer before locking dates.</p>
+</div>
+
+</body>
+</html>

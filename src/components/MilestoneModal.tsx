@@ -154,7 +154,7 @@ export function MilestoneModal({ milestone, shieldEarned, onClose }: Props) {
                       +{MILESTONE_XP} XP
                     </div>
                     <div className="inline-flex items-center gap-1.5 rounded-tag bg-cream/10 px-3 py-2 text-xs font-medium text-cream">
-                      New pebble
+                      New badge
                     </div>
                   </>
                 )}

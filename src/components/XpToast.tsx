@@ -25,7 +25,7 @@ export function XpToast() {
 
   if (!note) return null;
   return (
-    <div className="fixed inset-x-0 bottom-24 lg:bottom-8 z-40 flex justify-center px-4 pointer-events-none" role="status" aria-live="polite">
+    <div className="fixed inset-x-0 bottom-6 lg:bottom-8 z-40 flex justify-center px-4 pointer-events-none" role="status" aria-live="polite">
       <div
         className={
           note.good

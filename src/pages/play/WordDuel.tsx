@@ -19,6 +19,7 @@ import {
   type AnswerResult,
 } from '../../services/games';
 import { syncXpAndNotify } from '../../services/xp';
+import '../../components/page-skin.css';
 import { cn } from '../../lib/utils';
 
 const POLL_MS = 4000; // safety net if the realtime connection drops
@@ -216,7 +217,7 @@ export function WordDuelPage() {
   if (error) {
     return (
       <AppShell title="Word Duel">
-        <div className="py-10 max-w-md mx-auto w-full flex flex-col items-center text-center gap-4">
+        <div className="page-skin py-10 max-w-md mx-auto w-full flex flex-col items-center text-center gap-4">
           <Otter mood="sleepy" size={80} />
           <p className="text-sm text-ink-900 font-ui">{error}</p>
           <Button onClick={() => navigate('/play')}>Back to Play</Button>
@@ -227,7 +228,7 @@ export function WordDuelPage() {
   if (!state || !room) {
     return (
       <AppShell title="Word Duel">
-        <div className="flex flex-col items-center justify-center text-center gap-3 py-24">
+        <div className="page-skin flex flex-col items-center justify-center text-center gap-3 py-24">
           <Otter mood="thinking" size={72} breathe />
           <p className="text-sm text-ink-500">Setting up the room…</p>
         </div>
@@ -237,7 +238,7 @@ export function WordDuelPage() {
   if (room.status === 'cancelled') {
     return (
       <AppShell title="Word Duel">
-        <div className="py-10 max-w-md mx-auto w-full flex flex-col items-center text-center gap-4">
+        <div className="page-skin py-10 max-w-md mx-auto w-full flex flex-col items-center text-center gap-4">
           <Otter mood="sleepy" size={80} />
           <p className="text-sm text-ink-900 font-ui">This game was closed.</p>
           <Button onClick={() => navigate('/play')}>Back to Play</Button>
@@ -250,7 +251,7 @@ export function WordDuelPage() {
 
   return (
     <AppShell title="Word Duel">
-      <div className="py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">
+      <div className="page-skin py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">
         {room.status === 'lobby' && (
           <div className="flex flex-col gap-5 font-ui">
             <div className="flex items-start justify-between gap-3">

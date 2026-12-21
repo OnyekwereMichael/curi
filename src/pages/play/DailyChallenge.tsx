@@ -8,6 +8,7 @@ import { ShareCardModal } from '../../components/ShareCardModal';
 import { getDailyChallenge, submitChallengeAnswer, type DailyChallengeState } from '../../services/dailyChallenge';
 import { syncXpAndNotify, xpReasonMessage } from '../../services/xp';
 import { useNextChallengeCountdown } from '../../lib/lagosDay';
+import '../../components/page-skin.css';
 import { cn } from '../../lib/utils';
 
 const FEEDBACK_MS = 1100;
@@ -81,7 +82,7 @@ export function DailyChallengePage() {
 
   const shell = (children: React.ReactNode) => (
     <AppShell title="Daily challenge">
-      <div className="px-4 py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">{children}</div>
+      <div className="page-skin px-4 py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">{children}</div>
     </AppShell>
   );
 

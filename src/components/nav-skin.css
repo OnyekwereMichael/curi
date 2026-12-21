@@ -1,0 +1,103 @@
+/* ───────────────────────────────────────────────────────────
+   Navigation "inspo" skin: desktop sidebar, top bar, mobile tab bar.
+   Scoped to .nav-skin and to light mode (dark mode keeps today's
+   look). Same approach as the Home skin: re-point the design tokens
+   the nav already reads, then restyle active states and chips.
+   ─────────────────────────────────────────────────────────── */
+:root:not(.dark) .nav-skin {
+  --paper: #F3F0E6;
+  --surface: #FFFCF5;
+  --line: #17241F;
+  --line-strong: #CFC9B6;
+
+  --ink-900: #17241F;
+  --ink-600: #4A524B;
+  --ink-500: #5D625B;
+
+  --ember-50: #FBEFB5;
+  --ember-500: #C96F53;
+  --ember-600: #A94A30;
+  --ember-700: #17241F;
+
+  --moss-50: #DCE5D1;
+  --moss-600: #3F5B45;
+  --moss-700: #2F4634;
+
+  --gold-50: #FBEFB5;
+  --gold-500: #D9AE1F;
+  --gold-700: #7A5B0A;
+
+  --color-paper: var(--paper); --color-surface: var(--surface);
+  --color-line: var(--line); --color-line-strong: var(--line-strong);
+  --color-ink-900: var(--ink-900); --color-ink-600: var(--ink-600); --color-ink-500: var(--ink-500);
+  --color-ember-50: var(--ember-50); --color-ember-500: var(--ember-500);
+  --color-ember-600: var(--ember-600); --color-ember-700: var(--ember-700);
+  --color-moss-50: var(--moss-50); --color-moss-600: var(--moss-600); --color-moss-700: var(--moss-700);
+  --color-gold-50: var(--gold-50); --color-gold-500: var(--gold-500); --color-gold-700: var(--gold-700);
+  --color-ink: var(--ink-900); --color-faded-ink: var(--ink-500);
+  --color-ember: var(--ember-500); --color-moss: var(--moss-600); --color-gold-stamp: var(--gold-500);
+
+  --ns-ink: #17241F;
+  --ns-sun: #F2D24F;
+  --ns-clay: #C96F53;
+  --ns-brand: #E8472A; /* the logo orange */
+  --ns-brand-soft: #FBE7DF;
+}
+
+/* Frames: 2px ink lines instead of hairlines */
+:root:not(.dark) aside.nav-skin { border-right: 2px solid var(--ns-ink); }
+:root:not(.dark) header.nav-skin { border-bottom: 2px solid var(--ns-ink); }
+:root:not(.dark) nav.nav-skin { border-top: 2px solid var(--ns-ink); background: #F3F0E6; backdrop-filter: none; }
+:root:not(.dark) aside.nav-skin > div.border-t { border-top: 2px solid var(--ns-ink); }
+
+/* Section label becomes the mono caption */
+:root:not(.dark) aside.nav-skin nav p {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.7rem; letter-spacing: 0.16em;
+}
+
+/* Sidebar links: pill shape, active = yellow with outline */
+:root:not(.dark) aside.nav-skin a, :root:not(.dark) aside.nav-skin button {
+  border-radius: 999px; font-weight: 700;
+  border: 2px solid transparent;
+}
+:root:not(.dark) aside.nav-skin a:hover:not([aria-current="page"]),
+:root:not(.dark) aside.nav-skin button:hover { background: rgb(23 36 31 / 0.07); color: var(--ns-ink); }
+:root:not(.dark) aside.nav-skin a[aria-current="page"] {
+  background: var(--ns-sun); color: var(--ns-ink); border-color: var(--ns-ink);
+  box-shadow: 0 3px 0 var(--ns-ink); font-weight: 800;
+}
+:root:not(.dark) aside.nav-skin a:focus-visible, :root:not(.dark) aside.nav-skin button:focus-visible,
+:root:not(.dark) nav.nav-skin a:focus-visible {
+  outline: 3px solid rgb(201 111 83 / 0.45); outline-offset: 2px;
+}
+
+/* Profile card in the sidebar */
+:root:not(.dark) aside.nav-skin .rounded-card.border {
+  border: 2px solid var(--ns-ink); box-shadow: 0 3px 0 var(--ns-ink); border-radius: 20px;
+}
+
+/* Top bar chips (streak, shield, XP today, date) */
+:root:not(.dark) header.nav-skin .rounded-full.bg-gold-50,
+:root:not(.dark) header.nav-skin .rounded-full.bg-moss-50,
+:root:not(.dark) header.nav-skin .rounded-full.border {
+  border: 2px solid var(--ns-ink);
+}
+:root:not(.dark) header.nav-skin .rounded-full.bg-gold-50 { background: var(--ns-sun); }
+:root:not(.dark) header.nav-skin .rounded-full.bg-moss-50 { background: #B5C4A5; }
+:root:not(.dark) header.nav-skin .rounded-full.bg-gold-50 svg { color: var(--ns-ink); }
+
+/* Mobile tab bar: active icon sits in a yellow pill */
+:root:not(.dark) nav.nav-skin a { font-weight: 700; color: var(--ink-500); }
+:root:not(.dark) nav.nav-skin a[aria-current="page"] { color: var(--ns-ink); font-weight: 800; }
+:root:not(.dark) nav.nav-skin a > span[aria-hidden="true"] { display: none; }
+:root:not(.dark) nav.nav-skin a > svg {
+  box-sizing: content-box; padding: 3px 12px; border-radius: 999px; border: 2px solid transparent;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+:root:not(.dark) nav.nav-skin a[aria-current="page"] > svg {
+  background: var(--ns-sun); color: var(--ns-ink); border-color: var(--ns-ink); box-shadow: 0 2px 0 var(--ns-ink);
+}
+@media (max-width: 380px) {
+  :root:not(.dark) nav.nav-skin a > svg { padding: 3px 8px; }
+}

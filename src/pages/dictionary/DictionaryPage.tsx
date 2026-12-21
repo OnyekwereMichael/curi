@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { PageHero } from '../../components/PageHero';
 import { AppShell } from '../../components/AppShell';
 import { DictionarySearch } from '../../components/DictionarySearch';
 import { DictionaryResult } from '../../components/DictionaryResult';
 import { useDictionary } from '../../hooks/useDictionary';
 import { Otter } from '../../components/Otter';
+import '../../components/page-skin.css';
 import { addRecentSearch, getRecentSearches } from '../../services/localPrefs';
 
 const SUGGESTIONS = ['Pragmatic', 'Ambivalent', 'Resilient', 'Eloquent', 'Nuance'];
@@ -20,18 +22,9 @@ export function DictionaryPage() {
 
   return (
     <AppShell title="Dictionary">
-      <div className="flex w-full flex-col gap-8 py-6 sm:py-3">
+      <div className="page-skin flex w-full flex-col gap-8 py-6 sm:py-3">
         {/* Header */}
-        <header className="flex flex-col gap-3">
-          <h1 className="font-display text-4xl font-bold leading-[1.4] text-ink-900 max-sm:text-3xl">
-            Look up any word.
-            <span className="block text-ember-600">Understand it fully.</span>
-          </h1>
-
-          <p className="text-sm leading-relaxed text-ink-500 sm:text-base font-ui">
-            Definitions, phonetics and real usage examples for any English word, all in one place.
-          </p>
-        </header>
+        <PageHero caption="Dictionary" title="Look up any" accent="word" sub="Definitions, phonetics and real usage examples for any English word, all in one place." bubble="Ask me about any word!" mood="thinking" />
 
         {/* Search card */}
         <section

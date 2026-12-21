@@ -3,6 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Otter, type OtterMood } from './Otter';
 import { Button } from './ui/Button';
+import { Gem, Share2 } from 'lucide-react';
+import { useChampionShare } from './ChampionShare';
+import { championName, championTier } from './BadgeMedal';
 import type { WeekResult } from '../services/prizes';
 import { ORDINAL, formatDeadline, formatMoney, timeLeft } from '../lib/payout';
 
@@ -40,17 +43,32 @@ const PLACE: Record<number, { medal: string; headline: string; blurb: string; mo
   },
 };
 
+const TOP10 = {
+  medal: '🏅',
+  headline: 'You made the top 10!',
+  blurb: 'Top ten out of everyone who played this week.',
+  mood: 'proud' as OtterMood,
+  ring: 'border-moss-600/40',
+  chip: 'bg-moss-50 text-moss-600',
+};
+
+const ordinal = (n: number) => ORDINAL[n] ?? `${n}th`;
+
 /** End-of-week result: a prize screen for 1st/2nd/3rd, an encouraging one for everyone else. */
 export function WeeklyResultModal({ result, onClose, onClaim }: Props) {
   const navigate = useNavigate();
+  const championShare = useChampionShare();
   const winner = result?.winner ?? null;
-  const place = winner ? PLACE[winner.rank] : null;
+  const place = winner ? (PLACE[winner.rank] ?? TOP10) : null;
+  const gemWeek = result?.currency === 'GEMS';
 
   const claimable = winner?.status === 'pending' && !!timeLeft(winner.claimDeadline);
   const gap = result && result.thirdXp != null ? Math.max(result.thirdXp - result.xp, 0) : null;
   const belowMin = !!result && result.xp < result.minWeeklyXp;
 
-  return createPortal(
+  return (
+    <>
+      {createPortal(
     <AnimatePresence>
       {result && (
         <motion.div
@@ -77,7 +95,9 @@ export function WeeklyResultModal({ result, onClose, onClaim }: Props) {
                   Your result was removed
                 </h2>
                 <p className="text-sm text-ink-500 mb-3">
-                  Your account has been disqualified from last week's prize, so it won't be paid.
+                  {gemWeek
+                    ? "Your account has been disqualified from last week's rewards, so no gems will be awarded."
+                    : "Your account has been disqualified from last week's prize, so it won't be paid."}
                 </p>
                 {result.removal.reason && (
                   <div className="rounded-control bg-ember-50 px-4 py-3 mb-3 w-full text-left">
@@ -95,11 +115,44 @@ export function WeeklyResultModal({ result, onClose, onClaim }: Props) {
                 <div className="text-5xl mb-1" aria-hidden="true">{place.medal}</div>
                 <Otter mood={place.mood} size={84} className="mb-3" />
                 <p className="text-xs font-bold uppercase tracking-wider text-gold-700 mb-1">
-                  {ORDINAL[winner.rank]} place · {result.xp} XP
+                  {ordinal(winner.rank)} place · {result.xp} XP
                 </p>
                 <h2 id="week-result-title" className="font-display text-title font-bold text-ink-900 mb-1">{place.headline}</h2>
                 <p className="text-sm text-ink-500 mb-4">{place.blurb}</p>
 
+                {winner.rewardType === 'gems' ? (
+                  <>
+                    <div className={`rounded-control px-5 py-3 mb-4 w-full ${place.chip}`}>
+                      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">Your reward</p>
+                      <p className="font-display text-display font-bold leading-tight flex items-center justify-center gap-2">
+                        <Gem size={26} aria-hidden="true" />+{winner.gems} gems
+                      </p>
+                    </div>
+                    <p className="text-sm text-ink-900/80 mb-4">
+                      You also earned the <strong>{championName(championTier(winner.rank))}</strong> badge. It now shows on your profile and beside your name on the leaderboard.
+                    </p>
+                    <Button
+                      className="w-full"
+                      onClick={() => {
+                        onClose();
+                        navigate('/store');
+                      }}
+                    >
+                      Spend your gems
+                    </Button>
+                    <button
+                      onClick={() => result && championShare.share(result.weekStart)}
+                      disabled={championShare.loading}
+                      className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-ember-600 hover:underline disabled:opacity-50"
+                    >
+                      <Share2 size={15} aria-hidden="true" /> Share your win
+                    </button>
+                    <button onClick={onClose} className="mt-3 text-sm font-medium text-ink-500 hover:text-ink-900">
+                      Maybe later
+                    </button>
+                  </>
+                ) : (
+                  <>
                 <div className={`rounded-control px-5 py-3 mb-4 w-full ${place.chip}`}>
                   <p className="text-xs font-semibold uppercase tracking-wide opacity-80">Your prize</p>
                   <p className="font-display text-display font-bold leading-tight">{formatMoney(winner.prizeAmount, winner.currency)}</p>
@@ -134,6 +187,8 @@ export function WeeklyResultModal({ result, onClose, onClaim }: Props) {
                     <Button className="w-full" onClick={onClose}>Close</Button>
                   </>
                 )}
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -148,7 +203,11 @@ export function WeeklyResultModal({ result, onClose, onClaim }: Props) {
 
                 <div className="rounded-control bg-ink-900/5 px-4 py-3 mb-5 w-full text-sm text-ink-900/80 leading-relaxed">
                   {belowMin ? (
-                    <>Earn at least <strong>{result?.minWeeklyXp} XP</strong> in a week to be eligible for a prize. You can do it!</>
+                    <>Earn at least <strong>{result?.minWeeklyXp} XP</strong> in a week to be eligible for {gemWeek ? 'gems' : 'a prize'}. You can do it!</>
+                  ) : gemWeek && result?.tenthXp != null && result.tenthXp > result.xp ? (
+                    <>You were just <strong>{result.tenthXp - result.xp} XP</strong> away from the top 10. One more daily quest could make the difference.</>
+                  ) : gemWeek ? (
+                    <>You were right on the edge of the top 10. A little more XP each day and you're in.</>
                   ) : gap != null && gap > 0 ? (
                     <>You were just <strong>{gap} XP</strong> away from the podium. One more daily quest could make the difference.</>
                   ) : (
@@ -175,5 +234,8 @@ export function WeeklyResultModal({ result, onClose, onClaim }: Props) {
       )}
     </AnimatePresence>,
     document.body
+  )}
+      {championShare.node}
+    </>
   );
 }

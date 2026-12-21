@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, Bookmark, ChevronRight, CheckCircle2, Sparkles, X } from 'lucide-react';
+import { Search, Bookmark, ChevronRight, CheckCircle2, Sparkles, X, Clock, BookOpen, Lightbulb } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { AppShell } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
@@ -11,8 +11,11 @@ import { fetchSavedWordsWithStatus, fetchSavedFactsWithStatus, type SavedWordRow
 import { getWordLists } from '../../services/collectionLists';
 import { type WordList } from '../../services/collectionLists';
 import { WordListsTab } from './WordListsTab';
+import { ItemPreviewModal, type PreviewItem } from './ItemPreviewModal';
 import { fetchReviewOverview, sessionCounts, whenLabel, type ReviewOverview, type Mastery } from '../../services/review';
 import empty from '../../assets/empty.svg';
+import { Otter } from '../../components/Otter';
+import '../../components/page-skin.css';
 
 type Tab = 'words' | 'facts' | 'lists';
 type ReviewFilter = 'all' | 'word' | 'fact';
@@ -50,13 +53,27 @@ const CHIP: Record<StatusKey, string> = {
 
 function StatusChip({ status }: { status: Status }) {
     return (
-        <div className="flex flex-col items-end gap-0.5 flex-shrink-0 text-right">
+        <div className="flex flex-col items-end gap-1.5 flex-shrink-0 text-right">
             <span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-tag', CHIP[status.key])}>
                 {status.key === 'due' && <span className="h-1.5 w-1.5 rounded-full bg-gold-700 animate-pulse" aria-hidden="true" />}
                 {status.label}
             </span>
-            <span className="text-[11px] text-ink-500">{status.detail}</span>
+            <span className="text-[11px] leading-4 text-ink-500">{status.detail}</span>
         </div>
+    );
+}
+
+function ViewButton({ onClick, label }: { onClick: () => void; label: string }) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            aria-label={label}
+            className="ps-view flex-shrink-0 inline-flex items-center justify-center gap-0.5 h-9 px-3 max-sm:basis-full max-sm:h-10 rounded-control border border-line-strong text-xs font-semibold text-ink-900 hover:bg-ink-900/5 active:bg-ink-900/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900/30 cursor-pointer"
+        >
+            View
+            <ChevronRight size={13} aria-hidden="true" />
+        </button>
     );
 }
 
@@ -71,15 +88,15 @@ function EmptyState({ message }: { message: string }) {
 
 function Chips<T extends string>({ items, value, onChange, label }: { items: { key: T; label: string }[]; value: T; onChange: (k: T) => void; label: string }) {
     return (
-        <div className="flex gap-2 font-ui overflow-x-auto" role="group" aria-label={label}>
+        <div className="ps-chips flex gap-2 font-ui overflow-x-auto" role="group" aria-label={label}>
             {items.map((f) => (
                 <button
                     key={f.key}
                     onClick={() => onChange(f.key)}
                     aria-pressed={value === f.key}
                     className={cn(
-                        'px-3 min-h-10 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors',
-                        value === f.key ? 'bg-ink-900 text-paper' : 'bg-ink-900/5 text-ink-900 hover:bg-ink-900/10'
+                        'ps-chip px-3 min-h-10 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors',
+                        value === f.key ? 'is-on bg-ink-900 text-paper' : 'bg-ink-900/5 text-ink-900 hover:bg-ink-900/10'
                     )}
                 >
                     {f.label}
@@ -95,8 +112,10 @@ export function CollectionPage() {
     const userId = user?.id;
     const [tab, setTab] = useState<Tab>('words');
     const [wordFilter, setWordFilter] = useState<WordFilter>('all');
+    const [factFilter, setFactFilter] = useState<WordFilter>('all');
     const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
     const [query, setQuery] = useState('');
+    const [preview, setPreview] = useState<PreviewItem | null>(null);
     const [words, setWords] = useState<SavedWordRow[]>([]);
     const [facts, setFacts] = useState<SavedFactRow[]>([]);
     const [lists, setLists] = useState<WordList[]>([]);
@@ -171,10 +190,11 @@ export function CollectionPage() {
     );
 
     const count = (key: StatusKey) => wordRows.filter((w) => w.status.key === key).length;
+    const factCount = (key: StatusKey) => factRows.filter((f) => f.status.key === key).length;
     const shownWords = wordRows.filter(
         (w) => (wordFilter === 'all' || w.status.key === wordFilter) && (!q || `${w.word.word} ${w.word.definition}`.toLowerCase().includes(q))
     );
-    const shownFacts = factRows.filter((f) => !q || `${f.fact.hook_line} ${f.fact.context_line}`.toLowerCase().includes(q));
+    const shownFacts = factRows.filter((f) => (factFilter === 'all' || f.status.key === factFilter) && (!q || `${f.fact.hook_line} ${f.fact.context_line}`.toLowerCase().includes(q)));
 
     // The review count comes from the server's own rules, so it always matches what Start review serves.
     const session = overview ? sessionCounts(overview, reviewFilter) : { words: 0, facts: 0, total: 0 };
@@ -193,11 +213,40 @@ export function CollectionPage() {
     ];
 
     return (
-        <AppShell title="Your pouch">
-            <div className="py-4 w-full flex flex-col gap-5">
-                <div>
-                    <h1 className="font-display text-display font-bold text-ink-900 max-sm:text-[28px]">Your pouch</h1>
-                    <p className="mt-1 text-sm text-ink-500 font-ui leading-6">Words and facts you've saved. Review them when they're due and they stick.</p>
+        <AppShell title="Review">
+            <div className="page-skin py-5 w-full flex flex-col gap-6">
+                <div className="ps-hero">
+                    <span className="ps-shape ring" aria-hidden="true" />
+                    <span className="ps-shape sun" aria-hidden="true" />
+                    <svg className="ps-shape star" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 0 C12.8 7.5 16.5 11.2 24 12 C16.5 12.8 12.8 16.5 12 24 C11.2 16.5 7.5 12.8 0 12 C7.5 11.2 11.2 7.5 12 0Z" fill="currentColor" />
+                    </svg>
+                    <div className="ps-greet">
+                        <Otter mood={heroState === 'ready' ? 'excited' : heroState === 'caught-up' ? 'proud' : heroState === 'empty' ? 'supportive' : 'thinking'} size={64} />
+                        <p className="ps-bubble">
+                            {heroState === 'ready'
+                                ? `${session.total} ready. Let's make them stick!`
+                                : heroState === 'caught-up'
+                                  ? 'All caught up. Nice work!'
+                                  : heroState === 'empty'
+                                    ? "Save a word and I'll quiz you on it."
+                                    : 'Checking your review…'}
+                        </p>
+                    </div>
+                    <div>
+                        <p className="ps-mono mb-2">Saved words &amp; facts</p>
+                        <h1 className="ps-h1">
+                            Time to{' '}
+                            <span className="ps-accent">
+                                review
+                                <svg className="ps-underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M3 9 Q 19 1 35 8 T 67 8 T 99 8 T 131 8 T 163 8 T 197 7" fill="none" stroke="#F2D24F" strokeWidth="5" strokeLinecap="round" />
+                                </svg>
+                            </span>
+                            .
+                        </h1>
+                        <p className="ps-sub mt-3">Words and facts you've saved. Review them when they're due and they stick.</p>
+                    </div>
                 </div>
 
                 {/* What to review */}
@@ -218,39 +267,67 @@ export function CollectionPage() {
                 <AnimatePresence mode="wait" initial={false}>
                     {heroState === 'loading' && (
                         <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                            <Skeleton className="h-[88px] w-full rounded-card" />
+                            <Skeleton className="h-[200px] w-full rounded-card" />
                         </motion.div>
                     )}
 
                     {heroState === 'ready' && (
-                        <motion.button
+                        <motion.section
                             key="ready"
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6 }}
-                            onClick={() => navigate(`/collection/review?filter=${reviewFilter}`)}
-                            className="flex items-center justify-between gap-3 rounded-card bg-gold-50 border border-gold-500/30 px-4 py-4 text-left font-ui hover:bg-gold-50/70 transition-colors"
+                            aria-label="Review session"
+                            className="rounded-card bg-surface border border-line shadow-card overflow-hidden font-ui"
                         >
-                            <div className="flex items-center gap-4 min-w-0">
-                                <span className="font-display text-4xl font-bold text-gold-700 tabular-nums leading-none">
+                            <div className="flex items-center justify-between gap-3 px-5 pt-4">
+                                <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gold-700">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-gold-700 animate-pulse" aria-hidden="true" />
+                                    Ready to review
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded-tag bg-ink-900/5 px-2 py-1 text-[11px] font-semibold text-ink-900">
+                                    <Clock size={12} aria-hidden="true" />
+                                    About {minutes} min
+                                </span>
+                            </div>
+
+                            <div className="flex items-end gap-3 px-5 pt-3">
+                                <span className="font-display text-[56px] leading-none font-bold text-ink-900 tabular-nums">
                                     <CountUp value={session.total} />
                                 </span>
-                                <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-gold-700">ready to review</p>
-                                    <p className="text-xs text-ink-500 mt-0.5">
-                                        {[session.words > 0 && `${session.words} word${session.words !== 1 ? 's' : ''}`, session.facts > 0 && `${session.facts} fact${session.facts !== 1 ? 's' : ''}`]
-                                            .filter(Boolean)
-                                            .join(' · ')}{' '}
-                                        · about {minutes} min
-                                    </p>
-                                    {leftForLater > 0 && <p className="text-[11px] text-ink-500 mt-0.5">{leftForLater} more waiting for your next review</p>}
-                                </div>
+                                <span className="pb-1.5 text-sm text-ink-500">{session.total === 1 ? 'item due today' : 'items due today'}</span>
                             </div>
-                            <span className="flex items-center gap-1 rounded-control bg-gold-700 px-3.5 py-2.5 text-xs font-semibold text-white flex-shrink-0">
-                                Start review
-                                <ChevronRight size={14} />
-                            </span>
-                        </motion.button>
+
+                            {(session.words > 0 || session.facts > 0) && (
+                                <div className="flex flex-wrap gap-2 px-5 pt-4">
+                                    {session.words > 0 && (
+                                        <span className="inline-flex items-center gap-1.5 rounded-control bg-ink-900/[0.04] px-3 py-1.5 text-xs font-semibold text-ink-900">
+                                            <BookOpen size={13} className="text-ember-600" aria-hidden="true" />
+                                            {session.words} word{session.words !== 1 ? 's' : ''}
+                                        </span>
+                                    )}
+                                    {session.facts > 0 && (
+                                        <span className="inline-flex items-center gap-1.5 rounded-control bg-ink-900/[0.04] px-3 py-1.5 text-xs font-semibold text-ink-900">
+                                            <Lightbulb size={13} className="text-gold-700" aria-hidden="true" />
+                                            {session.facts} fact{session.facts !== 1 ? 's' : ''}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+
+                            <div className="px-5 pb-5 pt-5">
+                                <button
+                                    onClick={() => navigate(`/collection/review?filter=${reviewFilter}`)}
+                                    className="group flex w-full min-h-12 items-center justify-center gap-1.5 rounded-control bg-ember-600 px-4 text-sm font-semibold text-on-ember transition-colors hover:bg-ember-600/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500/40 focus-visible:ring-offset-2"
+                                >
+                                    Start review
+                                    <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                                </button>
+                                {leftForLater > 0 && (
+                                    <p className="mt-2.5 text-center text-[11px] text-ink-500">{leftForLater} more waiting for your next review</p>
+                                )}
+                            </div>
+                        </motion.section>
                     )}
 
                     {heroState === 'caught-up' && (
@@ -301,7 +378,7 @@ export function CollectionPage() {
                 )}
 
                 {/* Tabs */}
-                <div className="flex gap-2 font-ui" role="tablist">
+                <div className="ps-chips flex gap-2 font-ui" role="tablist">
                     {tabs.map((t) => (
                         <button
                             key={t.key}
@@ -309,8 +386,8 @@ export function CollectionPage() {
                             aria-selected={tab === t.key}
                             onClick={() => setTab(t.key)}
                             className={cn(
-                                'px-4 py-2 rounded-control text-sm font-semibold transition-colors',
-                                tab === t.key ? 'bg-ink-900 text-paper' : 'bg-surface border border-line text-ink-900 hover:bg-ink-900/5'
+                                'ps-chip px-4 py-2 rounded-control text-sm font-semibold transition-colors',
+                                tab === t.key ? 'is-on bg-ink-900 text-paper' : 'bg-surface border border-line text-ink-900 hover:bg-ink-900/5'
                             )}
                         >
                             {t.label} <span className="tabular-nums">{t.n}</span>
@@ -346,6 +423,20 @@ export function CollectionPage() {
                             { key: 'due', label: `Review now ${count('due')}` },
                             { key: 'learning', label: `Learning ${count('learning')}` },
                             { key: 'mastered', label: `Mastered ${count('mastered')}` },
+                        ]}
+                    />
+                )}
+
+                {tab === 'facts' && facts.length > 0 && (
+                    <Chips
+                        label="Filter facts"
+                        value={factFilter}
+                        onChange={setFactFilter}
+                        items={[
+                            { key: 'all', label: `All ${facts.length}` },
+                            { key: 'due', label: `Review now ${factCount('due')}` },
+                            { key: 'learning', label: `Learning ${factCount('learning')}` },
+                            { key: 'mastered', label: `Mastered ${factCount('mastered')}` },
                         ]}
                     />
                 )}
@@ -389,13 +480,14 @@ export function CollectionPage() {
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
                                                 exit={{ opacity: 0 }}
-                                                className="flex items-center gap-3 px-4 py-3.5 font-ui"
+                                                className="flex flex-wrap items-center gap-x-3 gap-y-4 px-4 py-5 font-ui"
                                             >
                                                 <div className="flex-1 min-w-0">
                                                     <p className="font-display text-base font-bold text-ink-900 truncate">{word.word}</p>
-                                                    <p className="text-xs text-ink-500 truncate">{word.definition}</p>
+                                                    <p className="mt-1.5 text-xs leading-5 text-ink-500 truncate">{word.definition}</p>
                                                 </div>
                                                 <StatusChip status={status} />
+                                                <ViewButton label={`View ${word.word}`} onClick={() => setPreview({ type: 'word', word })} />
                                             </motion.div>
                                         ))}
                                     </AnimatePresence>
@@ -404,7 +496,7 @@ export function CollectionPage() {
                         ) : tab === 'facts' ? (
                             shownFacts.length === 0 ? (
                                 <EmptyState
-                                    message={facts.length === 0 ? "You haven't saved any facts yet. Tap the bookmark on a fact to keep it here." : 'No facts match your search.'}
+                                    message={facts.length === 0 ? "You haven't saved any facts yet. Tap the bookmark on a fact to keep it here." : 'No facts match. Try another filter or search.'}
                                 />
                             ) : (
                                 <div className="bg-surface rounded-card border border-line shadow-card divide-y divide-line">
@@ -416,14 +508,15 @@ export function CollectionPage() {
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
                                                 exit={{ opacity: 0 }}
-                                                className="flex items-start gap-3 px-4 py-3.5 font-ui"
+                                                className="flex flex-wrap items-start gap-x-3 gap-y-4 px-4 py-5 font-ui"
                                             >
                                                 <Bookmark size={16} className="text-ember-600 flex-shrink-0 mt-0.5" fill="currentColor" />
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-semibold text-ink-900">{fact.hook_line}</p>
-                                                    <p className="text-xs text-ink-500 mt-0.5 line-clamp-2">{fact.context_line}</p>
+                                                    <p className="text-xs leading-5 text-ink-500 mt-2 line-clamp-2">{fact.context_line}</p>
                                                 </div>
                                                 <StatusChip status={status} />
+                                                <ViewButton label="View fact" onClick={() => setPreview({ type: 'fact', fact })} />
                                             </motion.div>
                                         ))}
                                     </AnimatePresence>
@@ -435,6 +528,7 @@ export function CollectionPage() {
                     </motion.div>
                 </AnimatePresence>
             </div>
+            <ItemPreviewModal item={preview} onClose={() => setPreview(null)} onSavedChange={() => void load()} />
         </AppShell>
     );
 }

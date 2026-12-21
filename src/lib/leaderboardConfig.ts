@@ -75,3 +75,62 @@ export function formatStartDate(): string {
 export function competitionStatusText(phase: CompetitionPhase): string {
   return phase === 'upcoming' ? `Starts ${formatStartDate()}` : 'Resets every Monday';
 }
+
+/* ───────────── Gem era ─────────────
+ * From the first gem week the weekly prize is gems, not cash. Keep in sync with the
+ * `gem_config` table (the database decides who actually earns what).
+ */
+export interface GemAward {
+  from: number;
+  to: number;
+  gems: number;
+}
+
+export const GEM_ERA = {
+  /** Monday 28 Dec 2026, 00:00 Lagos: the first leaderboard week that pays gems. */
+  startsAt: new Date('2026-12-28T00:00:00+01:00'),
+  /** Monday 4 Jan 2027, 00:00 Lagos: the Gem Store is open and the 8-week expiry clock starts. */
+  storeOpensAt: new Date('2027-01-04T00:00:00+01:00'),
+  topN: 10,
+  awards: [
+    { from: 1, to: 1, gems: 10 },
+    { from: 2, to: 3, gems: 6 },
+    { from: 4, to: 10, gems: 3 },
+  ] as GemAward[],
+  expiryWeeks: 8,
+} as const;
+
+export function isGemEra(now: number = Date.now()): boolean {
+  // Testing aid: run localStorage.setItem('curi_gem_preview', '1') in the browser console to see the gem screens early (this browser only).
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('curi_gem_preview') === '1') return true;
+  } catch {
+    /* storage unavailable */
+  }
+  return now >= GEM_ERA.startsAt.getTime();
+}
+
+/** Gems for a finishing place, ignoring the XP minimum. */
+export function gemsForPlace(place: number): number | null {
+  return GEM_ERA.awards.find((a) => place >= a.from && place <= a.to)?.gems ?? null;
+}
+
+/** Gems for a finishing place, or null below the top 10 or the XP minimum. */
+export function gemsFor(rank: number, weeklyXp: number): number | null {
+  if (weeklyXp < COMPETITION.minWeeklyXp) return null;
+  return gemsForPlace(rank);
+}
+
+export function leaderboardSubtitle(now: number = Date.now()): string {
+  return isGemEra(now) ? 'Earn XP every day. The top 10 each week win gems.' : LEADERBOARD_COPY.subtitle;
+}
+
+/** "Monday, Dec 28" */
+export function formatGemStartDate(): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: COMPETITION.timezone, weekday: 'long', month: 'short', day: 'numeric' }).format(GEM_ERA.startsAt);
+}
+
+/** "Monday, Jan 4" */
+export function formatStoreOpenDate(): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: COMPETITION.timezone, weekday: 'long', month: 'short', day: 'numeric' }).format(GEM_ERA.storeOpensAt);
+}

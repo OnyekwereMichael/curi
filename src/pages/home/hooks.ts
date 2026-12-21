@@ -37,6 +37,7 @@ export interface Fact {
 export function useTodaysWords() {
   const { user } = useAuth();
   const [data, setData] = useState<Word[]>([]);
+  const [wotd, setWotd] = useState<{ word_id: string; by: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -48,6 +49,7 @@ export function useTodaysWords() {
         setLoading(true);
         const plan = await getDailyPlan(user.id);
         setData(plan.words);
+        setWotd(plan.wotd ?? null);
 
         if (plan.words.length > 0) {
           const { error: upsertError } = await supabase
@@ -71,7 +73,7 @@ export function useTodaysWords() {
     fetchWords();
   }, [user]);
 
-  return { data, loading, error };
+  return { data, loading, error, wotd };
 }
 
 /** The first word of today's plan — what the quiz and "Old but gold" key off. */

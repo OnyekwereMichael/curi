@@ -26,7 +26,17 @@ export interface DailyChallengeShareData {
   streak: number;
 }
 
-export type ShareData = WordShareData | FactShareData | DailyChallengeShareData;
+/** A weekly gem winner's card (reward honour A3). */
+export interface ChampionShareData {
+  type: 'champion';
+  weekNo: number;
+  rank: number;
+  xp: number;
+  gems: number;
+  name: string;
+}
+
+export type ShareData = WordShareData | FactShareData | DailyChallengeShareData | ChampionShareData;
 
 export function useShareCard() {
   const [isOpen, setIsOpen] = useState(false);

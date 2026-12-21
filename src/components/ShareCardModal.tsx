@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { X, Loader2 } from 'lucide-react';
+import { X, Loader2, Lock } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { ShareData } from './useShareCard';
 import { useShareCard } from './useShareCard';
 import CuriLogo from '../../public/apple-touch-icon.png';
+import { useAuth } from '../contexts/AuthContext';
+import { hasShareThemes } from '../services/gems';
+import { championName, championTier } from './BadgeMedal';
+import { SHARE_THEMES, SHARE_THEME_ORDER, loadShareTheme, saveShareTheme, type ShareTheme, type ShareThemeKey } from '../lib/shareThemes';
 
 interface ShareCardModalProps {
   isOpen: boolean;
@@ -17,12 +22,8 @@ const SITE_URL = 'trycuri.app';
 /** The card is always designed and exported at this width. The preview scales to fit the screen. */
 const CARD_WIDTH = 440;
 
-const INK = '#1C2B3A';
-const MUTED = '#6B7882';
-const RULE = 'rgba(28, 43, 58, 0.12)';
-const EMBER = '#C73B20';
-const MOSS = '#3E6259';
-const PAPER = '#F6F4EF';
+/** The card reads every colour from the active theme (Classic unless a bought theme is chosen). */
+const ThemeCtx = createContext<ShareTheme>(SHARE_THEMES.classic);
 
 /* -------------------------------------------------------------------------- */
 /*  Card                                                                      */
@@ -39,6 +40,7 @@ function CardShell({
   tagline?: string;
   children: React.ReactNode;
 }) {
+  const T = useContext(ThemeCtx);
   const today = new Date().toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -54,11 +56,11 @@ function CardShell({
         padding: '36px 40px 32px',
         display: 'flex',
         flexDirection: 'column',
-        background: PAPER,
+        background: T.bg,
         borderRadius: 16,
-        border: `1px solid ${RULE}`,
-        fontFamily: "'Sora', sans-serif",
-        color: INK,
+        border: `1px solid ${T.edge}`,
+        fontFamily: "'Bricolage Grotesque', sans-serif",
+        color: T.ink,
       }}
     >
       {/* Brand row — NO flexbox here. html2canvas cannot reliably resolve flex
@@ -84,7 +86,7 @@ function CardShell({
     />
     {/* <span
       style={{
-        fontFamily: "'Fraunces', serif",
+        fontFamily: "'Bricolage Grotesque', sans-serif",
         fontWeight: 600,
         fontSize: 20,
         lineHeight: 1,
@@ -101,7 +103,7 @@ function CardShell({
     style={{
       fontSize: 12,
       lineHeight: 1,
-      color: MUTED,
+      color: T.muted,
       display: 'block',
     }}
   >
@@ -130,7 +132,7 @@ function CardShell({
         style={{
           marginTop: 36,
           paddingTop: 18,
-          borderTop: `1px solid ${RULE}`,
+          borderTop: `1px solid ${T.rule}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -139,7 +141,7 @@ function CardShell({
         }}
       >
         <span style={{ fontWeight: 600, color: accent }}>{SITE_URL}</span>
-        <span style={{ color: MUTED }}>{tagline}</span>
+        <span style={{ color: T.muted }}>{tagline}</span>
       </div>
     </div>
   );
@@ -152,14 +154,72 @@ function wordSize(word: string) {
   return 64;
 }
 
+const MEDAL: Record<string, [string, string, string]> = {
+  gold: ['#FFE98A', '#E0A412', '#5E4100'],
+  silver: ['#F7F9FB', '#AAB5BF', '#33414B'],
+  bronze: ['#F2BE8F', '#C4803F', '#4A2A0E'],
+  top10: ['#C2E5DB', '#4E9484', '#0F3B33'],
+};
+const ordinalOf = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
+
 function ShareCardContent({ data }: { data: ShareData }) {
+  const T = useContext(ThemeCtx);
+  if (data.type === 'champion') {
+    const tier = championTier(data.rank);
+    const [light, mid, ink] = MEDAL[tier];
+    return (
+      <CardShell accent={T.ember} label="Weekly champion" tagline="Top 10 every week">
+        <div style={{ textAlign: 'center', paddingTop: 8 }}>
+          <div
+            style={{
+              width: 132,
+              height: 132,
+              borderRadius: '50%',
+              margin: '0 auto 24px',
+              background: `linear-gradient(145deg, ${light}, ${mid})`,
+              border: `6px solid ${light}`,
+              boxShadow: '0 6px 18px rgba(0,0,0,0.18)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: ink,
+              fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontWeight: 800,
+              fontSize: 44,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            {ordinalOf(data.rank)}
+          </div>
+          <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 34, fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.02em', margin: '0 0 8px' }}>
+            {championName(tier)}
+          </h2>
+          <div style={{ fontSize: 15, color: T.muted, marginBottom: 28 }}>Week {data.weekNo}</div>
+          <div style={{ fontSize: 24, fontWeight: 700, marginBottom: 6 }}>{data.name}</div>
+          <div style={{ fontSize: 14, color: T.muted, maxWidth: 300, margin: '0 auto 28px', lineHeight: 1.5 }}>
+            finished {ordinalOf(data.rank)} on Curi's weekly leaderboard
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 28, fontSize: 14 }}>
+            <div>
+              <div style={{ fontSize: 26, fontWeight: 700, color: T.ember, lineHeight: 1.1 }}>{data.xp}</div>
+              <div style={{ color: T.muted, marginTop: 4 }}>XP this week</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 26, fontWeight: 700, color: T.moss, lineHeight: 1.1 }}>+{data.gems}</div>
+              <div style={{ color: T.muted, marginTop: 4 }}>gems earned</div>
+            </div>
+          </div>
+        </div>
+      </CardShell>
+    );
+  }
   if (data.type === 'dailyChallenge') {
     const squares = Array.from({ length: data.total }, (_, i) => i < data.score);
     return (
-      <CardShell accent={EMBER} label="Daily challenge">
+      <CardShell accent={T.ember} label="Daily challenge">
         <h2
           style={{
-            fontFamily: "'Fraunces', serif",
+            fontFamily: "'Bricolage Grotesque', sans-serif",
             fontSize: 28,
             fontWeight: 700,
             lineHeight: 1.2,
@@ -177,14 +237,14 @@ function ShareCardContent({ data }: { data: ShareData }) {
                 width: 32,
                 height: 32,
                 borderRadius: 8,
-                background: hit ? MOSS : 'transparent',
-                border: hit ? 'none' : `1.5px solid ${RULE}`,
+                background: hit ? T.moss : 'transparent',
+                border: hit ? 'none' : `1.5px solid ${T.rule}`,
               }}
             />
           ))}
         </div>
-        <div style={{ fontSize: 14, color: EMBER, fontWeight: 600 }}>🔥 {data.streak} day streak</div>
-        <p style={{ fontSize: 13, color: MUTED, marginTop: 20, maxWidth: 320 }}>
+        <div style={{ fontSize: 14, color: T.ember, fontWeight: 600 }}>🔥 {data.streak} day streak</div>
+        <p style={{ fontSize: 13, color: T.muted, marginTop: 20, maxWidth: 320 }}>
           No spoilers. Copies as text too.
         </p>
       </CardShell>
@@ -193,10 +253,10 @@ function ShareCardContent({ data }: { data: ShareData }) {
 
   if (data.type === 'word') {
     return (
-      <CardShell accent={EMBER} label="Word of the day">
+      <CardShell accent={T.ember} label="Word of the day">
         <h2
           style={{
-            fontFamily: "'Fraunces', serif",
+            fontFamily: "'Bricolage Grotesque', sans-serif",
             fontSize: wordSize(data.word),
             fontWeight: 700,
             lineHeight: 1.15,
@@ -227,7 +287,7 @@ function ShareCardContent({ data }: { data: ShareData }) {
               fontSize: 12,
               fontWeight: 600,
               lineHeight: '16px',
-              color: MUTED,
+              color: T.muted,
               marginBottom: 10,
             }}
           >
@@ -235,14 +295,14 @@ function ShareCardContent({ data }: { data: ShareData }) {
           </div>
           <p
             style={{
-              fontFamily: "'Fraunces', serif",
+              fontFamily: "'Bricolage Grotesque', sans-serif",
               fontSize: 16,
               lineHeight: 1.6,
               // fontStyle: 'italic',
               margin: 0,
               paddingLeft: 16,
-              borderLeft: `2px solid ${EMBER}`,
-              color: INK,
+              borderLeft: `2px solid ${T.ember}`,
+              color: T.ink,
               opacity: 0.8,
             }}
           >
@@ -254,10 +314,10 @@ function ShareCardContent({ data }: { data: ShareData }) {
   }
 
   return (
-    <CardShell accent={MOSS} label="Fact of the day">
+    <CardShell accent={T.moss} label="Fact of the day">
       <h2
         style={{
-          fontFamily: "'Fraunces', serif",
+          fontFamily: "'Bricolage Grotesque', sans-serif",
           fontSize: 32,
           fontWeight: 700,
           lineHeight: 1.2,
@@ -272,7 +332,7 @@ function ShareCardContent({ data }: { data: ShareData }) {
         style={{
           fontSize: 15,
           lineHeight: 1.65,
-          color: MUTED,
+          color: T.muted,
           margin: '0 0 28px',
         }}
       >
@@ -287,7 +347,7 @@ function ShareCardContent({ data }: { data: ShareData }) {
               fontSize: 14,
               lineHeight: 1.6,
               padding: '12px 0',
-              borderTop: `1px solid ${RULE}`,
+              borderTop: `1px solid ${T.rule}`,
             }}
           >
             {bullet}
@@ -316,6 +376,36 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [scale, setScale] = useState(1);
   const [cardHeight, setCardHeight] = useState(540);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [owned, setOwned] = useState(false);
+  const [chosen, setChosen] = useState<ShareThemeKey>(loadShareTheme);
+  const [lockedHint, setLockedHint] = useState(false);
+  // A theme you haven't bought never applies, whatever was saved on this device.
+  const theme = SHARE_THEMES[owned || !SHARE_THEMES[chosen].premium ? chosen : 'classic'];
+
+  // Find out whether the signed-in user owns the themes pack.
+  useEffect(() => {
+    if (!isOpen || !user) {
+      setOwned(false);
+      return;
+    }
+    let live = true;
+    hasShareThemes().then((v) => live && setOwned(v)).catch(() => live && setOwned(false));
+    return () => {
+      live = false;
+    };
+  }, [isOpen, user]);
+
+  const pickTheme = (k: ShareThemeKey) => {
+    if (SHARE_THEMES[k].premium && !owned) {
+      setLockedHint(true);
+      return;
+    }
+    setLockedHint(false);
+    setChosen(k);
+    saveShareTheme(k);
+  };
 
   // Fit the preview to the container
   useLayoutEffect(() => {
@@ -338,9 +428,9 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
 
   // Generate the image once fonts are ready
   useEffect(() => {
+    setImageReady(false);
+    setGeneratedUrl(null);
     if (!isOpen || !data) {
-      setImageReady(false);
-      setGeneratedUrl(null);
       setDownloadSuccess(false);
       return;
     }
@@ -364,7 +454,7 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
     return () => {
       cancelled = true;
     };
-  }, [isOpen, data, generateImage]);
+  }, [isOpen, data, generateImage, theme.key]);
 
   // Escape to close, lock background scroll
   useEffect(() => {
@@ -388,6 +478,8 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
         ? `curi-word-${data.word.toLowerCase().replace(/\s+/g, '-')}.png`
         : data.type === 'dailyChallenge'
         ? `curi-challenge-${data.challengeNumber}.png`
+        : data.type === 'champion'
+        ? `curi-champion-week-${data.weekNo}.png`
         : `curi-fact-${Date.now()}.png`;
     downloadImage(generatedUrl, filename);
     setDownloadSuccess(true);
@@ -396,7 +488,7 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
 
   const handleShare = useCallback(async () => {
     if (!generatedUrl || !data) return;
-    const title = data.type === 'word' ? `Word: ${data.word}` : data.type === 'dailyChallenge' ? 'Daily Challenge' : 'Fact of the Day';
+    const title = data.type === 'word' ? `Word: ${data.word}` : data.type === 'dailyChallenge' ? 'Daily Challenge' : data.type === 'champion' ? 'Weekly Champion' : 'Fact of the Day';
     const shared = await nativeShare(generatedUrl, title);
     if (!shared) handleDownload();
   }, [generatedUrl, data, nativeShare, handleDownload]);
@@ -467,11 +559,51 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
                   transformOrigin: 'top left',
                 }}
               >
-                <ShareCardContent data={data} />
+                <ThemeCtx.Provider value={theme}>
+                  <ShareCardContent data={data} />
+                </ThemeCtx.Provider>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Theme picker: only for signed-in users, since themes are a gem reward */}
+        {user && (
+          <div className="shrink-0 border-t border-line px-4 sm:px-6 pt-3 pb-2">
+            <div className="flex items-center gap-2 overflow-x-auto" role="radiogroup" aria-label="Card theme">
+              {SHARE_THEME_ORDER.map((k) => {
+                const t = SHARE_THEMES[k];
+                const locked = t.premium && !owned;
+                const on = theme.key === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => pickTheme(k)}
+                    className={cn(
+                      'shrink-0 inline-flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full border text-xs font-semibold transition-colors',
+                      on ? 'border-ink-900 bg-ink-900/5 text-ink-900' : 'border-line text-ink-500 hover:text-ink-900'
+                    )}
+                  >
+                    <span className="h-5 w-5 rounded-full border border-ink-900/20" style={{ background: t.swatch }} />
+                    {t.name}
+                    {locked && <Lock size={11} aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+            {lockedHint && !owned && (
+              <p className="mt-2 text-xs text-ink-500">
+                Gold, Midnight and Harmattan unlock for 4 gems.{' '}
+                <button type="button" onClick={() => { onClose(); navigate('/store'); }} className="font-bold text-ember-600 underline underline-offset-2">
+                  Open the Gem Store
+                </button>
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Actions */}
         <div
@@ -523,7 +655,9 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
         style={{ position: 'fixed', left: -10000, top: 0, pointerEvents: 'none' }}
       >
         <div ref={exportRef} style={{ width: CARD_WIDTH }}>
-          <ShareCardContent data={data} />
+          <ThemeCtx.Provider value={theme}>
+            <ShareCardContent data={data} />
+          </ThemeCtx.Provider>
         </div>
       </div>
 

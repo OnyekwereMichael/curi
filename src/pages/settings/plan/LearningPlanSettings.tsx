@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PageHero } from '../../../components/PageHero';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { AppShell } from '../../../components/AppShell';
@@ -9,6 +10,7 @@ import { DailyCountPicker } from '../../../components/DailyCountPicker';
 import { FACTS_PER_DAY_OPTIONS } from '../../../services/dailyFacts';
 
 import { WORDS_PER_DAY_OPTIONS, TOPIC_OPTIONS } from '../../../lib/onboardingOptions';
+import '../../../components/page-skin.css';
 
 /** Backed by `user_preferences` via services/learningPlan. */
 export function LearningPlanSettingsPage() {
@@ -23,7 +25,7 @@ export function LearningPlanSettingsPage() {
   if (!plan) {
     return (
       <AppShell title="My learning plan">
-        <div className="py-5 max-w-lg mx-auto w-full animate-pulse h-64 bg-surface rounded-card border border-line" />
+        <div className="page-skin py-5 w-full animate-pulse h-64 bg-surface rounded-card border border-line" />
       </AppShell>
     );
   }
@@ -49,7 +51,7 @@ export function LearningPlanSettingsPage() {
 
   return (
     <AppShell title="My learning plan">
-      <div className="py-5 max-w-lg mx-auto w-full flex flex-col gap-5">
+      <div className="page-skin py-5 w-full flex flex-col gap-5">
         <button
           onClick={() => navigate('/settings')}
           className="flex items-center gap-1 text-ink-500 hover:text-ink-900 transition-colors text-sm font-ui self-start"
@@ -58,7 +60,7 @@ export function LearningPlanSettingsPage() {
           Settings
         </button>
 
-        <h1 className="font-display text-display font-bold text-ink-900">My learning plan</h1>
+        <PageHero caption="Settings" title="My learning" accent="plan" />
 
         <div className="bg-surface rounded-card border border-line shadow-card divide-y divide-line font-ui">
           <button className="w-full flex items-center justify-between px-4 py-3.5 text-left">

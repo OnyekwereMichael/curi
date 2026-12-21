@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Sidebar } from './Sidebar';
-import { BottomNav } from './BottomNav';
+import { HamburgerButton, MobileDrawer } from './MobileMenu';
 import { EmailVerificationBanner } from './EmailVerificationBanner';
 import { NotificationReEnableBanner } from './NotificationReEnableBanner';
 import { OfflineBanner } from './OfflineBanner';
@@ -12,7 +12,9 @@ import logo from '../../public/icon-192.png'
 import { Search } from 'lucide-react';
 import { DictionaryModal } from './DictionaryModal';
 import { XpTodayChip } from './XpTodayChip';
+import { WalletChip } from './WalletChip';
 import { XpToast } from './XpToast';
+import './nav-skin.css';
 
 
 interface AppShellProps {
@@ -21,7 +23,7 @@ interface AppShellProps {
   title?: string;
 }
 
-function TopNav({ title, onOpenDictionary }: { title: string; onOpenDictionary: () => void }) {
+function TopNav({ title, onOpenDictionary, menuOpen, onToggleMenu }: { title: string; onOpenDictionary: () => void; menuOpen: boolean; onToggleMenu: () => void }) {
   const { user } = useAuth();
 const { currentStreak, justIncremented, shieldCount } = useStreak();
 
@@ -47,7 +49,8 @@ const { currentStreak, justIncremented, shieldCount } = useStreak();
   });
 
   return (
-    <header className="sticky top-0 z-20 bg-paper/95 backdrop-blur-md border-b border-line px-2 min-[360px]:px-3 sm:px-6 py-2 sm:py-3 flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-4 min-w-0">
+    <header className="nav-skin sticky top-0 z-20 bg-paper/95 backdrop-blur-md border-b border-line px-2 min-[360px]:px-3 sm:px-6 py-2 sm:py-3 flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-4 min-w-0">
+      <HamburgerButton open={menuOpen} onClick={onToggleMenu} />
       <div className="flex items-center gap-2 lg:hidden shrink-0">
         <img src={logo} alt="Curi" className="w-6 h-6 sm:w-7 sm:h-7 rounded-md" />
         <span className="hidden min-[400px]:inline font-display font-bold text-lg text-ink-900 tracking-tight">Curi</span>
@@ -69,6 +72,8 @@ const { currentStreak, justIncremented, shieldCount } = useStreak();
       </button>
 
       <XpTodayChip />
+
+     <WalletChip />
 
      <StreakCounter count={currentStreak} shieldCount={shieldCount} justIncremented={justIncremented} />
 
@@ -99,6 +104,7 @@ const { currentStreak, justIncremented, shieldCount } = useStreak();
 export { TopNav };
 export function AppShell({ children, title = 'Home' }: AppShellProps) {
   const [dictionaryOpen, setDictionaryOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -120,7 +126,7 @@ export function AppShell({ children, title = 'Home' }: AppShellProps) {
 
       {/* Main content column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <TopNav title={title} onOpenDictionary={() => setDictionaryOpen(true)} />
+        <TopNav title={title} onOpenDictionary={() => setDictionaryOpen(true)} menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((o) => !o)} />
 
         {/* Verification banner */}
         <OfflineBanner />
@@ -130,14 +136,14 @@ export function AppShell({ children, title = 'Home' }: AppShellProps) {
         {/* Page content — one consistent gutter for every screen (pages that
             want a narrower reading column nest their own max-w-* inside
             this), with room at the bottom for the mobile tab bar. */}
-        <main className="flex-1 overflow-y-auto pb-24 lg:pb-0">
+        <main className="flex-1 overflow-y-auto pb-8 lg:pb-0">
           <div className="max-w-5xl mx-auto w-full px-4 sm:px-6">
             {children}
           </div>
         </main>
       </div>
 
-      <BottomNav />
+      <MobileDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <DictionaryModal isOpen={dictionaryOpen} onClose={() => setDictionaryOpen(false)} />
       <XpToast />

@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { Mail, ArrowLeft } from 'lucide-react';
-import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/Toast';
 import { supabase } from '../../lib/superbase';
-import { Otter } from '../../components/Otter';
+import { AuthShell, AuthMascot, AuthHeadline, AuthButton } from '../../components/auth/AuthKit';
 
 export function CheckEmailScreen() {
     const location = useLocation();
@@ -18,13 +16,13 @@ export function CheckEmailScreen() {
     // the page), there's nothing useful to show — send them back to sign up.
     if (!email) {
         return (
-            <div className="min-h-screen bg-paper flex flex-col items-center justify-center px-6 text-center font-ui">
-                <Otter mood="thinking" size={72} className="mb-4" />
-                <p className="text-ink-500 text-sm mb-4">We couldn't find that session.</p>
-                <Link to="/signup" className="text-ember-600 font-medium hover:underline text-sm">
-                    Back to sign up
-                </Link>
-            </div>
+            <AuthShell label="Hmm" onClose={() => navigate('/signup')}>
+                <AuthMascot mood="thinking" message="I lost track of that one." />
+                <AuthHeadline before="We couldn't find" accent="that" after=" session" sub="Let's start again from sign up." />
+                <p className="au-foot">
+                    <Link to="/signup" className="au-link">Back to sign up</Link>
+                </p>
+            </AuthShell>
         );
     }
 
@@ -51,49 +49,33 @@ export function CheckEmailScreen() {
     }
 
     return (
-        <div className="min-h-screen bg-paper flex flex-col font-ui text-ink-900">
-            <header className="p-6 max-w-lg mx-auto w-full">
-                <button
-                    onClick={() => navigate('/signup')}
-                    className="flex items-center gap-2 text-ink-500 hover:text-ink-900 transition-colors text-sm"
-                >
-                    <ArrowLeft size={16} />
-                    Back
-                </button>
-            </header>
+        <AuthShell label="Almost there" onClose={() => navigate('/signup')}>
+            <AuthMascot mood="thinking" message="Go check your inbox!" />
+            <AuthHeadline
+                before="Check your"
+                accent="email"
+                sub={<>We sent a confirmation link to <strong style={{ color: 'var(--au-ink)', fontWeight: 800 }}>{email}</strong></>}
+            />
 
-            <main className="flex-1 flex flex-col justify-center items-center px-6 pb-20 text-center">
-                <div className="w-full max-w-md">
-                    <Otter mood="thinking" size={72} className="mx-auto mb-4" breathe />
-                    <div className="w-14 h-14 rounded-full bg-ember-50 flex items-center justify-center mx-auto mb-6">
-                        <Mail size={26} className="text-ember-600" />
-                    </div>
+            <div className="au-panel">
+                <p className="au-note center">
+                    Click the link in that email to activate your account. Once confirmed, come back and log in.
+                </p>
+            </div>
 
-                    <h1 className="font-display text-display font-bold text-ink-900 mb-3">Check your email</h1>
-                    <p className="text-ink-500 text-sm leading-relaxed mb-1">
-                        We sent a confirmation link to
-                    </p>
-                    <p className="text-ink-900 font-medium text-sm mb-8">{email}</p>
-                    <p className="text-ink-500 text-sm leading-relaxed mb-8">
-                        Click the link in that email to activate your account. Once confirmed, come back and log in.
-                    </p>
+            <AuthButton
+                variant="ghost"
+                onClick={handleResend}
+                isLoading={resending}
+                disabled={cooldown}
+                type="button"
+            >
+                {cooldown ? 'Email sent — try again shortly' : 'Resend confirmation email'}
+            </AuthButton>
 
-                    <Button
-                        variant="secondary"
-                        className="w-full mb-4"
-                        onClick={handleResend}
-                        isLoading={resending}
-                        disabled={cooldown}
-                        type="button"
-                    >
-                        {cooldown ? 'Email sent — try again shortly' : 'Resend confirmation email'}
-                    </Button>
-
-                    <p className="text-sm text-ink-900">
-                        Already confirmed? <Link to="/login" className="text-ember-600 font-medium hover:underline">Log in</Link>
-                    </p>
-                </div>
-            </main>
-        </div>
+            <p className="au-foot">
+                Already confirmed? <Link to="/login" className="au-link">Log in</Link>
+            </p>
+        </AuthShell>
     );
 }

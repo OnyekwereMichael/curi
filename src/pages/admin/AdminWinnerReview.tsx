@@ -181,10 +181,15 @@ function ReviewCard({ row, weekStart, minXp, onDecided }: { row: ReviewRow; week
       return;
     }
     const verb = decision === 'approved' ? 'Approve' : decision === 'rejected' ? 'Reject' : 'Disqualify';
+    const gems = row.winner.rewardType === 'gems';
     const warn = decision === 'approved'
-      ? 'They will be told they won and can submit their bank details.'
-      : 'They will not be paid. The place stays empty and nobody moves up. This is logged.';
-    if (!window.confirm(`${verb} ${row.name ?? 'this player'} (${ORDINAL[row.winner.rank]} place)?\n\n${warn}`)) return;
+      ? gems
+        ? `They will be told they won and ${row.winner.gems} gems are added to their wallet straight away.`
+        : 'They will be told they won and can submit their bank details.'
+      : gems
+        ? 'They will get no gems. The place stays empty and nobody moves up. This is logged.'
+        : 'They will not be paid. The place stays empty and nobody moves up. This is logged.';
+    if (!window.confirm(`${verb} ${row.name ?? 'this player'} (${ORDINAL[row.winner.rank] ?? `${row.winner.rank}th`} place)?\n\n${warn}`)) return;
     setBusy(true);
     setErr(null);
     try {
@@ -224,7 +229,7 @@ function ReviewCard({ row, weekStart, minXp, onDecided }: { row: ReviewRow; week
           </span>
           {row.winner && (
             <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${REVIEW_STYLE[row.winner.reviewStatus]}`}>
-              {ORDINAL[row.winner.rank]} · {formatMoney(row.winner.prizeAmount, row.winner.currency)} · {row.winner.reviewStatus}
+              {ORDINAL[row.winner.rank] ?? `${row.winner.rank}th`} · {row.winner.rewardType === 'gems' ? `${row.winner.gems} gems` : formatMoney(row.winner.prizeAmount, row.winner.currency)} · {row.winner.reviewStatus}
             </span>
           )}
         </div>

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { ChevronLeft, Volume2, Share2, Check } from 'lucide-react';
+import { ChevronLeft, Volume2, Share2, Check, Sparkles } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { Button } from '../../components/ui/Button';
 import { useTodaysWords, type Word } from '../home/hooks';
@@ -12,7 +12,9 @@ import { useWordCooldown } from '../../hooks/useWordCooldown';
 import { useSaveItem } from '../../hooks/useSaveItem';
 import { SaveItemButton, saveHelperText } from '../../components/SaveItemButton';
 import { SaveToReviewPrompt } from '../../components/SaveToReviewPrompt';
+import '../../components/page-skin.css';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { DeepDivePanel } from '../../components/DeepDivePanel';
 
 /**
  * Focused, full-screen reading view for today's words. The daily plan holds
@@ -33,7 +35,7 @@ export function WordFocusScreen() {
 
   return (
     <AppShell title="Today's word">
-      <div className="py-5 max-w-lg mx-auto w-full flex flex-col gap-5">
+      <div className="page-skin py-5 max-w-lg mx-auto w-full flex flex-col gap-5">
         <button
           onClick={() => navigate('/home')}
           className="flex items-center gap-1 text-ink-500 hover:text-ink-900 transition-colors text-sm font-ui self-start"
@@ -50,14 +52,21 @@ export function WordFocusScreen() {
           </div>
         ) : (
           // key resets the card's save/known/audio state for each new word
-          <WordFocusCard key={word.id} word={word} index={index} total={total} onDone={handleDone} />
+          <WordFocusCard
+            key={word.id}
+            word={word}
+            index={index}
+            total={total}
+            onDone={handleDone}
+            chosenBy={todaysWords.wotd && todaysWords.wotd.word_id === word.id ? todaysWords.wotd.by : null}
+          />
         )}
       </div>
     </AppShell>
   );
 }
 
-function WordFocusCard({ word, index, total, onDone }: { word: Word; index: number; total: number; onDone: () => void }) {
+function WordFocusCard({ word, index, total, onDone, chosenBy }: { word: Word; index: number; total: number; onDone: () => void; chosenBy?: string | null }) {
   const { isKnown, isPlaying, markKnownLocal, play } = useWordCardInteractions(
     word.id,
     word.pronunciation_audio_url,
@@ -82,6 +91,11 @@ function WordFocusCard({ word, index, total, onDone }: { word: Word; index: numb
           <div className="text-xs font-bold tracking-wider uppercase mb-2 text-ember-600 font-ui">
             {total > 1 ? `Word ${index + 1} of ${total}` : "Today's word"}
           </div>
+          {chosenBy && (
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-50 px-3 py-1 text-xs font-bold text-gold-700 mb-3 font-ui">
+              <Sparkles size={12} aria-hidden="true" /> Word of the Day, chosen by {chosenBy}
+            </div>
+          )}
           {/* While the test is open the word, meaning and sentence are not rendered at all (not just blurred),
               so they can't be selected, read aloud or seen through any gap. Placeholders keep the layout steady. */}
           {checkOpen ? (
@@ -126,6 +140,8 @@ function WordFocusCard({ word, index, total, onDone }: { word: Word; index: numb
             <p className="text-ink-900/80 text-base leading-relaxed italic">"{word.example_sentence}"</p>
           )}
         </div>
+
+        {!checkOpen && <DeepDivePanel wordId={word.id} />}
 
         <div className="flex-1" />
 

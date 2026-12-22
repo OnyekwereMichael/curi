@@ -15,6 +15,7 @@ import {
     AuthAlert,
     GoogleMark,
 } from '../../components/auth/AuthKit';
+import { SUCCESS_HOLD_MS, wait } from '../../components/flow/variants';
 
 
 export function LoginScreen() {
@@ -22,6 +23,7 @@ export function LoginScreen() {
     const [showPassword, setShowPassword] = useState(false);
     const [loginError, setLoginError] = useState<string | null>(null);
     const [googleLoading, setGoogleLoading] = useState(false);
+    const [success, setSuccess] = useState(false);
 
     const formik = useFormik({
         initialValues: {
@@ -52,6 +54,8 @@ export function LoginScreen() {
             // TODO (Stage 10): check last_active_date on the users row and
             // increment/reset current_streak accordingly before landing on Home.
 
+            setSuccess(true);
+            await wait(SUCCESS_HOLD_MS);
             navigate('/install-nudge');
         },
     });
@@ -115,6 +119,7 @@ export function LoginScreen() {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     value={formik.values.email}
+                    showValid
                     error={formik.errors.email}
                     touched={formik.touched.email}
                 />
@@ -147,7 +152,7 @@ export function LoginScreen() {
                 </Link>
 
                 {/* Submit Button */}
-                <AuthButton type="submit" isLoading={formik.isSubmitting} arrow>
+                <AuthButton type="submit" isLoading={formik.isSubmitting} success={success} arrow>
                     Log in
                 </AuthButton>
             </form>

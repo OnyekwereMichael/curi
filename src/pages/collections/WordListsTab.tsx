@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { listRow } from '../../components/home/variants';
 import { ChevronDown, Plus, Trash2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import {
@@ -106,13 +108,14 @@ export function WordListsTab({ lists, setLists, savedWords }: Props) {
           placeholder="New list name, e.g. For work emails"
           className="flex-1 min-w-0 bg-surface border border-line-strong rounded-control px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-500/60 focus:outline-none focus:ring-2 focus:ring-ink-900/20"
         />
-        <button
+        <motion.button
+          whileTap={{ scale: 0.9 }}
           type="submit"
           disabled={creating || !name.trim()}
           className="flex items-center gap-1 px-4 rounded-control bg-ink-900 text-paper text-sm font-semibold disabled:opacity-40"
         >
           <Plus size={16} /> Create
-        </button>
+        </motion.button>
       </form>
 
       {error && <p className="text-xs text-ember-600">{error}</p>}
@@ -123,13 +126,14 @@ export function WordListsTab({ lists, setLists, savedWords }: Props) {
         </p>
       ) : (
         <div className="bg-surface rounded-card border border-line shadow-card divide-y divide-line">
-          {lists.map((list) => {
+          <AnimatePresence>
+          {lists.map((list, i) => {
             const open = openId === list.id;
             const words = contents[list.id];
             const inList = new Set((words ?? []).map((w) => w.id));
             const addable = savedWords.filter((w) => !inList.has(w.id));
             return (
-              <div key={list.id}>
+              <motion.div key={list.id} layout="position" {...listRow(i)}>
                 <div className="flex items-center gap-2 px-4 py-3.5">
                   <button onClick={() => toggle(list.id)} className="flex-1 flex items-center justify-between text-left min-w-0">
                     <p className="text-sm font-semibold text-ink-900 truncate">{list.name}</p>
@@ -143,7 +147,15 @@ export function WordListsTab({ lists, setLists, savedWords }: Props) {
                   </button>
                 </div>
 
+                <AnimatePresence initial={false}>
                 {open && (
+                  <motion.div
+                    className="overflow-hidden"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                  >
                   <div className="px-4 pb-4 flex flex-col gap-3">
                     {!words ? (
                       <p className="text-xs text-ink-500">Loading…</p>
@@ -152,12 +164,12 @@ export function WordListsTab({ lists, setLists, savedWords }: Props) {
                         {words.length > 0 && (
                           <div className="flex flex-wrap gap-2">
                             {words.map((w) => (
-                              <span key={w.id} className="flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full bg-ink-900 text-paper text-xs font-semibold">
+                              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 20 }} key={w.id} className="flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full bg-ink-900 text-paper text-xs font-semibold">
                                 {w.word}
                                 <button onClick={() => handleRemove(list.id, w.id)} aria-label={`Remove ${w.word}`} className="p-0.5 opacity-70 hover:opacity-100">
                                   <X size={12} />
                                 </button>
-                              </span>
+                              </motion.span>
                             ))}
                           </div>
                         )}
@@ -171,23 +183,27 @@ export function WordListsTab({ lists, setLists, savedWords }: Props) {
                           </p>
                           <div className="flex flex-wrap gap-2">
                             {addable.map((w) => (
-                              <button
+                              <motion.button
+                                whileTap={{ scale: 0.85 }}
                                 key={w.id}
                                 onClick={() => handleAdd(list.id, w)}
                                 className="px-3 py-1 rounded-full bg-ink-900/5 text-ink-900 text-xs font-semibold hover:bg-ink-900/10"
                               >
                                 + {w.word}
-                              </button>
+                              </motion.button>
                             ))}
                           </div>
                         </div>
                       </>
                     )}
                   </div>
+                  </motion.div>
                 )}
-              </div>
+                </AnimatePresence>
+              </motion.div>
             );
           })}
+          </AnimatePresence>
         </div>
       )}
     </div>

@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Star, Circle } from 'lucide-react';
+import { CountIn } from './home/CountIn';
+import { day, inView, rise } from './home/variants';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/superbase';
 
@@ -56,22 +59,26 @@ export function StreakCalendar() {
     const today = days[days.length - 1];
 
     return (
-        <section className="flex flex-col gap-4 font-ui" aria-label="Last 30 days">
+        <motion.section className="flex flex-col gap-4 font-ui" aria-label="Last 30 days" variants={rise} initial="hidden" whileInView="show" viewport={inView}>
             <div className="flex items-baseline justify-between">
                 <h2 className="font-display text-heading font-bold text-ink-900">Last 30 days</h2>
                 <span className="text-xs text-ink-500">{activeCount} active {activeCount === 1 ? 'day' : 'days'}</span>
             </div>
             <div className="bg-surface rounded-card border border-line shadow-card overflow-hidden">
                 <div className="px-6 py-7">
-                    <div className="grid grid-cols-6 gap-3.5 sm:grid-cols-10 sm:gap-3">
+                    <motion.div
+                        className="grid grid-cols-6 gap-3.5 sm:grid-cols-10 sm:gap-3"
+                        variants={{ hidden: {}, show: { transition: { delayChildren: 0.15, staggerChildren: 0.018 } } }}
+                    >
                         {days.map((dateStr, i) => {
                             const status = statuses[i];
                             const isToday = dateStr === today;
                             return (
-                                <div
+                                <motion.div
+                                    variants={day}
                                     key={dateStr}
                                     title={dateStr}
-                                    className={`aspect-square rounded-tag flex items-center justify-center ${isToday ? 'ring-2 ring-ember-600 ring-offset-[3px] ring-offset-surface' : ''}`}
+                                    className={`aspect-square rounded-tag flex items-center justify-center ${isToday ? 'home-today ring-2 ring-ember-600 ring-offset-[3px] ring-offset-surface' : ''}`}
                                 >
                                     {status === 'perfect' ? (
                                         <div className="w-full h-full rounded-tag bg-gold-50 border border-gold-500/40 flex items-center justify-center">
@@ -84,18 +91,18 @@ export function StreakCalendar() {
                                     ) : (
                                         <div className="w-full h-full rounded-tag bg-ink-900/5" />
                                     )}
-                                </div>
+                                </motion.div>
                             );
                         })}
-                    </div>
+                    </motion.div>
                 </div>
                 <div className="grid grid-cols-3 divide-x divide-line border-t border-line text-center">
                     <div className="px-3 py-5">
-                        <p className="text-lg font-bold text-ink-900 tabular-nums">{activeCount}</p>
+                        <p className="text-lg font-bold text-ink-900 tabular-nums"><CountIn value={activeCount} /></p>
                         <p className="text-xs text-ink-500 mt-1">Active days</p>
                     </div>
                     <div className="px-3 py-5">
-                        <p className="text-lg font-bold text-ink-900 tabular-nums">{perfectCount}</p>
+                        <p className="text-lg font-bold text-ink-900 tabular-nums"><CountIn value={perfectCount} /></p>
                         <p className="text-xs text-ink-500 mt-1">Perfect quizzes</p>
                     </div>
                     <div className="px-4 py-5 flex flex-col items-start justify-center gap-2.5 text-xs text-ink-500">
@@ -104,6 +111,6 @@ export function StreakCalendar() {
                     </div>
                 </div>
             </div>
-        </section>
+        </motion.section>
     );
 }

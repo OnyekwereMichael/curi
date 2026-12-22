@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { OnboardingShell } from './OnboardingShell';
+import { Pop } from '../../components/flow/Reveal';
 import { AuthButton, AuthHeadline, AuthMascot } from '../../components/auth/AuthKit';
 import { WORDS_PER_DAY_OPTIONS } from '../../lib/onboardingOptions';
 import { getOnboardingDraft, updateOnboardingDraft } from '../../services/onboarding';
@@ -34,17 +35,18 @@ export function WordsPerDayPage() {
 
       <div className="au-tiles">
         {WORDS_PER_DAY_OPTIONS.map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-pressed={selected === n}
-            onClick={() => setSelected(n)}
-            className="au-tile"
-          >
-            <span className="au-tile-n">{n}</span>
-            <span className="au-tile-u">word{n !== 1 ? 's' : ''}</span>
-            <span className="au-tile-t">about {TIME_ESTIMATE[n]}</span>
-          </button>
+          <Pop key={n} picked={selected === n}>
+            <button
+              type="button"
+              aria-pressed={selected === n}
+              onClick={() => setSelected(n)}
+              className="au-tile"
+            >
+              <span className="au-tile-n">{n}</span>
+              <span className="au-tile-u">word{n !== 1 ? 's' : ''}</span>
+              <span className="au-tile-t">about {TIME_ESTIMATE[n]}</span>
+            </button>
+          </Pop>
         ))}
       </div>
     </OnboardingShell>

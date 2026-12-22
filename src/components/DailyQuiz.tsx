@@ -8,6 +8,7 @@ import { createMilestoneImage, shareMilestone } from '../lib/milestoneShare';
 import { syncXpAndNotify } from '../services/xp';
 import { startQuiz, answerQuiz, type QuizQuestion, type QuizResult } from '../services/quiz';
 import { MascotCompanion } from './MascotCompanion';
+import { CountIn } from './home/CountIn';
 import { feedback as uiFeedback } from '../lib/feedback';
 
 interface Props {
@@ -96,7 +97,7 @@ function ScoreRing({ score, total, perfect }: { score: number; total: number; pe
                 />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-4xl font-bold leading-none text-ink-900 tabular-nums">{score}</span>
+                <span className="font-display text-4xl font-bold leading-none text-ink-900 tabular-nums"><CountIn value={score} delay={0.25} /></span>
                 <span className="mt-1 text-xs font-medium text-ink-500 font-ui">out of {total}</span>
             </div>
         </div>
@@ -163,6 +164,13 @@ function AnswerFeedbackBanner({ correct }: { correct: boolean }) {
 }
 
 const cardBase = 'rounded-sheet bg-surface border border-line';
+
+/** How each quiz step hands over to the next: the old one lifts away, the new one springs up. */
+const scene = {
+    initial: { opacity: 0, y: 30, scale: 0.94 },
+    animate: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 280, damping: 24 } },
+    exit: { opacity: 0, y: -22, scale: 0.95, transition: { duration: 0.18 } },
+} as const;
 
 // ─────────────────────────────────────────────────────────
 // DailyQuiz
@@ -311,9 +319,7 @@ export function DailyQuiz({ currentStreak, commitStreak }: Props) {
                 {state === 'already-done' && (
                     <motion.div
                         key="already-done"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        {...scene}
                         className={`${cardBase} flex flex-col items-center gap-4 px-6 py-10 text-center`}
                     >
                         {persistedScore !== null ? (
@@ -338,9 +344,7 @@ export function DailyQuiz({ currentStreak, commitStreak }: Props) {
                 {state === 'start' && (
                     <motion.div
                         key="start"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        {...scene}
                         className={`${cardBase} flex flex-col items-center gap-6 px-6 py-10 text-center`}
                     >
                         <Stage>
@@ -369,13 +373,13 @@ export function DailyQuiz({ currentStreak, commitStreak }: Props) {
                 {state === 'starting' && (
                     <motion.div
                         key="starting"
-                        initial={{ opacity: 0, scale: 0.97 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
+                        {...scene}
                         className={`${cardBase} flex flex-col items-center gap-2 px-6 py-12 text-center`}
                     >
                         <Stage>
-                            <Mascot mood="happy" size={72} />
+                            <motion.div animate={{ y: [0, -18, 0], rotate: [0, -8, 8, 0] }} transition={{ duration: 0.6, repeat: Infinity }}>
+                                <Mascot mood="happy" size={72} />
+                            </motion.div>
                         </Stage>
                         <p className="mt-1 font-display text-xl font-bold text-ember-600">Let's go</p>
                     </motion.div>
@@ -385,10 +389,7 @@ export function DailyQuiz({ currentStreak, commitStreak }: Props) {
                 {state === 'playing' && (
                     <motion.div
                         key="playing"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        {...scene}
                         className="relative"
                     >
                         <div className="mb-3 flex items-baseline justify-between">
@@ -419,6 +420,7 @@ export function DailyQuiz({ currentStreak, commitStreak }: Props) {
 
                         <QuizQuestionCard
                             key={answeredCount}
+                            animated
                             question={allQuestions[answeredCount].question}
                             options={allQuestions[answeredCount].options}
                             onSelect={gradeAnswer}
@@ -435,9 +437,7 @@ export function DailyQuiz({ currentStreak, commitStreak }: Props) {
                 {state === 'completed' && !dayFinished && (
                     <motion.div
                         key="completed"
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                        {...scene}
                         className={`${cardBase} relative flex flex-col items-center gap-4 overflow-hidden px-6 py-10 text-center`}
                     >
                         {isPerfect && <Confetti />}
@@ -468,9 +468,7 @@ export function DailyQuiz({ currentStreak, commitStreak }: Props) {
                 {state === 'completed' && dayFinished && (
                     <motion.div
                         key="day-complete"
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                        {...scene}
                         className="relative flex flex-col items-center gap-4 overflow-hidden rounded-sheet bg-night px-6 py-10 text-center text-cream"
                     >
                         <div className="flex items-center gap-2 text-ember-500">

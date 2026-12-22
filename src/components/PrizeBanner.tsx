@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { Gem, Gift, ArrowRight } from 'lucide-react';
+import { pop } from './flow/variants';
 import { useNavigate } from 'react-router-dom';
 import { PrizeChip } from './PrizeChip';
 import { WeekCountdown } from './WeekCountdown';
@@ -51,11 +53,11 @@ export function PrizeBanner({ prizes, phase, countdownTo }: PrizeBannerProps) {
 
         <div className="grid grid-cols-3 gap-2">
           {GEM_ERA.awards.map((a, i) => (
-            <div key={a.from} className="rounded-control bg-paper border border-line px-2 py-3 flex flex-col items-center gap-1.5 text-center">
-              <span className="text-xl leading-none" aria-hidden="true">{i === 0 ? '🥇' : i === 1 ? '🥈' : '🏅'}</span>
+            <motion.div variants={pop} key={a.from} className="rounded-control bg-paper border border-line px-2 py-3 flex flex-col items-center gap-1.5 text-center">
+              <span className="home-wiggle text-xl leading-none" aria-hidden="true">{i === 0 ? '🥇' : i === 1 ? '🥈' : '🏅'}</span>
               <span className="text-[11px] font-semibold text-ink-500">{rangeLabel(a.from, a.to)}</span>
               <PrizeChip place={i === 2 ? 4 : i + 1} amount={a.gems} unit="gems" size="md" />
-            </div>
+            </motion.div>
           ))}
         </div>
 
@@ -90,11 +92,11 @@ export function PrizeBanner({ prizes, phase, countdownTo }: PrizeBannerProps) {
 
       <div className="grid grid-cols-3 gap-2">
         {prizes.map((p) => (
-          <div key={p.place} className="rounded-control bg-paper border border-line px-2 py-3 flex flex-col items-center gap-1.5 text-center">
-            <span className="text-xl leading-none" aria-hidden="true">{MEDAL[p.place]}</span>
+          <motion.div variants={pop} key={p.place} className="rounded-control bg-paper border border-line px-2 py-3 flex flex-col items-center gap-1.5 text-center">
+            <span className="home-wiggle text-xl leading-none" aria-hidden="true">{MEDAL[p.place]}</span>
             <span className="text-[11px] font-semibold text-ink-500">{ORDINAL[p.place]}</span>
             <PrizeChip place={p.place} amount={p.amount} size="md" />
-          </div>
+          </motion.div>
         ))}
       </div>
 

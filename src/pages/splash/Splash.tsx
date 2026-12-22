@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { X, AlertCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Reveal } from '../../components/flow/Reveal';
+import { FlowButton } from '../../components/flow/FlowButton';
+import { pop, spinIn, stagger } from '../../components/flow/variants';
 import { Otter } from '../../components/Otter';
-import { Button } from '../../components/ui/Button';
 import { supabase } from '../../lib/superbase';
 import { markFreshSignup } from '../../lib/pendingOnboarding';
 
@@ -52,14 +55,28 @@ export function SplashScreen() {
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 pb-20 text-center">
-        <div className="w-full max-w-sm flex flex-col items-center">
-          <Otter mood="idle" size={150} breathe className="mb-2" />
+        <motion.div className="w-full max-w-sm flex flex-col items-center" variants={stagger}>
+          <motion.div className="mb-2" variants={spinIn}>
+            <Otter mood="idle" size={150} breathe />
+          </motion.div>
 
-          <h1 className="font-display text-6xl font-bold text-ink-900 tracking-tight mb-4">Curi</h1>
+          <motion.h1
+            aria-label="Curi"
+            className="font-display text-6xl font-bold text-ink-900 tracking-tight mb-4 flex"
+            variants={stagger}
+          >
+            {[...'Curi'].map((letter, i) => (
+              <motion.span key={i} aria-hidden="true" variants={pop}>
+                {letter}
+              </motion.span>
+            ))}
+          </motion.h1>
 
-          <p className="text-ink-500 text-base leading-relaxed mb-10">
-            Two minutes a day. Words and facts that actually stick.
-          </p>
+          <Reveal>
+            <p className="text-ink-500 text-base leading-relaxed mb-10">
+              Two minutes a day. Words and facts that actually stick.
+            </p>
+          </Reveal>
 
           {error && (
             <div className="mb-4 w-full p-3 rounded-control bg-red-50 border border-red-200 text-red-600 text-sm font-medium flex items-center gap-2 text-left">
@@ -68,11 +85,14 @@ export function SplashScreen() {
             </div>
           )}
 
-          <Button onClick={() => navigate('/signup')} className="w-full mb-3">
-            Get started
-          </Button>
+          <Reveal className="w-full">
+            <FlowButton onClick={() => navigate('/signup')} slotClassName="mb-3">
+              Get started
+            </FlowButton>
+          </Reveal>
 
-          <Button variant="secondary" onClick={handleGoogleSignUp} isLoading={googleLoading} className="w-full mb-6">
+          <Reveal className="w-full">
+          <FlowButton variant="secondary" onClick={handleGoogleSignUp} isLoading={googleLoading} slotClassName="mb-6">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
@@ -80,15 +100,18 @@ export function SplashScreen() {
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
             </svg>
             Continue with Google
-          </Button>
+          </FlowButton>
+          </Reveal>
 
-          <p className="text-sm text-ink-900">
-            I have an account ·{' '}
-            <Link to="/login" className="text-ember-600 font-medium hover:underline">
-              Log in
-            </Link>
-          </p>
-        </div>
+          <Reveal>
+            <p className="text-sm text-ink-900">
+              I have an account ·{' '}
+              <Link to="/login" className="text-ember-600 font-medium hover:underline">
+                Log in
+              </Link>
+            </p>
+          </Reveal>
+        </motion.div>
       </main>
     </div>
   );

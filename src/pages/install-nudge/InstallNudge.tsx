@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, type ReactNode } from 'react';
 import { Bell, Flame } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { pop } from '../../components/flow/variants';
 import { usePlatform } from '../../lib/usePlatform';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/superbase';
@@ -27,10 +29,10 @@ const SafariShareIcon = () => (
 
 function Step({ number, children }: { number: number; children: ReactNode }) {
   return (
-    <li className="au-step">
+    <motion.li className="au-step" variants={pop}>
       <span className="au-step-n">{number}</span>
       <p>{children}</p>
-    </li>
+    </motion.li>
   );
 }
 
@@ -126,8 +128,8 @@ export function InstallNudge() {
       />
 
       <ul className="au-pills">
-        <li className="au-pill"><Bell size={14} strokeWidth={2.6} aria-hidden="true" />Daily reminders</li>
-        <li className="au-pill"><Flame size={14} strokeWidth={2.6} aria-hidden="true" />Keep your streak</li>
+        <motion.li className="au-pill" variants={pop}><Bell size={14} strokeWidth={2.6} aria-hidden="true" />Daily reminders</motion.li>
+        <motion.li className="au-pill" variants={pop}><Flame size={14} strokeWidth={2.6} aria-hidden="true" />Keep your streak</motion.li>
       </ul>
 
       {/* Instructions */}

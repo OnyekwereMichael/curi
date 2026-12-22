@@ -38,6 +38,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { PreferencesEffects } from './components/PreferencesEffects';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { FlowLayout } from './components/flow/FlowLayout';
 const CollectionPage = lazy(() => import('./pages/collections/CollectionPage').then((m) => ({ default: m.CollectionPage })));
 const GemStorePage = lazy(() => import('./pages/store/GemStore').then((m) => ({ default: m.GemStorePage })));
 const WardrobePage = lazy(() => import('./pages/store/Wardrobe').then((m) => ({ default: m.WardrobePage })));
@@ -68,26 +69,29 @@ function App() {
             <Suspense fallback={<div className="min-h-screen bg-paper" aria-busy="true" />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
-              <Route path="/welcome" element={<SplashScreen />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/unsubscribed" element={<UnsubscribedPage />} />
               <Route path="/terms" element={<TermsOfService />} />
-              <Route path="/signup" element={<SignupScreen />} />
-              <Route path="/login" element={<LoginScreen />} />
-              {/* Public route — no session exists yet at this point, so it can't be behind ProtectedRoute */}
-              <Route path="/check-email" element={<CheckEmailScreen />} />
-              <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
-              {/* Public route — Supabase signs the browser into a one-off recovery session when
-                  this link is opened, so there's no normal session to gate this behind yet. */}
-              <Route path="/reset-password" element={<ResetPasswordScreen />} />
-              <Route path="/onboarding/word-style" element={<ProtectedRoute><WordStylePage /></ProtectedRoute>} />
-              <Route path="/onboarding/level" element={<ProtectedRoute><LevelPage /></ProtectedRoute>} />
-              <Route path="/onboarding/words-per-day" element={<ProtectedRoute><WordsPerDayPage /></ProtectedRoute>} />
-              <Route path="/onboarding/fact-topics" element={<ProtectedRoute><FactTopicsPage /></ProtectedRoute>} />
-              <Route path="/onboarding/goal-reminder" element={<ProtectedRoute><GoalReminderPage /></ProtectedRoute>} />
-              <Route path="/onboarding/plan" element={<ProtectedRoute><PlanSummaryPage /></ProtectedRoute>} />
-              <Route path="/install-nudge" element={<ProtectedRoute><InstallNudge /></ProtectedRoute>} />
-              <Route path="/notification-permission" element={<ProtectedRoute><NotificationPermission /></ProtectedRoute>} />
+              {/* Sign-up → onboarding: these share the animated screen transitions. */}
+              <Route element={<FlowLayout />}>
+                <Route path="/welcome" element={<SplashScreen />} />
+                <Route path="/signup" element={<SignupScreen />} />
+                <Route path="/login" element={<LoginScreen />} />
+                {/* Public route — no session exists yet at this point, so it can't be behind ProtectedRoute */}
+                <Route path="/check-email" element={<CheckEmailScreen />} />
+                <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
+                {/* Public route — Supabase signs the browser into a one-off recovery session when
+                    this link is opened, so there's no normal session to gate this behind yet. */}
+                <Route path="/reset-password" element={<ResetPasswordScreen />} />
+                <Route path="/onboarding/word-style" element={<ProtectedRoute><WordStylePage /></ProtectedRoute>} />
+                <Route path="/onboarding/level" element={<ProtectedRoute><LevelPage /></ProtectedRoute>} />
+                <Route path="/onboarding/words-per-day" element={<ProtectedRoute><WordsPerDayPage /></ProtectedRoute>} />
+                <Route path="/onboarding/fact-topics" element={<ProtectedRoute><FactTopicsPage /></ProtectedRoute>} />
+                <Route path="/onboarding/goal-reminder" element={<ProtectedRoute><GoalReminderPage /></ProtectedRoute>} />
+                <Route path="/onboarding/plan" element={<ProtectedRoute><PlanSummaryPage /></ProtectedRoute>} />
+                <Route path="/install-nudge" element={<ProtectedRoute><InstallNudge /></ProtectedRoute>} />
+                <Route path="/notification-permission" element={<ProtectedRoute><NotificationPermission /></ProtectedRoute>} />
+              </Route>
               <Route path="/home" element={<ProtectedRoute><HomeScreen /></ProtectedRoute>} />
               <Route path="/learn/word" element={<ProtectedRoute><WordFocusScreen /></ProtectedRoute>} />
               <Route path="/learn/fact" element={<ProtectedRoute><FactFocusScreen /></ProtectedRoute>} />

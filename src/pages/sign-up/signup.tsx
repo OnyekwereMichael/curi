@@ -16,12 +16,14 @@ import {
     AuthAlert,
     GoogleMark,
 } from '../../components/auth/AuthKit';
+import { SUCCESS_HOLD_MS, wait } from '../../components/flow/variants';
 
 export function SignupScreen() {
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [googleLoading, setGoogleLoading] = useState(false);
+    const [success, setSuccess] = useState(false);
 
     const formik = useFormik({
         initialValues: {
@@ -88,6 +90,9 @@ export function SignupScreen() {
                     },
                 }).catch(console.error);
             }
+
+            setSuccess(true);
+            await wait(SUCCESS_HOLD_MS);
 
             if (data.session) {
                 // Confirmation is off, or this account was pre-confirmed — go straight in.
@@ -167,6 +172,7 @@ export function SignupScreen() {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     value={formik.values.name}
+                    showValid
                     error={formik.errors.name}
                     touched={formik.touched.name}
                 />
@@ -181,6 +187,7 @@ export function SignupScreen() {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     value={formik.values.email}
+                    showValid
                     error={formik.errors.email}
                     touched={formik.touched.email}
                 />
@@ -209,8 +216,8 @@ export function SignupScreen() {
                     }
                 />
 
-                <AuthButton type="submit" isLoading={formik.isSubmitting} arrow>
-                    {formik.isSubmitting ? 'Creating account...' : 'Create account'}
+                <AuthButton type="submit" isLoading={formik.isSubmitting} success={success} arrow>
+                    Create account
                 </AuthButton>
             </form>
 

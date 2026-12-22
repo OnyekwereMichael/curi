@@ -6,14 +6,16 @@ import { Crown, Medal } from 'lucide-react';
 import { Avatar } from './ui/Avatar';
 import { PrizeChip } from './PrizeChip';
 import { cn } from '../lib/utils';
-import { spring } from '../lib/motion';
+import { pop, spinIn } from './flow/variants';
+import { drop, grow, podiumSpot } from './home/variants';
+import { CountIn } from './home/CountIn';
 import { usePrefersReducedMotion } from '../lib/useReducedMotionPref';
 import type { LeaderboardEntry } from '../services/leaderboard';
 
 // Visual order is 2nd · 1st · 3rd; 1st is raised and has the biggest avatar.
 const SLOTS = {
-  1: { avatar: 'xl', ring: 'ring-gold-500', glow: 'shadow-[0_0_28px_var(--gold-500)]', accent: 'text-gold-500', pad: 'pt-0', step: 'h-16 text-title', delay: 0.15 },
-  2: { avatar: 'lg', ring: 'ring-ink-500', glow: '', accent: 'text-ink-500', pad: 'pt-8', step: 'h-10 text-heading', delay: 0.05 },
+  1: { avatar: 'xl', ring: 'ring-gold-500', glow: 'shadow-[0_0_28px_var(--gold-500)]', accent: 'text-gold-500', pad: 'pt-0', step: 'h-16 text-title', delay: 0.45 },
+  2: { avatar: 'lg', ring: 'ring-ink-500', glow: '', accent: 'text-ink-500', pad: 'pt-8', step: 'h-10 text-heading', delay: 0.25 },
   3: { avatar: 'lg', ring: 'ring-ember-600', glow: '', accent: 'text-ember-600', pad: 'pt-8', step: 'h-8 text-heading', delay: 0.1 },
 } as const;
 
@@ -25,12 +27,17 @@ function PodiumSpot({ entry, prize, unit, meRef, reduceMotion }: { entry: Leader
   return (
     <motion.div
       ref={entry.isMe ? meRef : undefined}
-      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={reduceMotion ? { duration: 0 } : { ...spring.soft, delay: slot.delay }}
+      variants={podiumSpot}
+      custom={slot.delay}
+      initial={reduceMotion ? false : 'hidden'}
+      whileInView="show"
+      viewport={{ once: true, amount: 0.3 }}
       className={cn('flex flex-col items-center gap-1.5 flex-1 min-w-0', slot.pad)}
     >
-      <Icon size={place === 1 ? 26 : 20} className={slot.accent} fill={place === 1 ? 'currentColor' : 'none'} aria-label={`Place ${place}`} />
+      <motion.div variants={drop}>
+        <Icon size={place === 1 ? 26 : 20} className={cn(slot.accent, place === 1 && 'home-bob')} fill={place === 1 ? 'currentColor' : 'none'} aria-label={`Place ${place}`} />
+      </motion.div>
+      <motion.div variants={spinIn} whileTap={{ scale: 0.9, rotate: -8 }}>
       <AvatarFrame frame={entry.frame} pad={4}>
         <Avatar
           name={entry.name}
@@ -39,17 +46,22 @@ function PodiumSpot({ entry, prize, unit, meRef, reduceMotion }: { entry: Leader
           className={entry.frame ? undefined : cn('ring-[3px] ring-offset-2 ring-offset-paper', slot.ring, slot.glow)}
         />
       </AvatarFrame>
+      </motion.div>
       <p className="text-sm font-semibold text-ink-900 truncate max-w-full">{entry.isMe ? 'You' : entry.name}</p>
       {entry.title && <p className="text-[11px] font-semibold text-ember-600 truncate max-w-full -mt-1">{entry.title}</p>}
       {entry.badgeRank != null && <ChampionMark rank={entry.badgeRank} weekNo={entry.badgeWeekNo} />}
       <p className={cn('font-display font-bold tabular-nums text-ink-900', place === 1 ? 'text-title' : 'text-heading')}>
-        {entry.xp.toLocaleString()}
+        <CountIn value={entry.xp} delay={slot.delay} format={(n) => n.toLocaleString()} />
         <span className="text-xs font-ui font-semibold text-ink-500 ml-1">XP</span>
       </p>
-      {prize != null && <PrizeChip place={place} amount={prize} unit={unit} size={place === 1 ? 'md' : 'sm'} />}
-      <div className={cn('w-full rounded-t-card bg-surface border border-line border-b-0 flex items-start justify-center font-display font-bold', slot.accent, slot.step)}>
+      {prize != null && (
+        <motion.div variants={pop}>
+          <PrizeChip place={place} amount={prize} unit={unit} size={place === 1 ? 'md' : 'sm'} />
+        </motion.div>
+      )}
+      <motion.div variants={grow} style={{ originY: 1 }} className={cn('w-full rounded-t-card bg-surface border border-line border-b-0 flex items-start justify-center font-display font-bold', slot.accent, slot.step)}>
         <span className="mt-1">{place}</span>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }

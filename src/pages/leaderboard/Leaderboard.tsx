@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageHero } from '../../components/PageHero';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CalendarClock, ChevronRight, Landmark } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AppShell } from '../../components/AppShell';
@@ -19,6 +19,10 @@ import { useLeaderboard } from '../../hooks/useLeaderboard';
 import { COMPETITION, WEEKLY_PRIZES, formatStartDate, gemsFor, leaderboardSubtitle, prizeFor } from '../../lib/leaderboardConfig';
 import { useGemEra } from '../../hooks/useGemEra';
 import '../../components/page-skin.css';
+import '../../components/home/home.css';
+import { Rise } from '../../components/home/Rise';
+import { scene } from '../../components/home/variants';
+import { usePrefersReducedMotion } from '../../lib/useReducedMotionPref';
 import type { LeaderboardPeriod } from '../../services/leaderboard';
 
 const PERIOD_OPTIONS: { value: LeaderboardPeriod; label: string }[] = [
@@ -69,6 +73,7 @@ function SkeletonBoard() {
 /** Global leaderboard: weekly (drives the prizes) and all-time, ranked by XP. */
 export function LeaderboardPage() {
   const [period, setPeriod] = useState<LeaderboardPeriod>('week');
+  const reduceMotion = usePrefersReducedMotion();
   const phase = useCompetitionPhase();
   const gemEra = useGemEra();
   const upcoming = phase === 'upcoming';
@@ -96,12 +101,14 @@ export function LeaderboardPage() {
 
   return (
     <AppShell title="Leaderboard">
-      <div className="page-skin py-5 w-full  flex flex-col gap-5">
-        <PageHero caption="Leaderboard" title="Climb the" accent="board" sub={leaderboardSubtitle()} bubble="Every XP counts. Go get that podium!" mood="cheering" />
+      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
+      <div className={`page-skin py-5 w-full flex flex-col gap-5 home-page${reduceMotion ? '' : ' home-motion'}`}>
+        <PageHero caption="Leaderboard" title="Climb the" accent="board" sub={leaderboardSubtitle()} bubble="Every XP counts. Go get that podium!" mood="cheering" animated />
 
         <SegmentedControl aria-label="Leaderboard period" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
 
         {gemEra && (
+          <Rise delay={0.2}>
           <Link to="/hall-of-fame" className="flex items-center justify-between gap-3 rounded-card bg-surface border border-line px-4 py-3 font-ui hover:-translate-y-0.5 transition-transform">
             <span className="flex items-center gap-3">
               <Landmark size={18} className="text-ember-600" aria-hidden="true" />
@@ -112,9 +119,12 @@ export function LeaderboardPage() {
             </span>
             <ChevronRight size={18} className="text-ink-500" aria-hidden="true" />
           </Link>
+          </Rise>
         )}
 
-        <PrizeBanner prizes={WEEKLY_PRIZES} phase={phase} countdownTo={upcoming ? COMPETITION.startsAt : periodEnd} />
+        <Rise delay={0.3}>
+          <PrizeBanner prizes={WEEKLY_PRIZES} phase={phase} countdownTo={upcoming ? COMPETITION.startsAt : periodEnd} />
+        </Rise>
 
         {weeklyBoard && upcoming && (
           <p className="flex items-start gap-2 rounded-control bg-gold-50 px-3 py-2 text-xs text-gold-700 font-ui">
@@ -125,8 +135,15 @@ export function LeaderboardPage() {
           </p>
         )}
 
-        {showBoard && weeklyBoard && !upcoming && me && <StandingCallout me={me} />}
+        {showBoard && weeklyBoard && !upcoming && me && (
+          <Rise>
+            <StandingCallout me={me} />
+          </Rise>
+        )}
 
+        {/* Switching between this week and all time turns the old board away and the new one in. */}
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={`${period}-${loading ? 'loading' : 'ready'}`} variants={scene} initial="hidden" animate="show" exit="exit" className="flex flex-col gap-5">
         {loading && <SkeletonBoard />}
 
         {!loading && error && <ErrorState compact message="Couldn't load the leaderboard." onRetry={reload} />}
@@ -144,8 +161,8 @@ export function LeaderboardPage() {
 
             {rows.length > 3 && (
               <div className="bg-surface rounded-card border border-line shadow-card divide-y divide-line">
-                {rows.slice(3).map((entry) => (
-                  <LeaderboardRow key={entry.id} entry={entry} ref={entry.isMe ? meRef : undefined} />
+                {rows.slice(3).map((entry, i) => (
+                  <LeaderboardRow key={entry.id} entry={entry} ref={entry.isMe ? meRef : undefined} delay={i < 8 ? 0.15 + i * 0.06 : 0} />
                 ))}
                 {loadingMore && [0, 1, 2].map((i) => <SkeletonRow key={i} />)}
               </div>
@@ -153,9 +170,12 @@ export function LeaderboardPage() {
             <div ref={sentinel} aria-hidden="true" />
           </>
         )}
+        </motion.div>
+        </AnimatePresence>
       </div>
 
       <AnimatePresence>{showBoard && me && !meInView && <YourRankBar key="rank-bar" me={me} />}</AnimatePresence>
+      </MotionConfig>
     </AppShell>
   );
 }

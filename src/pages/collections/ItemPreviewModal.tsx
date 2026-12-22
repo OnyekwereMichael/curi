@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { WordCard } from '../../components/WordCard';
 import { FactCard } from '../../components/FactCard';
@@ -27,16 +28,28 @@ export function ItemPreviewModal({ item, onClose, onSavedChange }: { item: Previ
         };
     }, [item, onClose]);
 
-    if (!item) return null;
-
     return createPortal(
-        <div
+        <AnimatePresence>
+        {item && (
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center overflow-y-auto bg-ink-900/40 px-4 py-6 backdrop-blur-sm"
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
         >
-            <div role="dialog" aria-modal="true" aria-label={item.type === 'word' ? 'Word details' : 'Fact details'} className="relative w-full max-w-lg animate-in zoom-in-95 duration-200">
+            <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label={item.type === 'word' ? 'Word details' : 'Fact details'}
+                className="relative w-full max-w-lg"
+                initial={{ scale: 0.6, rotate: -6, y: 60 }}
+                animate={{ scale: 1, rotate: 0, y: 0 }}
+                exit={{ scale: 0.7, rotate: 5, y: 40 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+            >
                 <button
                     type="button"
                     onClick={onClose}
@@ -70,8 +83,10 @@ export function ItemPreviewModal({ item, onClose, onSavedChange }: { item: Previ
                         onSavedChange={onSavedChange}
                     />
                 )}
-            </div>
-        </div>,
+            </motion.div>
+        </motion.div>
+        )}
+        </AnimatePresence>,
         document.body
     );
 }

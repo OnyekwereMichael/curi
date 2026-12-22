@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Check, Shuffle } from 'lucide-react';
 import { OnboardingShell } from './OnboardingShell';
+import { Pop, SpinTick } from '../../components/flow/Reveal';
 import { AuthButton, AuthHeadline, AuthMascot } from '../../components/auth/AuthKit';
 import { TOPIC_OPTIONS } from '../../lib/onboardingOptions';
 import { getOnboardingDraft, updateOnboardingDraft } from '../../services/onboarding';
@@ -52,16 +53,21 @@ export function FactTopicsPage() {
           {TOPIC_OPTIONS.map((topic) => {
             const active = !surpriseMe && selected.includes(topic);
             return (
-              <button
-                key={topic}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggle(topic)}
-                className="au-chip"
-              >
-                {active && <Check size={15} strokeWidth={3.4} />}
-                {topic}
-              </button>
+              <Pop key={topic} picked={active}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggle(topic)}
+                  className="au-chip"
+                >
+                  {active && (
+                    <SpinTick>
+                      <Check size={15} strokeWidth={3.4} />
+                    </SpinTick>
+                  )}
+                  {topic}
+                </button>
+              </Pop>
             );
           })}
         </div>

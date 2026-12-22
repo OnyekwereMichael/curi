@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import { FloatingShapes } from '../../components/auth/AuthKit';
+import { AuthCard, FloatingShapes } from '../../components/auth/AuthKit';
+import { pop } from '../../components/flow/variants';
 import '../../components/auth/auth.css';
 
 interface Props {
@@ -14,8 +17,17 @@ interface Props {
   children: React.ReactNode;
 }
 
+// Where the track was on the previous screen, so it can glide from there.
+let lastStep: number | null = null;
+
 /** Progress track: a clay line, a node per step, and a "face" node on the current one. */
 function StepTrack({ step, totalSteps }: { step: number; totalSteps: number }) {
+  const [shown, setShown] = useState(() => lastStep ?? step);
+  useEffect(() => {
+    lastStep = step;
+    const timer = setTimeout(() => setShown(step), 180);
+    return () => clearTimeout(timer);
+  }, [step]);
   const span = Math.max(totalSteps - 1, 1);
   return (
     <div
@@ -27,11 +39,11 @@ function StepTrack({ step, totalSteps }: { step: number; totalSteps: number }) {
       aria-valuenow={step}
     >
       <div className="au-track-line">
-        <div className="au-track-fill" style={{ width: `${((step - 1) / span) * 100}%` }} />
+        <div className="au-track-fill" style={{ width: `${((shown - 1) / span) * 100}%` }} />
       </div>
       {Array.from({ length: totalSteps }, (_, i) => {
         const n = i + 1;
-        const state = n < step ? 'done' : n === step ? 'current' : 'todo';
+        const state = n < shown ? 'done' : n === shown ? 'current' : 'todo';
         return <span key={n} className="au-node" data-state={state} style={{ left: `${(i / span) * 100}%` }} />;
       })}
     </div>
@@ -54,12 +66,12 @@ export function OnboardingShell({ step, totalSteps, backTo, skipTo, cta, childre
       <StepTrack step={step} totalSteps={totalSteps} />
 
       <main className="au-main with-footer">
-        <div className="au-card wide">{children}</div>
+        <AuthCard className="wide">{children}</AuthCard>
       </main>
 
       <footer className="au-footer">
         <div className="au-footer-in">
-          <div className="cta">{cta}</div>
+          <motion.div className="cta" variants={pop}>{cta}</motion.div>
           {backTo && (
             <button type="button" className="au-textbtn back" onClick={() => navigate(backTo)}>
               <ArrowLeft size={17} strokeWidth={2.6} /> Back

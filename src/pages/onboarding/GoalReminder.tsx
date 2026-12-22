@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { OnboardingShell } from './OnboardingShell';
+import { Pop } from '../../components/flow/Reveal';
 import { AuthButton, AuthHeadline, AuthMascot } from '../../components/auth/AuthKit';
 import { WEEKLY_GOAL_OPTIONS, REMINDER_TIME_OPTIONS } from '../../lib/onboardingOptions';
 import { getOnboardingDraft, updateOnboardingDraft } from '../../services/onboarding';
@@ -36,15 +37,16 @@ export function GoalReminderPage() {
         <span className="au-mono">Days a week</span>
         <div className="au-chips fill">
           {WEEKLY_GOAL_OPTIONS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={weeklyGoalDays === n}
-              onClick={() => setWeeklyGoalDays(n)}
-              className="au-chip"
-            >
-              {n} · {GOAL_LABELS[n]}
-            </button>
+            <Pop key={n} picked={weeklyGoalDays === n}>
+              <button
+                type="button"
+                aria-pressed={weeklyGoalDays === n}
+                onClick={() => setWeeklyGoalDays(n)}
+                className="au-chip"
+              >
+                {n} · {GOAL_LABELS[n]}
+              </button>
+            </Pop>
           ))}
         </div>
       </div>
@@ -53,15 +55,16 @@ export function GoalReminderPage() {
         <span className="au-mono">Remind me at</span>
         <div className="au-chips fill">
           {REMINDER_TIME_OPTIONS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={reminderTime === t}
-              onClick={() => setReminderTime(t)}
-              className="au-chip"
-            >
-              {t}
-            </button>
+            <Pop key={t} picked={reminderTime === t}>
+              <button
+                type="button"
+                aria-pressed={reminderTime === t}
+                onClick={() => setReminderTime(t)}
+                className="au-chip"
+              >
+                {t}
+              </button>
+            </Pop>
           ))}
         </div>
       </div>

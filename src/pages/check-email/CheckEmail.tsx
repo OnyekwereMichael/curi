@@ -3,12 +3,14 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useToast } from '../../components/ui/Toast';
 import { supabase } from '../../lib/superbase';
 import { AuthShell, AuthMascot, AuthHeadline, AuthButton } from '../../components/auth/AuthKit';
+import { Envelope } from '../../components/flow/scenes';
 
 export function CheckEmailScreen() {
     const location = useLocation();
     const navigate = useNavigate();
     const { showToast } = useToast();
-    const email = (location.state as { email?: string } | null)?.email;
+    // Read once: the location changes while this screen is still animating out.
+    const [email] = useState(() => (location.state as { email?: string } | null)?.email);
     const [resending, setResending] = useState(false);
     const [cooldown, setCooldown] = useState(false);
 
@@ -51,6 +53,7 @@ export function CheckEmailScreen() {
     return (
         <AuthShell label="Almost there" onClose={() => navigate('/signup')}>
             <AuthMascot mood="thinking" message="Go check your inbox!" />
+            <Envelope body="#C96F53" front="#D9846A" flap="#A94A30" size={150} />
             <AuthHeadline
                 before="Check your"
                 accent="email"

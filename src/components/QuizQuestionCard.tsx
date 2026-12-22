@@ -12,9 +12,11 @@ interface Props {
   onAnswered: (wasCorrect: boolean) => void;
   /** Label for the button that moves on once the explanation has been read. */
   continueLabel?: string;
+  /** Deal the options in one by one and shake a wrong pick. */
+  animated?: boolean;
 }
 
-export function QuizQuestionCard({ question, options, onSelect, onAnswered, continueLabel = 'Next' }: Props) {
+export function QuizQuestionCard({ question, options, onSelect, onAnswered, continueLabel = 'Next', animated }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [correctAnswer, setCorrectAnswer] = useState<string | null>(null);
   const [explanation, setExplanation] = useState<string | null>(null);
@@ -45,22 +47,32 @@ export function QuizQuestionCard({ question, options, onSelect, onAnswered, cont
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      initial={{ opacity: 0, ...(animated ? { x: 48 } : { y: 8 }) }}
+      animate={{ opacity: 1, x: 0, y: 0 }}
+      transition={animated ? { type: 'spring', stiffness: 300, damping: 28 } : { duration: 0.25 }}
       className="bg-surface rounded-card border border-line p-6 shadow-card font-ui"
     >
       <p className="font-display text-heading font-bold text-ink-900 mb-4">{question}</p>
 
       <div className="flex flex-col gap-2.5">
-        {options.map((option) => {
+        {options.map((option, i) => {
           const isSelected = selected === option;
           const isCorrect = option === correctAnswer;
           const showResult = correctAnswer !== null;
 
           return (
-            <button
+            <motion.button
               key={option}
+              initial={animated ? { opacity: 0, y: 16 } : false}
+              animate={
+                showResult && isSelected && !isCorrect && animated
+                  ? { opacity: 1, y: 0, x: [0, -9, 8, -5, 3, 0] }
+                  : showResult && isCorrect && animated
+                    ? { opacity: 1, y: 0, scale: [1, 1.04, 1] }
+                    : { opacity: 1, y: 0 }
+              }
+              transition={{ delay: animated && !showResult ? 0.1 + i * 0.06 : 0, duration: 0.35 }}
+              whileTap={animated ? { scale: 0.97 } : undefined}
               onClick={() => handleSelect(option)}
               disabled={selected !== null}
               className={cn(
@@ -83,7 +95,7 @@ export function QuizQuestionCard({ question, options, onSelect, onAnswered, cont
                   <X size={16} className="text-ember-600 flex-shrink-0" />
                 </motion.span>
               )}
-            </button>
+            </motion.button>
           );
         })}
       </div>

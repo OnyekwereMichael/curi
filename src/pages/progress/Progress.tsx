@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHero } from '../../components/PageHero';
+import { MotionConfig, motion } from 'framer-motion';
 import { Flame, Shield, Star, Circle } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { useAuth } from '../../contexts/AuthContext';
@@ -7,12 +8,21 @@ import { useStreak } from '../../components/useStreak';
 import { fetchActivityRange, fetchWordStats, fetchQuizAccuracy, fetchWeeklyProgress, fetchMasteredCount, type MonthActivityDay, type WordStats, type QuizAccuracy, type WeeklyProgress } from '../../services/progress';
 import { WeeklyRing } from '../../components/WeeklyRing';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { CountUp } from '../../components/CountUp';
+import { CountIn } from '../../components/home/CountIn';
+import { Rise } from '../../components/home/Rise';
+import { day as flip, inView } from '../../components/home/variants';
+import { pop, stagger } from '../../components/flow/variants';
+import { SpinTick } from '../../components/flow/Reveal';
+import { usePrefersReducedMotion } from '../../lib/useReducedMotionPref';
+import '../../components/home/home.css';
 import '../../components/page-skin.css';
 import { cn } from '../../lib/utils';
 
 const DAYS_PER_SHIELD = 7;
 const REFRESH_EVERY_MS = 60_000;
+
+// The month flips into place day by day.
+const ripple = { hidden: {}, show: { transition: { delayChildren: 0.15, staggerChildren: 0.018 } } };
 
 // The server records activity by UTC day (activity_date, streaks). Everything on this page uses UTC
 // days too, so a calendar cell always lines up with the row that belongs to it. Building cells from
@@ -32,10 +42,10 @@ function monthGrid(year: number, month: number) {
 
 function StatCard({ loading, children, label }: { loading: boolean; children: React.ReactNode; label: string }) {
   return (
-    <div className="bg-surface rounded-card border border-line shadow-card p-4 text-center">
+    <motion.div variants={pop} whileTap={{ scale: 0.95, rotate: -2 }} className="bg-surface rounded-card border border-line shadow-card p-4 text-center">
       {loading ? <Skeleton className="h-8 w-14 mx-auto" /> : <p className="text-2xl font-display font-bold text-ink-900 tabular-nums">{children}</p>}
       <p className="text-xs text-ink-500 mt-1">{label}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -48,6 +58,7 @@ export function ProgressPage() {
   const [weekly, setWeekly] = useState<WeeklyProgress | null>(null);
   const [mastered, setMastered] = useState<number | null>(null);
   const [calendarLoaded, setCalendarLoaded] = useState(false);
+  const reduceMotion = usePrefersReducedMotion();
 
   // "Now" ticks, so the calendar, today's ring and the week roll over at midnight (UTC) on their own.
   const [now, setNow] = useState(() => new Date());
@@ -120,30 +131,34 @@ export function ProgressPage() {
 
   return (
     <AppShell title="Progress">
-      <div className="page-skin py-5 w-full flex flex-col gap-6">
-        <PageHero caption="Progress" title="Look how far you've" accent="come" bubble="Small steps add up!" mood="proud" />
+      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
+      <div className={`page-skin py-5 w-full flex flex-col gap-6 home-page${reduceMotion ? '' : ' home-motion'}`}>
+        <PageHero caption="Progress" title="Look how far you've" accent="come" bubble="Small steps add up!" mood="proud" animated />
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-surface rounded-card border border-line shadow-card p-4 font-ui">
+        <motion.div className="grid grid-cols-2 gap-3" variants={stagger} initial="hidden" animate="show">
+          <motion.div variants={pop} whileTap={{ scale: 0.95, rotate: -2 }} className="bg-surface rounded-card border border-line shadow-card p-4 font-ui">
             <div className="flex items-center gap-1.5 text-2xl font-display font-bold text-ink-900">
-              <Flame size={20} className="text-gold-700" />
-              {streakLoading ? <Skeleton className="h-7 w-8" /> : <CountUp value={currentStreak} />}
+              <Flame size={20} className="home-flicker text-gold-700" />
+              {streakLoading ? <Skeleton className="h-7 w-8" /> : <CountIn value={currentStreak} delay={0.4} />}
             </div>
             <p className="text-xs text-ink-500 mt-1">day streak · best {longestStreak}</p>
-          </div>
-          <div className="bg-surface rounded-card border border-line shadow-card p-4 font-ui">
+          </motion.div>
+          <motion.div variants={pop} whileTap={{ scale: 0.95, rotate: 2 }} className="bg-surface rounded-card border border-line shadow-card p-4 font-ui">
             <div className="flex items-center gap-1.5 text-2xl font-display font-bold text-ink-900">
-              <Shield size={20} className="text-moss-600" />
-              {streakLoading ? <Skeleton className="h-7 w-8" /> : <CountUp value={shieldCount} />}
+              <Shield size={20} className="home-wiggle text-moss-600" />
+              {streakLoading ? <Skeleton className="h-7 w-8" /> : <CountIn value={shieldCount} delay={0.5} />}
             </div>
             <p className="text-xs text-ink-500 mt-1">
               shields · next in {daysToNextShield} day{daysToNextShield !== 1 ? 's' : ''}
             </p>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        {weekly ? <WeeklyRing progress={weekly} /> : <Skeleton className="h-[142px] w-full rounded-card" />}
+        <Rise delay={0.25}>
+          {weekly ? <WeeklyRing progress={weekly} /> : <Skeleton className="h-[142px] w-full rounded-card" />}
+        </Rise>
 
+        <Rise delay={0.1}>
         <div className="bg-surface rounded-card border border-line shadow-card p-5 font-ui">
           <div className="flex items-center justify-between mb-4">
             <p className="font-display text-heading font-bold text-ink-900">
@@ -155,7 +170,7 @@ export function ProgressPage() {
               <span key={i}>{d}</span>
             ))}
           </div>
-          <div className={cn('grid grid-cols-7 gap-1.5 transition-opacity duration-300', !calendarLoaded && 'opacity-50')}>
+          <motion.div variants={ripple} className={cn('grid grid-cols-7 gap-1.5 transition-opacity duration-300', !calendarLoaded && 'opacity-50')}>
             {cells.map((date, i) => {
               if (!date) return <div key={i} />;
               const key = dayKey(date);
@@ -164,20 +179,27 @@ export function ProgressPage() {
               const isFuture = key > todayKey;
               const status = day?.quizPerfect ? 'perfect quiz' : day?.quizCompleted ? 'quiz done' : isFuture ? '' : 'no quiz';
               return (
-                <div
+                <motion.div
+                  variants={flip}
                   key={i}
                   title={status ? `${key} · ${status}` : key}
                   className={cn(
                     'aspect-square rounded-tag flex items-center justify-center text-xs font-medium transition-colors duration-300',
-                    isToday && 'ring-2 ring-ember-600',
+                    isToday && 'home-today ring-2 ring-ember-600',
                     day?.quizPerfect ? 'bg-gold-50 text-gold-700' : day?.quizCompleted ? 'bg-ember-50 text-ember-600' : isFuture ? 'text-ink-500/40' : 'bg-ink-900/5 text-ink-500'
                   )}
                 >
-                  {day?.quizPerfect ? <Star size={12} className="fill-gold-500 text-gold-500" /> : date.getUTCDate()}
-                </div>
+                  {day?.quizPerfect ? (
+                    <SpinTick>
+                      <Star size={12} className="fill-gold-500 text-gold-500" />
+                    </SpinTick>
+                  ) : (
+                    date.getUTCDate()
+                  )}
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
           <div className="flex items-center gap-4 mt-4 text-xs text-ink-500">
             <div className="flex items-center gap-1.5">
               <Star size={11} className="text-gold-500 fill-gold-500" />
@@ -189,22 +211,24 @@ export function ProgressPage() {
             </div>
           </div>
         </div>
+        </Rise>
 
-        <div className="grid grid-cols-2 gap-3 font-ui">
+        <motion.div className="grid grid-cols-2 gap-3 font-ui" variants={stagger} initial="hidden" whileInView="show" viewport={inView}>
           <StatCard loading={!wordStats} label="words learned">
-            <CountUp value={wordStats?.wordsLearned ?? 0} />
+            <CountIn value={wordStats?.wordsLearned ?? 0} />
           </StatCard>
           <StatCard loading={!wordStats} label="topics explored">
-            <CountUp value={wordStats?.topicsExplored ?? 0} />
+            <CountIn value={wordStats?.topicsExplored ?? 0} />
           </StatCard>
           <StatCard loading={!accuracy} label="quizzes aced">
-            {accuracy && accuracy.accuracyPct !== null ? <CountUp value={accuracy.accuracyPct} suffix="%" /> : '—'}
+            {accuracy && accuracy.accuracyPct !== null ? <CountIn value={accuracy.accuracyPct} format={(n) => `${n}%`} /> : '—'}
           </StatCard>
           <StatCard loading={mastered === null} label="words mastered">
-            <CountUp value={mastered ?? 0} />
+            <CountIn value={mastered ?? 0} />
           </StatCard>
-        </div>
+        </motion.div>
       </div>
+      </MotionConfig>
     </AppShell>
   );
 }

@@ -1,4 +1,8 @@
+import { motion } from 'framer-motion';
 import { cn } from '../lib/utils';
+import { usePrefersReducedMotion } from '../lib/useReducedMotionPref';
+import { CountIn } from './home/CountIn';
+import { inView, spring } from './home/variants';
 import type { WeeklyProgress } from '../services/progress';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -20,13 +24,14 @@ export function WeeklyRing({ progress }: { progress: WeeklyProgress }) {
   const { goalDays, doneDays, week, todayIndex } = progress;
   const fraction = Math.min(1, doneDays / goalDays);
   const met = doneDays >= goalDays;
+  const reduceMotion = usePrefersReducedMotion();
 
   return (
     <div className="bg-surface rounded-card border border-line shadow-card p-5 font-ui flex items-center gap-5">
       <div className="relative flex-shrink-0" style={{ width: SIZE, height: SIZE }}>
         <svg width={SIZE} height={SIZE} className="-rotate-90" aria-hidden="true">
           <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-ink-900/10" />
-          <circle
+          <motion.circle
             cx={SIZE / 2}
             cy={SIZE / 2}
             r={RADIUS}
@@ -34,12 +39,17 @@ export function WeeklyRing({ progress }: { progress: WeeklyProgress }) {
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={CIRCUMFERENCE * (1 - fraction)}
-            className={cn('transition-all duration-500', met ? 'stroke-moss-600' : 'stroke-ember-600')}
+            initial={reduceMotion ? false : { strokeDashoffset: CIRCUMFERENCE }}
+            whileInView={{ strokeDashoffset: CIRCUMFERENCE * (1 - fraction) }}
+            viewport={inView}
+            transition={{ duration: reduceMotion ? 0 : 1.1, delay: 0.3, ease: 'easeOut' }}
+            className={met ? 'stroke-moss-600' : 'stroke-ember-600'}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-display font-bold text-ink-900 leading-none">{doneDays}</span>
+          <span className="text-xl font-display font-bold text-ink-900 leading-none">
+            <CountIn value={doneDays} delay={0.3} />
+          </span>
           <span className="text-[10px] text-ink-500 mt-0.5">of {goalDays}</span>
         </div>
       </div>
@@ -49,8 +59,11 @@ export function WeeklyRing({ progress }: { progress: WeeklyProgress }) {
         <p className="text-xs text-ink-500 mt-0.5">{message(progress)}</p>
         <div className="flex gap-1.5 mt-3">
           {DAY_LETTERS.map((letter, i) => (
-            <span
+            <motion.span
               key={i}
+              initial={{ opacity: 0, scale: 0 }}
+              whileInView={{ opacity: 1, scale: 1, transition: { ...spring, delay: 0.3 + i * 0.07 } }}
+              viewport={inView}
               className={cn(
                 'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold',
                 week[i] ? 'bg-ember-600 text-on-ember' : 'bg-ink-900/5 text-ink-500',
@@ -58,7 +71,7 @@ export function WeeklyRing({ progress }: { progress: WeeklyProgress }) {
               )}
             >
               {letter}
-            </span>
+            </motion.span>
           ))}
         </div>
       </div>

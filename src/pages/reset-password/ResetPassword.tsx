@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { Eye, EyeOff } from 'lucide-react';
+import { Check, Eye, EyeOff } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Reveal, SpinTick } from '../../components/flow/Reveal';
+import { FlowButton } from '../../components/flow/FlowButton';
+import { SuccessCheck } from '../../components/flow/scenes';
+import { stagger, SUCCESS_HOLD_MS, wait } from '../../components/flow/variants';
 import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
 import { Otter } from '../../components/Otter';
 import { supabase } from '../../lib/superbase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -22,6 +26,7 @@ export function ResetPasswordScreen() {
     const { session, loading } = useAuth();
     const [formError, setFormError] = useState<string | null>(null);
     const [done, setDone] = useState(false);
+    const [success, setSuccess] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
     const formik = useFormik({
@@ -35,11 +40,13 @@ export function ResetPasswordScreen() {
         onSubmit: async (values, { setSubmitting }) => {
             setFormError(null);
             const { error } = await supabase.auth.updateUser({ password: values.password });
-            setSubmitting(false);
             if (error) {
+                setSubmitting(false);
                 setFormError(friendlyAuthError(error));
                 return;
             }
+            setSuccess(true);
+            await wait(SUCCESS_HOLD_MS);
             setDone(true);
         },
     });
@@ -70,12 +77,17 @@ export function ResetPasswordScreen() {
     if (done) {
         return (
             <div className="min-h-screen bg-paper flex flex-col items-center justify-center px-6 text-center font-ui">
-                <Otter mood="cheering" size={80} className="mb-4" />
-                <h1 className="font-display text-xl font-bold text-ink-900 mb-2">Password updated</h1>
-                <p className="text-ink-500 text-sm mb-6 max-w-xs">You're all set — and already signed in.</p>
-                <Button onClick={() => navigate('/home')} className="w-full max-w-xs">
-                    Continue to Curi
-                </Button>
+                <SuccessCheck color="var(--ember-500)" ink="var(--paper)" />
+                <motion.div className="w-full max-w-xs flex flex-col items-center" variants={stagger}>
+                    <Reveal className="flex flex-col items-center">
+                        <Otter mood="cheering" size={80} className="mt-6 mb-4" />
+                        <h1 className="font-display text-xl font-bold text-ink-900 mb-2">Password updated</h1>
+                        <p className="text-ink-500 text-sm mb-6">You're all set — and already signed in.</p>
+                    </Reveal>
+                    <Reveal className="w-full">
+                        <FlowButton onClick={() => navigate('/home')}>Continue to Curi</FlowButton>
+                    </Reveal>
+                </motion.div>
             </div>
         );
     }
@@ -89,11 +101,11 @@ export function ResetPasswordScreen() {
             </header>
 
             <main className="flex-1 flex flex-col justify-center items-center px-6 pb-20">
-                <div className="w-full max-w-md">
-                    <div className="text-center mb-8">
+                <motion.div className="w-full max-w-md" variants={stagger}>
+                    <Reveal className="text-center mb-8">
                         <h1 className="font-display text-3xl font-bold text-ink mb-2">Choose a new password</h1>
                         <p className="text-faded-ink text-sm">Make it something you'll remember.</p>
-                    </div>
+                    </Reveal>
 
                     {formError && (
                         <div className="mb-6 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
@@ -101,6 +113,7 @@ export function ResetPasswordScreen() {
                         </div>
                     )}
 
+                    <Reveal>
                     <form onSubmit={formik.handleSubmit} className="flex flex-col gap-5">
                         <Input
                             label="New password"
@@ -117,7 +130,7 @@ export function ResetPasswordScreen() {
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="p-1.5 text-faded-ink hover:text-ink transition-colors rounded-lg hover:bg-ink/5 focus:outline-none"
+                                    className="flow-icon-swap p-1.5 text-faded-ink hover:text-ink transition-colors rounded-lg hover:bg-ink/5 focus:outline-none"
                                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                                 >
                                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -136,13 +149,21 @@ export function ResetPasswordScreen() {
                             value={formik.values.confirm}
                             error={formik.errors.confirm}
                             touched={formik.touched.confirm}
+                            rightElement={
+                                formik.values.confirm && formik.values.confirm === formik.values.password ? (
+                                    <SpinTick className="p-1.5 text-ember-600">
+                                        <Check size={18} strokeWidth={3} aria-label="Passwords match" />
+                                    </SpinTick>
+                                ) : undefined
+                            }
                         />
 
-                        <Button type="submit" isLoading={formik.isSubmitting} className="mt-2 w-full">
+                        <FlowButton type="submit" isLoading={formik.isSubmitting} success={success} slotClassName="mt-2">
                             Update password
-                        </Button>
+                        </FlowButton>
                     </form>
-                </div>
+                    </Reveal>
+                </motion.div>
             </main>
         </div>
     );

@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Gem } from 'lucide-react';
+import { pop } from './flow/variants';
 import { Button } from './ui/Button';
 import { PrizeChip } from './PrizeChip';
 import { StandingCallout } from './StandingCallout';
@@ -46,23 +48,23 @@ export function WeeklyPrizesCard(_props: { streak?: number } = {}) {
       <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
         {gemEra
           ? GEM_ERA.awards.map((a, i) => (
-              <div key={a.from} className="px-2 py-5 text-center flex flex-col items-center gap-1.5">
+              <motion.div key={a.from} variants={pop} className="px-2 py-5 text-center flex flex-col items-center gap-1.5">
                 <p className="text-xs font-medium text-ink-500">{GEM_LABEL[i]}</p>
                 <PrizeChip place={i === 2 ? 4 : i + 1} amount={a.gems} unit="gems" size="md" />
-              </div>
+              </motion.div>
             ))
           : WEEKLY_PRIZES.map((p) => (
-              <div key={p.place} className="px-2 py-5 text-center">
+              <motion.div key={p.place} variants={pop} className="px-2 py-5 text-center">
                 <p className="text-xs font-medium text-ink-500">{ORDINAL[p.place]}</p>
                 <p className="text-lg font-bold text-ink-900 tabular-nums mt-1">{formatPrize(p.amount)}</p>
-              </div>
+              </motion.div>
             ))}
       </div>
 
       <div className="p-5 flex flex-col gap-4">
         {!gemEra && (
           <p className="flex items-start gap-2 rounded-control bg-gold-50 px-3 py-2 text-xs text-ink-900 leading-5">
-            <Gem size={14} className="flex-shrink-0 mt-0.5 text-ember-500" aria-hidden="true" />
+            <Gem size={14} className="home-wiggle flex-shrink-0 mt-0.5 text-ember-500" aria-hidden="true" />
             <span>
               <span className="font-bold">From {formatGemStartDate()}</span> the top 10 each week win gems instead of cash.
             </span>

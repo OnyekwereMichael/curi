@@ -1,8 +1,12 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertCircle, ArrowRight, Loader2, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, X } from 'lucide-react';
 import { Otter, type OtterMood } from '../Otter';
 import { usePrefersReducedMotion } from '../../lib/useReducedMotionPref';
+import { Reveal, SpinTick } from '../flow/Reveal';
+import { MorphFace } from '../flow/MorphFace';
+import { useMorph } from '../flow/useMorph';
+import { draw, spinIn, stagger } from '../flow/variants';
 import './auth.css';
 
 /* Shared building blocks for the login and sign-up screens. Styles live in
@@ -72,6 +76,25 @@ export function FloatingShapes() {
   );
 }
 
+/** Gives each block of a screen its own entrance, including blocks grouped in fragments. */
+function revealEach(children: React.ReactNode, prefix = ''): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap((child): React.ReactNode[] => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return [child];
+    const key = prefix + child.key;
+    if (child.type === React.Fragment) return revealEach(child.props.children, key);
+    return [<Reveal key={key}>{child}</Reveal>];
+  });
+}
+
+/** Column that staggers its blocks in. */
+export function AuthCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <motion.div className={`au-card ${className}`} variants={stagger}>
+      {revealEach(children)}
+    </motion.div>
+  );
+}
+
 /* ── Page shell ─────────────────────────────────────────────── */
 
 export function AuthShell({
@@ -99,7 +122,7 @@ export function AuthShell({
         )}
       </header>
       <main className="au-main">
-        <div className="au-card">{children}</div>
+        <AuthCard>{children}</AuthCard>
       </main>
     </div>
   );
@@ -111,7 +134,9 @@ export function AuthMascot({ mood, message, size = 76 }: { mood: OtterMood; mess
   const reduceMotion = usePrefersReducedMotion();
   return (
     <div className="au-mascot">
-      <Otter mood={mood} size={size} blink={!reduceMotion} />
+      <motion.div className="shrink-0" variants={spinIn}>
+        <Otter mood={mood} size={size} blink={!reduceMotion} />
+      </motion.div>
       <AnimatePresence mode="wait">
         <motion.div
           key={message}
@@ -149,7 +174,8 @@ export function AuthHeadline({
         <span className="au-accent">
           {accent}
           <svg className="au-underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-            <path
+            <motion.path
+              variants={draw}
               d="M3 9 Q 19 1 35 8 T 67 8 T 99 8 T 131 8 T 163 8 T 197 7"
               fill="none" stroke="#F2D24F" strokeWidth="5" strokeLinecap="round"
             />
@@ -169,11 +195,14 @@ interface AuthFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   touched?: boolean;
   rightElement?: React.ReactNode;
+  /** Show a tick once the typed value passes validation. */
+  showValid?: boolean;
 }
 
-export function AuthField({ label, error, touched, rightElement, id, name, ...props }: AuthFieldProps) {
+export function AuthField({ label, error, touched, rightElement, showValid, id, name, ...props }: AuthFieldProps) {
   const inputId = id || name;
   const invalid = !!touched && !!error;
+  const valid = !!showValid && !error && !!props.value;
   return (
     <div className="au-field">
       <label htmlFor={inputId} className="au-label au-mono">{label}</label>
@@ -181,12 +210,21 @@ export function AuthField({ label, error, touched, rightElement, id, name, ...pr
         <input
           id={inputId}
           name={name}
-          className={`au-input${rightElement ? ' has-right' : ''}${invalid ? ' is-invalid' : ''}`}
+          className={`au-input${rightElement || showValid ? ' has-right' : ''}${invalid ? ' is-invalid' : ''}`}
           aria-invalid={invalid}
           aria-describedby={invalid ? `${inputId}-error` : undefined}
           {...props}
         />
-        {rightElement && <div className="au-right">{rightElement}</div>}
+        {(rightElement || valid) && (
+          <div className="au-right">
+            {valid && (
+              <SpinTick className="au-valid">
+                <Check size={18} strokeWidth={3.4} aria-hidden="true" />
+              </SpinTick>
+            )}
+            {rightElement}
+          </div>
+        )}
       </div>
       <AnimatePresence>
         {invalid && (
@@ -211,16 +249,28 @@ export function AuthField({ label, error, touched, rightElement, id, name, ...pr
 interface AuthButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'ghost';
   isLoading?: boolean;
+  /** Turns the loader into a tick, just before moving on. */
+  success?: boolean;
   arrow?: boolean;
 }
 
-export function AuthButton({ variant = 'primary', isLoading, arrow, children, disabled, className = '', ...props }: AuthButtonProps) {
+export function AuthButton({ variant = 'primary', isLoading, success, arrow, children, disabled, className = '', ...props }: AuthButtonProps) {
+  const busy = !!isLoading || !!success;
+  const { slotRef, buttonRef } = useMorph(busy);
   return (
-    <button className={`au-btn ${variant} ${className}`} disabled={disabled || isLoading} {...props}>
-      {isLoading && <Loader2 size={20} className="animate-spin" />}
-      {children}
-      {arrow && !isLoading && <ArrowRight size={20} strokeWidth={3} />}
-    </button>
+    <div ref={slotRef} className="flow-slot">
+      <button
+        ref={buttonRef}
+        className={`au-btn flow-morph ${variant}${busy ? ' is-busy' : ''}${success ? ' is-done' : ''} ${className}`}
+        disabled={disabled || busy}
+        {...props}
+      >
+        <MorphFace busy={busy} done={success}>
+          {children}
+          {arrow && <ArrowRight size={20} strokeWidth={3} />}
+        </MorphFace>
+      </button>
+    </div>
   );
 }
 
@@ -230,7 +280,7 @@ export function AuthAlert({ children }: { children: React.ReactNode }) {
       role="alert"
       className="au-alert"
       initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
+      animate={{ opacity: 1, y: 0, x: [0, -10, 8, -5, 3, 0] }}
       exit={{ opacity: 0, y: -8 }}
     >
       <AlertCircle size={20} />

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { OnboardingShell } from './OnboardingShell';
+import { Pop, SpinTick } from '../../components/flow/Reveal';
 import { AuthButton, AuthHeadline, AuthMascot } from '../../components/auth/AuthKit';
 import { WORD_STYLE_OPTIONS } from '../../lib/onboardingOptions';
 import { getOnboardingDraft, updateOnboardingDraft } from '../../services/onboarding';
@@ -38,24 +39,25 @@ export function WordStylePage() {
         {WORD_STYLE_OPTIONS.map((opt) => {
           const active = selected === opt.id;
           return (
-            <button
-              key={opt.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setSelected(opt.id)}
-              className="au-option"
-            >
-              <div>
-                <p className="au-option-title">
-                  {opt.label}
-                  {opt.popular && <span className="au-tag">Popular</span>}
-                </p>
-                <p className="au-option-body">{opt.body}</p>
-              </div>
-              {active && (
-                <span className="au-check"><Check size={14} strokeWidth={3.4} /></span>
-              )}
-            </button>
+            <Pop key={opt.id} picked={active}>
+              <button
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelected(opt.id)}
+                className="au-option"
+              >
+                <div>
+                  <p className="au-option-title">
+                    {opt.label}
+                    {opt.popular && <span className="au-tag">Popular</span>}
+                  </p>
+                  <p className="au-option-body">{opt.body}</p>
+                </div>
+                {active && (
+                  <SpinTick className="au-check"><Check size={14} strokeWidth={3.4} /></SpinTick>
+                )}
+              </button>
+            </Pop>
           );
         })}
       </div>

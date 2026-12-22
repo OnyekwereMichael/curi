@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircleIcon, Check } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -9,6 +9,7 @@ import { useToast } from '../../components/ui/Toast';
 import { supabase } from '../../lib/superbase';
 import logo from '../../../public/icon-192.png'
 import { AuthShell, AuthMascot, AuthHeadline, AuthButton } from '../../components/auth/AuthKit';
+import { SuccessCheck } from '../../components/flow/scenes';
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
@@ -148,7 +149,7 @@ export function NotificationPermission() {
   return (
     <AuthShell label={isGranted ? 'All done' : 'One last thing'}>
       {!isGranted ? (
-        <>
+        <React.Fragment key="ask">
           <AuthMascot mood="curious" message="I promise I won't be annoying." />
           <AuthHeadline
             before="Can I tap you on the"
@@ -197,9 +198,10 @@ export function NotificationPermission() {
               Not now
             </button>
           </div>
-        </>
+        </React.Fragment>
       ) : (
-        <>
+        <React.Fragment key="done">
+          <SuccessCheck />
           <AuthMascot mood="proud" message="Yay! See you tomorrow." />
           <AuthHeadline
             before="You're all"
@@ -212,7 +214,7 @@ export function NotificationPermission() {
               Continue to Home
             </AuthButton>
           </div>
-        </>
+        </React.Fragment>
       )}
     </AuthShell>
   );

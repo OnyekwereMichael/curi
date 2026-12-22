@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { ArrowLeft, Mail } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Reveal } from '../../components/flow/Reveal';
+import { FlowButton } from '../../components/flow/FlowButton';
+import { Envelope } from '../../components/flow/scenes';
+import { stagger, SUCCESS_HOLD_MS, wait } from '../../components/flow/variants';
 import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
 import { supabase } from '../../lib/superbase';
 import { friendlyAuthError } from '../../lib/authErrors';
 
@@ -15,6 +19,7 @@ export function ForgotPasswordScreen() {
     const navigate = useNavigate();
     const [formError, setFormError] = useState<string | null>(null);
     const [sent, setSent] = useState(false);
+    const [success, setSuccess] = useState(false);
 
     const formik = useFormik({
         initialValues: { email: '' },
@@ -26,17 +31,18 @@ export function ForgotPasswordScreen() {
             const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
                 redirectTo: `${window.location.origin}/reset-password`,
             });
-            setSubmitting(false);
             if (error) {
+                setSubmitting(false);
                 setFormError(friendlyAuthError(error));
                 return;
             }
+            setSuccess(true);
+            await wait(SUCCESS_HOLD_MS);
             setSent(true);
         },
     });
 
-    if (sent) {
-        return (
+    const sentView = (
             <div className="min-h-screen bg-paper flex flex-col font-ui text-ink-900">
                 <header className="p-6 max-w-lg mx-auto w-full">
                     <button
@@ -48,10 +54,9 @@ export function ForgotPasswordScreen() {
                     </button>
                 </header>
                 <main className="flex-1 flex flex-col justify-center items-center px-6 pb-20 text-center">
-                    <div className="w-full max-w-md">
-                        <div className="w-14 h-14 rounded-full bg-ember-50 flex items-center justify-center mx-auto mb-6">
-                            <Mail size={26} className="text-ember-600" />
-                        </div>
+                    <motion.div className="w-full max-w-md" variants={stagger}>
+                        <Envelope body="var(--ember-600)" front="var(--ember-500)" flap="var(--ember-700)" />
+                        <Reveal>
                         <h1 className="font-display text-display font-bold text-ink-900 mb-3">Check your email</h1>
                         <p className="text-ink-500 text-sm leading-relaxed mb-1">
                             If an account exists for
@@ -63,13 +68,13 @@ export function ForgotPasswordScreen() {
                         <Link to="/login" className="text-ember-600 font-medium hover:underline text-sm">
                             Back to log in
                         </Link>
-                    </div>
+                        </Reveal>
+                    </motion.div>
                 </main>
             </div>
-        );
-    }
+    );
 
-    return (
+    const formView = (
         <div className="min-h-screen bg-paper flex flex-col font-ui text-ink">
             <header className="p-6 flex items-center justify-between max-w-lg mx-auto w-full">
                 <Link to="/" className="font-display font-semibold text-xl text-ink tracking-tight">
@@ -85,11 +90,11 @@ export function ForgotPasswordScreen() {
             </header>
 
             <main className="flex-1 flex flex-col justify-center items-center px-6 pb-20">
-                <div className="w-full max-w-md">
-                    <div className="text-center mb-8">
+                <motion.div className="w-full max-w-md" variants={stagger}>
+                    <Reveal className="text-center mb-8">
                         <h1 className="font-display text-3xl font-bold text-ink mb-2">Reset your password</h1>
                         <p className="text-faded-ink text-sm">Enter your email and we'll send you a reset link.</p>
-                    </div>
+                    </Reveal>
 
                     {formError && (
                         <div className="mb-6 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
@@ -97,6 +102,7 @@ export function ForgotPasswordScreen() {
                         </div>
                     )}
 
+                    <Reveal>
                     <form onSubmit={formik.handleSubmit} className="flex flex-col gap-5">
                         <Input
                             label="Email"
@@ -111,18 +117,28 @@ export function ForgotPasswordScreen() {
                             touched={formik.touched.email}
                         />
 
-                        <Button type="submit" isLoading={formik.isSubmitting} className="mt-2 w-full">
+                        <FlowButton type="submit" isLoading={formik.isSubmitting} success={success} slotClassName="mt-2">
                             Send reset link
-                        </Button>
+                        </FlowButton>
                     </form>
+                    </Reveal>
 
-                    <div className="mt-8 text-center">
+                    <Reveal className="mt-8 text-center">
                         <p className="text-sm text-ink">
                             Remembered it? <Link to="/login" className="text-ember font-medium hover:underline">Log in</Link>
                         </p>
-                    </div>
-                </div>
+                    </Reveal>
+                </motion.div>
             </main>
         </div>
+    );
+
+    return (
+        <AnimatePresence mode="wait">
+            {/* Object exit, not a label: a label would cut these off from the screen transition. */}
+            <motion.div key={sent ? 'sent' : 'form'} variants={stagger} exit={{ opacity: 0, scale: 0.94, y: -20 }}>
+                {sent ? sentView : formView}
+            </motion.div>
+        </AnimatePresence>
     );
 }

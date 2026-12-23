@@ -1,5 +1,5 @@
 import { useId, type ComponentType } from 'react';
-import { Flame, BookOpen, Star, CircleCheck, Crown, Trophy, Swords, Rocket, Lock, Award, Archive, type LucideProps } from 'lucide-react';
+import { Flame, BookOpen, Star, CircleCheck, Crown, Trophy, Swords, Rocket, Lock, Award, Archive, Lightbulb, RotateCcw, CalendarCheck, Target, Users, CalendarDays, type LucideProps } from 'lucide-react';
 
 export type BadgeTier = 'ember' | 'ink' | 'moss' | 'gold' | 'silver' | 'bronze' | 'top10';
 
@@ -14,6 +14,12 @@ const ICONS: Record<string, ComponentType<LucideProps>> = {
   topic: Rocket,
   champion: Award,
   vault: Archive,
+  facts: Lightbulb,
+  reviews: RotateCcw,
+  challenges: CalendarCheck,
+  challenge_perfect: Target,
+  friends: Users,
+  days: CalendarDays,
 };
 
 interface Palette { rim: [string, string]; face: [string, string]; ribbon: string; icon: string }
@@ -83,6 +89,12 @@ export function badgeHint(kind: string, threshold: number, param?: string | null
     case 'perfect': return n === 1 ? 'Score 100% on a quiz' : `${n} perfect quizzes`;
     case 'duels': return n === 1 ? 'Play a duel' : `Play ${n} duels`;
     case 'duel_wins': return n === 1 ? 'Win a duel' : `Win ${n} duels`;
+    case 'facts': return `Pass ${n} fact checks`;
+    case 'reviews': return `Get ${n} review answers right`;
+    case 'challenges': return `Finish ${n} daily challenges`;
+    case 'challenge_perfect': return 'Score 5/5 on a daily challenge';
+    case 'friends': return `Add ${n} friends`;
+    case 'days': return `Finish a quiz on ${n} different days`;
     case 'vault': return 'Own every card in a Vault set';
     case 'topic': return `Explore ${param ?? 'a topic'} ${n} times`;
     default: return 'Keep playing to unlock';

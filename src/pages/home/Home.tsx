@@ -4,6 +4,7 @@ import { BookOpen, Lightbulb, HelpCircle } from 'lucide-react';
 import { DailyQuiz } from '../../components/DailyQuiz';
 import { StreakLossModal } from '../../components/StreakLossModal';
 import { MilestoneModal } from '../../components/MilestoneModal';
+import { BadgeUnlock } from '../../components/BadgeUnlock';
 
 import { useTodaysWord, useTodaysWords } from './hooks';
 import { useDailyFacts } from '../../hooks/useDailyFacts';
@@ -185,6 +186,7 @@ export function HomeScreen() {
     <AppShell title="Home">
       <ShieldSavedNotice shieldsUsed={shieldsJustUsed} shieldsLeft={shieldCount} />
       <MilestoneModal milestone={milestoneReached} shieldEarned={shieldJustEarned} onClose={dismissMilestone} />
+      <BadgeUnlock hold={milestoneReached !== null || lostStreak > 0} />
       <StreakLossModal
         lostStreak={lostStreak}
         missedDays={missedDays}

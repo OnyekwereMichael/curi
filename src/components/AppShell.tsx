@@ -4,7 +4,7 @@ import { HamburgerButton, MobileDrawer } from './MobileMenu';
 import { EmailVerificationBanner } from './EmailVerificationBanner';
 import { NotificationReEnableBanner } from './NotificationReEnableBanner';
 import { OfflineBanner } from './OfflineBanner';
-import { SupportReplyBanner } from './support/SupportReplyBanner';
+import { NotificationBell } from './NotificationBell';
 import { useAuth } from '../contexts/AuthContext';
 
 import { StreakCounter } from './StreakCounter';
@@ -72,6 +72,8 @@ const { currentStreak, justIncremented, shieldCount } = useStreak();
         <Search className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
       </button>
 
+      <NotificationBell />
+
       <XpTodayChip />
 
      <WalletChip />
@@ -133,7 +135,6 @@ export function AppShell({ children, title = 'Home' }: AppShellProps) {
         <OfflineBanner />
         <EmailVerificationBanner />
         <NotificationReEnableBanner />
-        <SupportReplyBanner />
 
         {/* Page content — one consistent gutter for every screen (pages that
             want a narrower reading column nest their own max-w-* inside

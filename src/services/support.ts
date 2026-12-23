@@ -57,26 +57,9 @@ export async function sendReply(feedbackId: string, ownerId: string, message: st
   return data;
 }
 
-export async function getUnreadReplyCount(userId: string): Promise<number> {
-  const { data, error } = await supabase.from('feedback_replies').select('id').eq('user_id', userId).eq('from_admin', true).is('read_at', null);
-  if (error) throw error;
-  return data.length;
-}
-
 export async function markRepliesRead() {
   const { error } = await supabase.rpc('mark_support_read');
   if (error) throw error;
-}
-
-const SEEN_KEY = 'curi:support-inbox-seen';
-export const markAdminInboxSeen = () => localStorage.setItem(SEEN_KEY, new Date().toISOString());
-
-/** Admins: answers from users since the inbox was last opened on this device. */
-export async function getNewUserAnswerCount(): Promise<number> {
-  const since = localStorage.getItem(SEEN_KEY) ?? new Date(0).toISOString();
-  const { data, error } = await supabase.from('feedback_replies').select('id').eq('from_admin', false).gt('created_at', since);
-  if (error) throw error;
-  return data.length;
 }
 
 /** When the user last wrote in this thread, so their answer brings it back to the top. */

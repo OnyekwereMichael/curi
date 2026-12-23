@@ -23,7 +23,7 @@ const CACHED_RPCS = new Set([
 /** Background traffic: changes nothing the user cares about and never shows a loader. */
 const BACKGROUND_RPCS = new Set([
   'get_duel_state', 'fof_get_state', 'get_live_showcase', 'fof_find_room', 'fof_heartbeat', 'fof_advance',
-  'fof_claim_host', 'mark_results_seen', 'mark_support_read', 'get_or_create_invite',
+  'fof_claim_host', 'mark_results_seen', 'mark_support_read', 'mark_notifications_seen', 'get_or_create_invite',
 ]);
 
 /** Changes that already answer instantly on screen (game moves, toggles), so they must not be covered. */
@@ -40,7 +40,7 @@ const XP_READS = /get_xp_status|get_leaderboard|get_wallet|\/xp_events|\/daily_q
 let lastXp = '';
 
 /** Conversations: always read fresh, and checked in the background so they never show a loader. */
-const LIVE_TABLES = new Set(['feedback', 'feedback_replies']);
+const LIVE_TABLES = new Set(['feedback', 'feedback_replies', 'notifications', 'notification_seen']);
 
 interface Entry { at: number; status: number; headers: [string, string][]; body: string }
 

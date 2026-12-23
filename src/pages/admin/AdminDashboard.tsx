@@ -29,6 +29,7 @@ import { AppShell } from '../../components/AppShell';
 import { supabase } from '../../lib/superbase';
 import { getAllReplies, lastUserActivity, type Reply } from '../../services/support';
 import { Thread } from '../../components/support/Thread';
+import { AnnouncementForm } from '../../components/support/AnnouncementForm';
 
 export interface UserRecord {
   id: string;
@@ -1007,6 +1008,8 @@ export function AdminDashboard() {
           </div>
 
         </div>
+
+        <AnnouncementForm />
 
         {/* Feedback Inbox */}
         <div id="feedback" className="bg-paper rounded-2xl border border-ink/10 shadow-sm overflow-hidden">

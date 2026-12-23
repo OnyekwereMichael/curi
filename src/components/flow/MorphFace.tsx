@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { CuriLoader } from '../ui/CuriLoader';
 
 /** The two faces of a morphing button: its label, and the loader / tick on top. */
 export function MorphFace({ busy, done, children }: { busy: boolean; done?: boolean; children: React.ReactNode }) {
@@ -21,11 +22,7 @@ export function MorphFace({ busy, done, children }: { busy: boolean; done?: bool
               />
             </motion.svg>
           ) : (
-            <span className="flow-dots">
-              <i />
-              <i />
-              <i />
-            </span>
+            <CuriLoader size={40} />
           )}
         </span>
       )}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { MotionConfig, motion } from 'framer-motion';
 import { X, Copy, Check } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { Otter } from '../../components/Otter';
@@ -19,6 +20,12 @@ import {
   type AnswerResult,
 } from '../../services/games';
 import { syncXpAndNotify } from '../../services/xp';
+import { CountIn } from '../../components/home/CountIn';
+import { Confetti } from '../../components/home/Confetti';
+import { day, slide } from '../../components/home/variants';
+import { pop, spinIn, stagger } from '../../components/flow/variants';
+import { usePrefersReducedMotion } from '../../lib/useReducedMotionPref';
+import '../../components/home/home.css';
 import '../../components/page-skin.css';
 import { cn } from '../../lib/utils';
 
@@ -37,6 +44,7 @@ export function WordDuelPage() {
   const [mine, setMine] = useState<{ round: number; option: string; result: AnswerResult } | null>(null);
   const [busy, setBusy] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
+  const reduceMotion = usePrefersReducedMotion();
   const advancing = useRef<number | null>(null);
   const xpSynced = useRef(false);
 
@@ -217,7 +225,7 @@ export function WordDuelPage() {
   if (error) {
     return (
       <AppShell title="Word Duel">
-        <div className="page-skin py-10 max-w-md mx-auto w-full flex flex-col items-center text-center gap-4">
+        <div className="page-skin py-10 w-full flex flex-col items-center text-center gap-4">
           <Otter mood="sleepy" size={80} />
           <p className="text-sm text-ink-900 font-ui">{error}</p>
           <Button onClick={() => navigate('/play')}>Back to Play</Button>
@@ -238,7 +246,7 @@ export function WordDuelPage() {
   if (room.status === 'cancelled') {
     return (
       <AppShell title="Word Duel">
-        <div className="page-skin py-10 max-w-md mx-auto w-full flex flex-col items-center text-center gap-4">
+        <div className="page-skin py-10 w-full flex flex-col items-center text-center gap-4">
           <Otter mood="sleepy" size={80} />
           <p className="text-sm text-ink-900 font-ui">This game was closed.</p>
           <Button onClick={() => navigate('/play')}>Back to Play</Button>
@@ -251,10 +259,12 @@ export function WordDuelPage() {
 
   return (
     <AppShell title="Word Duel">
-      <div className="page-skin py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">
+      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
+      <div className={`page-skin py-5 w-full flex flex-col gap-5 min-h-[70vh] home-page${reduceMotion ? '' : ' home-motion'}`}>
+        {room.status === 'finished' && (me?.score ?? 0) > (opponent?.score ?? 0) && <Confetti />}
         {room.status === 'lobby' && (
-          <div className="flex flex-col gap-5 font-ui">
-            <div className="flex items-start justify-between gap-3">
+          <motion.div key="lobby" variants={stagger} initial="hidden" animate="show" className="flex flex-col gap-5 font-ui">
+            <motion.div variants={pop} className="flex items-start justify-between gap-3">
               <div>
                 <h1 className="font-display text-title font-bold text-ink-900">Word Duel</h1>
                 <p className="mt-0.5 text-sm text-ink-500">
@@ -264,17 +274,17 @@ export function WordDuelPage() {
               <button onClick={handleClose} aria-label="Leave game" className="p-2 -m-2 text-ink-500 hover:text-ink-900">
                 <X size={20} />
               </button>
-            </div>
+            </motion.div>
 
-            <div className="rounded-card bg-ink-900 text-paper p-5 flex flex-col items-center gap-3">
+            <motion.div variants={pop} className="rounded-card bg-ink-900 text-paper p-5 flex flex-col items-center gap-3">
               <p className="text-xs font-bold uppercase tracking-wider text-gold-500">Room code</p>
-              <div className="flex gap-2" aria-label={`Room code ${room.code.split('').join(' ')}`}>
+              <motion.div variants={stagger} className="flex gap-2" aria-label={`Room code ${room.code.split('').join(' ')}`}>
                 {room.code.split('').map((ch, i) => (
-                  <div key={i} className="w-12 h-14 rounded-control bg-paper/10 border border-paper/15 flex items-center justify-center font-display font-bold text-2xl text-paper">
+                  <motion.div key={i} variants={day} className="w-12 h-14 rounded-control bg-paper/10 border border-paper/15 flex items-center justify-center font-display font-bold text-2xl text-paper">
                     {ch}
-                  </div>
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
               <button
                 onClick={handleCopyCode}
                 className="inline-flex items-center gap-1.5 rounded-full bg-paper/10 px-3.5 py-2 text-xs font-semibold text-paper hover:bg-paper/20 transition-colors min-h-9"
@@ -283,9 +293,9 @@ export function WordDuelPage() {
                 {codeCopied ? 'Copied' : 'Copy code'}
               </button>
               <p className="text-xs text-paper/60 text-center">Your friend enters it under "Got a room code?" on the Play tab.</p>
-            </div>
+            </motion.div>
 
-            <div className="bg-surface rounded-card border border-line shadow-card divide-y divide-line">
+            <motion.div variants={pop} className="bg-surface rounded-card border border-line shadow-card divide-y divide-line">
               {[
                 { key: 'me', name: 'You', badge: isHost ? 'Host' : null, ready: true, initial: 'Y', tone: 'bg-ember-600 text-on-ember' },
                 {
@@ -297,7 +307,7 @@ export function WordDuelPage() {
                   tone: opponent ? 'bg-moss-600 text-paper' : 'bg-ink-900/5 text-ink-500',
                 },
               ].map((row) => (
-                <div key={row.key} className="flex items-center gap-3 px-4 py-3.5">
+                <motion.div key={`${row.key}-${row.ready}`} variants={slide} initial="hidden" animate="show" className="flex items-center gap-3 px-4 py-3.5">
                   <span className={cn('w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0', row.tone)}>{row.initial}</span>
                   <div className="flex-1 min-w-0">
                     <p className={cn('text-sm font-semibold truncate', row.ready ? 'text-ink-900' : 'text-ink-500')}>{row.name}</p>
@@ -313,21 +323,22 @@ export function WordDuelPage() {
                       Waiting
                     </span>
                   )}
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
 
-            <div className="rounded-card border border-line bg-surface p-4">
+            <motion.div variants={pop} className="rounded-card border border-line bg-surface p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-ink-500 mb-2.5">How it works</p>
               <ul className="flex flex-col gap-2 text-sm text-ink-900">
                 <li className="flex gap-2.5"><span className="font-display font-bold text-ember-600">1</span>You both see the same definition each round.</li>
                 <li className="flex gap-2.5"><span className="font-display font-bold text-ember-600">2</span>Pick the matching word. The first right answer wins the point.</li>
                 <li className="flex gap-2.5"><span className="font-display font-bold text-ember-600">3</span>{room.totalRounds} rounds, {room.roundSeconds} seconds each. Highest score wins.</li>
               </ul>
-            </div>
+            </motion.div>
 
+            <motion.div variants={pop} className="flex flex-col">
             {isHost ? (
-              <Button onClick={handleStart} disabled={!opponent || busy} className="w-full">
+              <Button onClick={handleStart} disabled={!opponent || busy} className={cn('w-full', opponent && !busy && 'play-shine')}>
                 {busy ? 'Starting…' : opponent ? 'Start the duel' : 'Waiting for an opponent…'}
               </Button>
             ) : (
@@ -335,7 +346,8 @@ export function WordDuelPage() {
                 Waiting for {state.players.find((p) => p.userId === room.hostId)?.name ?? 'the host'} to start…
               </Button>
             )}
-          </div>
+            </motion.div>
+          </motion.div>
         )}
 
         {room.status === 'playing' && prompt && (
@@ -343,42 +355,45 @@ export function WordDuelPage() {
             <div className="flex items-center justify-between font-ui">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full bg-ember-600 text-on-ember flex items-center justify-center text-xs font-bold">You</span>
-                <span className="font-display text-xl font-bold text-ink-900">{me?.score ?? 0}</span>
+                <motion.span key={me?.score ?? 0} initial={{ scale: 2 }} animate={{ scale: 1 }} className="inline-block font-display text-xl font-bold text-ink-900">{me?.score ?? 0}</motion.span>
               </div>
               <span className="text-xs text-ink-500">Round {round} of {room.totalRounds}</span>
               <div className="flex items-center gap-2">
-                <span className="font-display text-xl font-bold text-ink-900">{opponent?.score ?? 0}</span>
+                <motion.span key={opponent?.score ?? 0} initial={{ scale: 2 }} animate={{ scale: 1 }} className="inline-block font-display text-xl font-bold text-ink-900">{opponent?.score ?? 0}</motion.span>
                 <span className="w-8 h-8 rounded-full bg-moss-600 text-paper flex items-center justify-center text-xs font-bold">
                   {opponent?.name[0] ?? '?'}
                 </span>
               </div>
             </div>
 
-            <div className="h-1.5 rounded-full bg-ink-900/10 overflow-hidden">
+            <div className={cn('h-1.5 rounded-full bg-ink-900/10 overflow-hidden', secondsLeft < 5 && 'play-danger')}>
               <div
                 className={cn('h-full rounded-full transition-[width] duration-200', secondsLeft < 5 ? 'bg-ember-600' : 'bg-gold-500')}
                 style={{ width: `${(secondsLeft / room.roundSeconds) * 100}%` }}
               />
             </div>
 
-            <div className="bg-ink-900 text-paper rounded-card p-5">
+            <motion.div key={round} variants={stagger} initial="hidden" animate="show" className="flex flex-col gap-5">
+            <motion.div variants={pop} className="bg-ink-900 text-paper rounded-card p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-gold-500 mb-2">Which word means</p>
               <p className="font-display text-lg font-bold leading-snug">{prompt.question}</p>
-            </div>
+            </motion.div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <motion.div variants={stagger} className="grid grid-cols-2 gap-2.5">
               {prompt.options.map((opt) => {
                 const result = mine?.round === round ? mine.result : null;
                 const chosen = mine?.round === round && mine.option === opt;
                 const isCorrect = result ? opt === result.correctAnswer : false;
                 const locked = !!result || !!myAnswerRow || timeUp;
                 return (
+                  <motion.div key={opt} variants={pop} className="grid">
                   <button
-                    key={opt}
                     onClick={() => handleAnswer(opt)}
                     disabled={locked}
                     className={cn(
                       'rounded-card border-2 py-4 px-3 text-sm font-semibold transition-colors',
+                      result && isCorrect && 'play-right',
+                      result && chosen && !isCorrect && 'play-wrong',
                       !result && 'border-line bg-surface text-ink-900 hover:border-line-strong',
                       !result && locked && 'opacity-60',
                       result && isCorrect && 'border-moss-600 bg-moss-50 text-moss-600',
@@ -388,9 +403,11 @@ export function WordDuelPage() {
                   >
                     {opt}
                   </button>
+                  </motion.div>
                 );
               })}
-            </div>
+            </motion.div>
+            </motion.div>
 
             <p className="text-xs text-ink-500 text-center h-4">
               {myAnswerRow && !opponentAnswered && `Waiting for ${opponent?.name ?? 'your opponent'}…`}
@@ -420,9 +437,11 @@ export function WordDuelPage() {
           // of it here means the other player left and leave_duel_room ended it early.
           const leftEarly = room.currentRound < room.totalRounds;
           return (
-            <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 font-ui">
-              <Otter mood={leftEarly || my >= their ? 'cheering' : 'supportive'} size={92} />
-              <div>
+            <motion.div key="finished" variants={stagger} initial="hidden" animate="show" className="flex-1 flex flex-col items-center justify-center text-center gap-5 font-ui">
+              <motion.div variants={spinIn}>
+                <Otter mood={leftEarly || my >= their ? 'cheering' : 'supportive'} size={92} />
+              </motion.div>
+              <motion.div variants={pop}>
                 <h1 className="font-display text-title font-bold text-ink-900">
                   {leftEarly ? `${theirName} left the duel` : tied ? "It's a tie" : won ? 'You won' : `${theirName} won`}
                 </h1>
@@ -433,22 +452,22 @@ export function WordDuelPage() {
                       ? `${theirName} wants a rematch.`
                       : `Good game, ${theirName}. Fancy a rematch?`}
                 </p>
-              </div>
+              </motion.div>
 
-              <div className="w-full grid grid-cols-2 gap-3">
+              <motion.div variants={stagger} className="w-full grid grid-cols-2 gap-3">
                 {[
                   { label: 'You', score: my, lead: won, tone: 'bg-ember-600 text-on-ember' },
                   { label: theirName, score: their, lead: their > my, tone: 'bg-moss-600 text-paper' },
                 ].map((p) => (
-                  <div key={p.label} className={cn('rounded-card border p-4 flex flex-col items-center gap-2', p.lead ? 'border-gold-500 bg-gold-50' : 'border-line bg-surface')}>
+                  <motion.div variants={pop} key={p.label} className={cn('rounded-card border p-4 flex flex-col items-center gap-2', p.lead ? 'border-gold-500 bg-gold-50' : 'border-line bg-surface')}>
                     <span className={cn('w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold', p.tone)}>{p.label[0]?.toUpperCase()}</span>
-                    <span className="font-display text-3xl font-bold text-ink-900 tabular-nums">{p.score}</span>
+                    <span className="font-display text-3xl font-bold text-ink-900 tabular-nums"><CountIn value={p.score} delay={0.4} /></span>
                     <span className="text-xs text-ink-500 truncate max-w-full">{p.label}</span>
-                  </div>
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
 
-              <div className="flex gap-3 w-full">
+              <motion.div variants={pop} className="flex gap-3 w-full">
                 <button
                   onClick={() => navigate('/play')}
                   className="flex-1 py-3 rounded-control border border-line-strong text-sm font-semibold text-ink-900 hover:bg-ink-900/5 transition-colors min-h-12"
@@ -458,11 +477,12 @@ export function WordDuelPage() {
                 <Button onClick={handleRematch} disabled={busy} className="flex-1">
                   {theyWantRematch ? 'Join rematch' : 'Rematch'}
                 </Button>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           );
         })()}
       </div>
+      </MotionConfig>
     </AppShell>
   );
 }

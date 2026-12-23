@@ -27,6 +27,9 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppShell } from '../../components/AppShell';
 import { supabase } from '../../lib/superbase';
+import { getAllReplies, lastUserActivity, type Reply } from '../../services/support';
+import { Thread } from '../../components/support/Thread';
+import { AnnouncementForm } from '../../components/support/AnnouncementForm';
 
 export interface UserRecord {
   id: string;
@@ -174,6 +177,7 @@ export function AdminDashboard() {
   const [feedbacks, setFeedbacks] = useState<FeedbackRecord[]>([]);
   const [feedbackLoading, setFeedbackLoading] = useState(true);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [replies, setReplies] = useState<Record<string, Reply[]>>({});
 
   async function fetchUserData() {
     try {
@@ -226,6 +230,8 @@ export function AdminDashboard() {
       if (data?.error) throw new Error(data.error);
 
       setFeedbacks(data?.feedbacks ?? []);
+      // Separate, so the inbox still shows if replies can't be read.
+      getAllReplies().then(setReplies).catch((e) => console.warn('getAllReplies failed', e));
     } catch (err: any) {
       console.error('Failed to fetch feedback:', err);
       setFeedbackError(err.message || 'Failed to load feedback');
@@ -238,6 +244,11 @@ export function AdminDashboard() {
     fetchUserData();
     fetchFeedback();
   }, []);
+
+  // Arriving from the "a user answered" notice: scroll to the inbox once it has loaded.
+  useEffect(() => {
+    if (!feedbackLoading && window.location.hash === '#feedback') document.getElementById('feedback')?.scrollIntoView();
+  }, [feedbackLoading]);
 
   function handleRefresh() {
     setRefreshing(true);
@@ -998,8 +1009,10 @@ export function AdminDashboard() {
 
         </div>
 
+        <AnnouncementForm />
+
         {/* Feedback Inbox */}
-        <div className="bg-paper rounded-2xl border border-ink/10 shadow-sm overflow-hidden">
+        <div id="feedback" className="bg-paper rounded-2xl border border-ink/10 shadow-sm overflow-hidden">
           <div className="px-5 py-4 border-b border-ink/10 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MessageSquare size={16} className="text-ember" />
@@ -1031,16 +1044,19 @@ export function AdminDashboard() {
             </div>
           ) : (
             <div className="divide-y divide-ink/5">
-              {feedbacks.map((fb) => (
+              {[...feedbacks].sort((a, b) => lastUserActivity(b.created_at, replies[b.id]) - lastUserActivity(a.created_at, replies[a.id])).map((fb) => (
                 <div key={fb.id} className="px-5 py-4 hover:bg-ink/[0.015] transition">
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3 min-w-0">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
                       {/* Avatar */}
                       <div className="w-8 h-8 rounded-full bg-ember/15 text-ember font-bold text-xs flex items-center justify-center shrink-0 border border-ember/20 mt-0.5">
                         {(fb.user_name || fb.user_email || '?').slice(0, 2).toUpperCase()}
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
+                          {replies[fb.id]?.at(-1)?.from_admin === false && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ember/10 text-ember">New answer</span>
+                          )}
                           <span className="text-xs font-semibold text-ink">
                             {fb.user_name || fb.user_email?.split('@')[0] || 'Unknown User'}
                           </span>
@@ -1049,6 +1065,15 @@ export function AdminDashboard() {
                           )}
                         </div>
                         <p className="text-sm text-ink leading-relaxed">{fb.message}</p>
+                        {fb.user_id && (
+                          <Thread
+                            asAdmin
+                            feedbackId={fb.id}
+                            ownerId={fb.user_id}
+                            replies={replies[fb.id] ?? []}
+                            onSent={(reply) => setReplies((all) => ({ ...all, [fb.id]: [...(all[fb.id] ?? []), reply] }))}
+                          />
+                        )}
                       </div>
                     </div>
                     <span className="text-xs text-faded-ink whitespace-nowrap shrink-0 mt-0.5">

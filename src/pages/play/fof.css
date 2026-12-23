@@ -240,7 +240,79 @@
 @media (max-width: 420px) { .fof-vpeople .fof-vav:nth-child(n+3) { display: none; } .fof-vpeople .fof-vnote { display: none; } .fof-vav { width: 26px; height: 26px; } }
 @media (max-width: 380px) { .fof-stack > .fof-btn { min-height: 92px; font-size: 17px; } .fof-code b { width: 42px; height: 56px; font-size: 24px; } .fof-logo { font-size: 27px; } }
 
+/* entrances for each screen and round. Only "from" frames, so chosen / dimmed styles still apply afterwards. */
+.fof-motion .fof-hud { animation: fof-in-down .35s backwards; }
+.fof-motion .fof-stmt { animation: fof-in-card .55s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.fof-motion .fof-stack > :first-child { animation: fof-in-left .45s .2s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.fof-motion .fof-stack > :last-child { animation: fof-in-right .45s .26s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.fof-motion .fof-verdict + .fof-card { animation: fof-in-up .4s .15s backwards; }
+.fof-motion .fof-why { animation: fof-in-left .4s .35s backwards; }
+.fof-motion .fof-result { animation: fof-in-pop .45s .55s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.fof-motion .fof-screen > .fof-card:not(.fof-stmt):not(.fof-verdict + .fof-card) { animation: fof-in-up .45s .12s backwards; }
+.fof-motion .fof-lbrow { animation: fof-in-right .4s 1s backwards; }
+.fof-motion .fof-lbrow:nth-child(2) { animation-delay: 1.08s; } .fof-motion .fof-lbrow:nth-child(3) { animation-delay: 1.16s; }
+.fof-motion .fof-lbrow:nth-child(4) { animation-delay: 1.24s; } .fof-motion .fof-lbrow:nth-child(n+5) { animation-delay: 1.32s; }
+.fof-motion .fof-chip { animation: fof-in-pop .35s backwards; }
+.fof-motion .fof-chip:nth-child(2n) { animation-delay: .06s; } .fof-motion .fof-chip:nth-child(3n) { animation-delay: .12s; }
+@keyframes fof-in-down { from { opacity: 0; translate: 0 -14px; } }
+@keyframes fof-in-up { from { opacity: 0; translate: 0 26px; } }
+@keyframes fof-in-left { from { opacity: 0; translate: -48px 0; } }
+@keyframes fof-in-right { from { opacity: 0; translate: 48px 0; } }
+@keyframes fof-in-card { from { opacity: 0; scale: .85; rotate: -3deg; } }
+@keyframes fof-in-pop { from { opacity: 0; scale: .7; } }
+
 /* category chips: always one tidy line; who picked it shows as a small badge in FRONT of the label (never grows the chip) */
 .fof-chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .fof-chip .fof-pickers { display: inline-flex; align-items: center; margin: 0; padding: 2px 6px; border-radius: 999px; background: var(--f-tint-strong); font-size: 12px; letter-spacing: 0; line-height: 1.2; font-weight: 700; }
 .fof-chip.on .fof-pickers { background: color-mix(in srgb, var(--paper) 22%, transparent); }
+
+/* ═════════ App design pass: same look as the other screens (see page-skin.css). Same width and gutter as
+   every page, thick ink outlines with a hard shadow, yellow pill buttons. Light mode, like the rest. ═════════ */
+.fof-inner { max-width: 1024px; padding-left: 16px; padding-right: 16px; }
+.fof-dock { margin-left: -16px; margin-right: -16px; }
+@media (min-width: 640px) { .fof-inner { padding-left: 24px; padding-right: 24px; } .fof-dock { margin-left: -24px; margin-right: -24px; } }
+.fof-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 860px) { .fof-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+:root:not(.dark) .fof {
+  --paper: #F3F0E6; --surface: #FFFCF5; --line: #DDD8C8; --line-strong: #CFC9B6;
+  --ink-900: #17241F; --ink-500: #5D625B;
+  --ember-50: #FBEFB5; --ember-500: #C96F53; --ember-600: #A94A30;
+  --moss-50: #DCE5D1; --moss-600: #3F5B45;
+  --gold-50: #FBEFB5; --gold-500: #D9AE1F; --gold-700: #7A5B0A;
+  --fof-sun: #F2D24F; --fof-edge: #17241F;
+  background: var(--paper);
+}
+:root:not(.dark) .fof-top { border-bottom: 2px solid var(--fof-edge); background: var(--paper); }
+:root:not(.dark) .fof-iconbtn, :root:not(.dark) .fof-voice { border: 2px solid var(--fof-edge); box-shadow: 0 3px 0 var(--fof-edge); }
+:root:not(.dark) .fof-logo { background: none; color: var(--ink-900); }
+
+:root:not(.dark) .fof-card, :root:not(.dark) .fof-lbrow, :root:not(.dark) .fof-pick, :root:not(.dark) .fof-pl {
+  border: 2px solid var(--fof-edge); box-shadow: 0 3px 0 var(--fof-edge);
+}
+:root:not(.dark) .fof-card { border-radius: 24px; box-shadow: 0 4px 0 var(--fof-edge); }
+:root:not(.dark) .fof-grid, :root:not(.dark) .fof-picks { padding-bottom: 6px; }
+:root:not(.dark) .fof-pl.me, :root:not(.dark) .fof-pick.me, :root:not(.dark) .fof-lbrow.me { background: var(--gold-50); box-shadow: 0 3px 0 var(--fof-edge); }
+
+:root:not(.dark) .fof-btn { border: 2px solid var(--fof-edge); border-radius: 999px; box-shadow: 0 4px 0 var(--fof-edge); font-weight: 800; }
+:root:not(.dark) .fof-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--fof-edge); }
+:root:not(.dark) .fof-btn:disabled { box-shadow: 0 3px 0 var(--fof-edge); }
+:root:not(.dark) .fof-btn.primary { background: var(--fof-sun); color: var(--fof-edge); }
+:root:not(.dark) .fof-btn.ghost { background: #fff; border-color: var(--fof-edge); box-shadow: 0 3px 0 var(--fof-edge); }
+:root:not(.dark) .fof-btn.ghost:hover:not(:disabled) { background: var(--gold-50); }
+:root:not(.dark) .fof-btn.fact { background: var(--moss-600); color: #fff; }
+:root:not(.dark) .fof-btn.fiction { background: var(--ember-500); color: #fff; }
+:root:not(.dark) .fof-stack > .fof-btn { border-radius: 24px; }
+:root:not(.dark) .fof-btn.chosen { box-shadow: 0 0 0 4px var(--fof-sun), 0 0 0 6px var(--fof-edge); }
+
+:root:not(.dark) .fof-code b { border: 2px solid var(--fof-edge); background: #fff; box-shadow: 0 4px 0 var(--fof-edge); }
+:root:not(.dark) .fof-chip { border: 2px solid var(--fof-edge); background: #fff; box-shadow: 0 2px 0 var(--fof-edge); font-weight: 800; }
+:root:not(.dark) .fof-chip.some { background: var(--gold-50); }
+:root:not(.dark) .fof-chip.on { background: var(--fof-sun); color: var(--fof-edge); }
+:root:not(.dark) .fof-hud span:last-child { background: #fff; border: 2px solid var(--fof-edge); }
+:root:not(.dark) .fof-bar { height: 14px; background: #fff; border: 2px solid var(--fof-edge); }
+:root:not(.dark) .fof-stmt { background: var(--surface); }
+:root:not(.dark) .fof-verdict, :root:not(.dark) .fof-reward { border: 2px solid var(--fof-edge); box-shadow: 0 4px 0 var(--fof-edge); }
+:root:not(.dark) .fof-why { border: 2px solid var(--fof-edge); border-radius: 16px; background: var(--gold-50); }
+:root:not(.dark) .fof-block { border: 2px solid var(--fof-edge); border-bottom: 0; }
+:root:not(.dark) .fof-toast { border: 2px solid var(--fof-edge); }

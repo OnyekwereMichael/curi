@@ -80,7 +80,7 @@ export function ReviewSessionPage() {
   return (
     <AppShell title="Review">
       <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
-      <div className={`page-skin py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh] home-page${reduceMotion ? '' : ' home-motion'}`}>
+      <div className={`page-skin py-5 w-full flex flex-col gap-5 min-h-[70vh] home-page${reduceMotion ? '' : ' home-motion'}`}>
         {stage === 'asking' && (
           <motion.div className="flex items-center gap-3" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}>
             <button onClick={() => navigate('/collection')} aria-label="Close" className="text-ink-500 hover:text-ink-900">

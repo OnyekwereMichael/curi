@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Crown, Headphones, Mic, MicOff, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -34,6 +34,8 @@ import {
   type FofRewardResult,
   type FofState,
 } from '../../services/factOrFiction';
+import { usePrefersReducedMotion } from '../../lib/useReducedMotionPref';
+import { PageHero } from '../../components/PageHero';
 import './fof.css';
 
 const NO_PLAYERS: FofPlayer[] = [];
@@ -75,6 +77,7 @@ export function FactOrFictionPage() {
   const navigate = useNavigate();
   const { code: codeParam } = useParams();
   const { user } = useAuth();
+  const reduceMotion = usePrefersReducedMotion();
 
   const [roomId, setRoomId] = useState<string | null>(null);
   const [state, setState] = useState<FofState | null>(null);
@@ -413,7 +416,7 @@ export function FactOrFictionPage() {
 
   // --- Render helpers ---
   const frame = (children: React.ReactNode) => (
-    <div className="fof" onPointerDown={() => arcade.unlock()}>
+    <div className={`fof${reduceMotion ? '' : ' fof-motion'}`} onPointerDown={() => arcade.unlock()}>
       <div className="fof-top">
         <button className="fof-iconbtn" onClick={handleExit} aria-label="Leave game"><ArrowLeft size={20} /></button>
         {state && room && room.status !== 'closed' ? (
@@ -507,10 +510,9 @@ export function FactOrFictionPage() {
     const pool = state.pool;
     const canStart = isHost && players.length >= 2 && !busy;
     return frame(
-      <>
-        <div>
-          <h1 className="fof-logo" style={{ textAlign: 'left', margin: 0 }}>Fact or Fiction</h1>
-          <p className="fof-muted" style={{ margin: '4px 0 0', fontSize: 14 }}>Vote true or false on surprising facts. Faster right answers score more. Share the code to bring friends in.</p>
+      <Fragment key="lobby">
+        <div className="page-skin">
+          <PageHero caption="Live game" title="Fact or" accent="Fiction" sub="Vote true or false on surprising facts. Faster right answers score more." bubble="Share the code to bring friends in!" animated={!reduceMotion} />
         </div>
         <div className="fof-label fof-center" style={{ marginBottom: -8 }}>Room code</div>
         <div className="fof-code" aria-label={`Room code ${room.code.split('').join(' ')}`}>{room.code.split('').map((c, i) => <b key={i}>{c}</b>)}</div>
@@ -519,6 +521,7 @@ export function FactOrFictionPage() {
           <button className="fof-btn ghost" onClick={handleCopyCode}>Copy code</button>
         </div>
 
+        <div className="fof-cols">
         <div className="fof-card">
           <div className="fof-hud"><span>Players</span><span>{players.length}/{FOF_MAX_PLAYERS}</span></div>
           <div className="fof-grid">
@@ -588,6 +591,7 @@ export function FactOrFictionPage() {
             {Math.min(room.totalRounds, pool)} rounds from {pool} statements
           </p>
         </div>
+        </div>
 
         {state.reward && (
           <div className="fof-reward"><span><Trophy size={16} /> Winner earns +{state.reward.amount} XP</span><small>Needs {state.reward.minPlayers}+ players on different devices</small></div>
@@ -605,7 +609,7 @@ export function FactOrFictionPage() {
           ) : waiting}
         </div>
         <button className="fof-btn ghost" onClick={handleExit}>{isHost && players.length > 1 ? 'Close room' : 'Leave room'}</button>
-      </>,
+      </Fragment>,
     );
   }
 
@@ -625,8 +629,10 @@ export function FactOrFictionPage() {
       else banner = { tone: 'info', text: `You won! ${xpReasonMessage(res.reason) ?? ''}`.trim() };
     } else if (state.reward) banner = { tone: 'info', text: `The winner earns +${state.reward.amount} XP. Win the next one!` };
     return frame(
-      <>
-        <h1 className="fof-logo">Game over</h1>
+      <Fragment key="over">
+        <div className="page-skin">
+          <PageHero caption="Fact or Fiction" title="Game" accent="over" bubble={iAmWinner ? 'You did it. What a game!' : 'Good game. Run it back?'} mood={iAmWinner ? 'cheering' : 'supportive'} animated={!reduceMotion} />
+        </div>
         <div className="fof-podium">
           {order.map((i) => (
             <div key={top[i].userId} className={`fof-pod fof-p${i + 1}`}>
@@ -656,7 +662,7 @@ export function FactOrFictionPage() {
           ) : waiting}
         </div>
         <button className="fof-btn ghost" onClick={handleExit}>{isHost ? 'Close room' : 'Leave room'}</button>
-      </>,
+      </Fragment>,
     );
   }
 
@@ -674,7 +680,7 @@ export function FactOrFictionPage() {
     const on = Math.ceil((msLeft / total) * 20);
     const danger = secsLeft <= 5 && secsLeft > 0;
     return frame(
-      <>
+      <Fragment key={`question-${round}`}>
         {hud}
         <div className={`fof-bar ${danger ? 'danger' : ''}`} role="timer" aria-label={`${secsLeft} seconds left`}>
           <i style={{ width: `${(on / 20) * 100}%` }} />
@@ -688,7 +694,7 @@ export function FactOrFictionPage() {
         <div className="fof-vstat">
           {hasVoted ? 'Locked in · ' : timeUp ? "Time's up · " : ''}{votedCount}/{activePlayers.length} voted
         </div>
-      </>,
+      </Fragment>,
     );
   }
 
@@ -704,7 +710,7 @@ export function FactOrFictionPage() {
     return r.choice ? <span className="fof-ch f">Fact</span> : <span className="fof-ch x">Fiction</span>;
   };
   return frame(
-    <>
+    <Fragment key={`reveal-${round}`}>
       {hud}
       <div className={`fof-verdict ${prompt.answer ? 'fact' : 'fiction'}`}>{prompt.answer ? <><Check size={26} /> It's a fact</> : <><X size={26} /> It's fiction</>}</div>
       <div className="fof-card fof-center">{prompt.text}</div>
@@ -734,6 +740,6 @@ export function FactOrFictionPage() {
           </button>
         ) : waiting}
       </div>
-    </>,
+    </Fragment>,
   );
 }

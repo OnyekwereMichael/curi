@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import { Swords, CheckCircle2, EyeOff, Users, ChevronRight, Zap, Flame, Share2 } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { getPlayModes } from '../../services/games';
@@ -9,8 +9,14 @@ import { getLiveShowcase, type LiveShowcase } from '../../services/gems';
 import { getDailyChallenge, type DailyChallengeState } from '../../services/dailyChallenge';
 import { useNextChallengeCountdown } from '../../lib/lagosDay';
 import { cn } from '../../lib/utils';
-import { Otter } from '../../components/Otter';
+import { PageHero } from '../../components/PageHero';
+import { CountIn } from '../../components/home/CountIn';
+import { Rise } from '../../components/home/Rise';
+import { slide } from '../../components/home/variants';
+import { pop, stagger } from '../../components/flow/variants';
+import { usePrefersReducedMotion } from '../../lib/useReducedMotionPref';
 import '../../components/page-skin.css';
+import '../../components/home/home.css';
 
 const ICONS: Record<string, React.ElementType> = {
   'word-duel': Swords,
@@ -41,10 +47,10 @@ const MODE_INFO: Record<string, { blurb: string; chips: string[]; reward: string
 /** One cell of the stats strip (Questions / Reward / Time). */
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="px-2 py-3.5 text-center">
+    <motion.div className="px-2 py-3.5 text-center" variants={pop}>
       <p className="text-xs font-medium text-ink-500">{label}</p>
       <p className="mt-1 text-base font-bold text-ink-900 tabular-nums">{value}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -57,9 +63,7 @@ function DailyChallengeCard({ challenge, onOpen }: { challenge: DailyChallengeSt
   const maxXp = total * 2;
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+    <section
       aria-label="Daily challenge"
       className="bg-surface rounded-sheet border border-line shadow-card overflow-hidden font-ui"
     >
@@ -69,7 +73,7 @@ function DailyChallengeCard({ challenge, onOpen }: { challenge: DailyChallengeSt
         </p>
         {challenge && challenge.streak > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-gold-50 px-2.5 py-1 text-xs font-semibold text-gold-700">
-            <Flame size={12} aria-hidden="true" />
+            <Flame size={12} className="home-flicker" aria-hidden="true" />
             {challenge.streak}-day streak
           </span>
         )}
@@ -83,21 +87,21 @@ function DailyChallengeCard({ challenge, onOpen }: { challenge: DailyChallengeSt
           <div className="h-12 w-full rounded-control bg-ink-900/10 animate-pulse mt-4" />
         </div>
       ) : done ? (
-        <>
-          <div className="px-5 pt-3 pb-5">
+        <motion.div key="done" variants={stagger} initial="hidden" animate="show">
+          <motion.div className="px-5 pt-3 pb-5" variants={pop}>
             <h2 className="font-display text-2xl font-bold leading-tight text-ink-900">
               You scored {challenge.score}/{challenge.total}
             </h2>
             <p className="mt-2 text-sm text-ink-500 leading-relaxed">
               {challenge.score === challenge.total ? 'A perfect run.' : 'Nicely done.'} Share it and see how your friends did on the same questions.
             </p>
-          </div>
-          <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
-            <Stat label="Score" value={`${challenge.score}/${challenge.total}`} />
-            <Stat label="XP earned" value={`+${challenge.score * 2}`} />
+          </motion.div>
+          <motion.div className="grid grid-cols-3 divide-x divide-line border-y border-line" variants={stagger}>
+            <Stat label="Score" value={<><CountIn value={challenge.score} delay={0.35} />/{challenge.total}</>} />
+            <Stat label="XP earned" value={<CountIn value={challenge.score * 2} delay={0.45} format={(n) => `+${n}`} />} />
             <Stat label="Next in" value={nextIn} />
-          </div>
-          <div className="p-5">
+          </motion.div>
+          <motion.div className="p-5" variants={pop}>
             <button
               onClick={onOpen}
               className="inline-flex w-full items-center justify-center gap-2 rounded-control bg-ember-600 px-6 py-3.5 text-sm font-bold text-on-ember hover:brightness-105 active:scale-[0.99] transition-all min-h-12"
@@ -105,11 +109,11 @@ function DailyChallengeCard({ challenge, onOpen }: { challenge: DailyChallengeSt
               <Share2 size={16} />
               View and share result
             </button>
-          </div>
-        </>
+          </motion.div>
+        </motion.div>
       ) : (
-        <>
-          <div className="px-5 pt-3 pb-5">
+        <motion.div key="open" variants={stagger} initial="hidden" animate="show">
+          <motion.div className="px-5 pt-3 pb-5" variants={pop}>
             <h2 className="font-display text-2xl font-bold leading-tight text-ink-900">
               {started ? 'Pick up where you left off' : `${total} words. One shot.`}
             </h2>
@@ -121,28 +125,34 @@ function DailyChallengeCard({ challenge, onOpen }: { challenge: DailyChallengeSt
             {started && (
               <div className="mt-4 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={challenge.total} aria-valuenow={challenge.answered}>
                 {Array.from({ length: challenge.total }).map((_, i) => (
-                  <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < challenge.answered ? 'bg-ember-600' : 'bg-ink-900/10')} />
+                  <motion.span
+                    key={i}
+                    className={cn('h-1.5 flex-1 rounded-full origin-left', i < challenge.answered ? 'bg-ember-600' : 'bg-ink-900/10')}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: 0.3 + i * 0.1, type: 'spring', stiffness: 260, damping: 20 }}
+                  />
                 ))}
               </div>
             )}
-          </div>
-          <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
-            <Stat label="Questions" value={total} />
-            <Stat label="Reward" value={`Up to ${maxXp} XP`} />
+          </motion.div>
+          <motion.div className="grid grid-cols-3 divide-x divide-line border-y border-line" variants={stagger}>
+            <Stat label="Questions" value={<CountIn value={total} delay={0.35} />} />
+            <Stat label="Reward" value={<CountIn value={maxXp} delay={0.45} format={(n) => `Up to ${n} XP`} />} />
             <Stat label="Time" value="~1 min" />
-          </div>
-          <div className="p-5 flex flex-col gap-3">
+          </motion.div>
+          <motion.div className="p-5 flex flex-col gap-3" variants={pop}>
             <button
               onClick={onOpen}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-control bg-ember-600 px-6 py-3.5 text-sm font-bold text-on-ember hover:brightness-105 active:scale-[0.99] transition-all min-h-12"
+              className="play-shine inline-flex w-full items-center justify-center gap-2 rounded-control bg-ember-600 px-6 py-3.5 text-sm font-bold text-on-ember hover:brightness-105 active:scale-[0.99] transition-all min-h-12"
             >
               {started ? 'Continue challenge' : "Play today's challenge"}
             </button>
             <p className="text-xs text-ink-500 text-center leading-6">2 XP for every correct answer. One attempt per day. Finish it to keep your streak alive.</p>
-          </div>
-        </>
+          </motion.div>
+        </motion.div>
       )}
-    </motion.section>
+    </section>
   );
 }
 
@@ -154,6 +164,7 @@ export function PlayHubPage() {
   const [challenge, setChallenge] = useState<DailyChallengeState | null>(null);
   const modes = getPlayModes();
   const [live, setLive] = useState<LiveShowcase | null>(null);
+  const reduceMotion = usePrefersReducedMotion();
 
   const loadChallenge = useCallback(() => {
     getDailyChallenge().then(setChallenge).catch((e) => console.warn('getDailyChallenge failed', e));
@@ -191,34 +202,20 @@ export function PlayHubPage() {
 
   return (
     <AppShell title="Play">
-      <div className="page-skin py-5 w-full flex flex-col gap-6">
-        <div className="ps-hero">
-          <span className="ps-shape ring" aria-hidden="true" />
-          <span className="ps-shape sun" aria-hidden="true" />
-          <svg className="ps-shape star" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 0 C12.8 7.5 16.5 11.2 24 12 C16.5 12.8 12.8 16.5 12 24 C11.2 16.5 7.5 12.8 0 12 C7.5 11.2 11.2 7.5 12 0Z" fill="currentColor" />
-          </svg>
-          <div className="ps-greet">
-            <Otter mood={challenge?.completed ? "cheering" : "excited"} size={64} />
-            <p className="ps-bubble">{challenge?.completed ? "Nice run today! Challenge a friend?" : "Pick a game. I'll cheer you on!"}</p>
-          </div>
-          <div>
-            <p className="ps-mono mb-2">Games</p>
-            <h1 className="ps-h1">
-              Time to{" "}
-              <span className="ps-accent">
-                play
-                <svg className="ps-underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M3 9 Q 19 1 35 8 T 67 8 T 99 8 T 131 8 T 163 8 T 197 7" fill="none" stroke="#F2D24F" strokeWidth="5" strokeLinecap="round" />
-                </svg>
-              </span>
-              .
-            </h1>
-            <p className="ps-sub mt-3">Quick word games. Play solo for XP, or challenge friends.</p>
-          </div>
-        </div>
+      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
+      <div className={`page-skin py-5 w-full flex flex-col gap-6 home-page${reduceMotion ? '' : ' home-motion'}`}>
+        <PageHero
+          caption="Games"
+          title="Time to"
+          accent="play"
+          sub="Quick word games. Play solo for XP, or challenge friends."
+          bubble={challenge?.completed ? 'Nice run today! Challenge a friend?' : "Pick a game. I'll cheer you on!"}
+          mood={challenge?.completed ? 'cheering' : 'excited'}
+          animated
+        />
 
         {live && (
+          <Rise>
           <section className="rounded-card bg-surface border border-line shadow-card p-4 font-ui flex items-center justify-between gap-3" aria-label="Live now">
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-ember-600 inline-flex items-center gap-1.5">
@@ -235,26 +232,29 @@ export function PlayHubPage() {
               <span className="text-xs font-semibold text-ink-500 shrink-0">In progress</span>
             )}
           </section>
+          </Rise>
         )}
 
-        <DailyChallengeCard challenge={challenge} onOpen={() => navigate('/play/daily')} />
+        <Rise delay={0.2}>
+          <DailyChallengeCard challenge={challenge} onOpen={() => navigate('/play/daily')} />
+        </Rise>
 
+        <Rise delay={0.1}>
         <section className="flex flex-col gap-3 font-ui" aria-label="Play with friends">
           <h2 className="text-xs font-bold uppercase tracking-wider text-ink-500">Play with friends</h2>
-          {modes.map((mode, i) => {
+          {modes.map((mode) => {
             const Icon = ICONS[mode.id] ?? Swords;
             const info = MODE_INFO[mode.id];
             return (
               <motion.div
                 key={mode.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * (i + 1) }}
+                variants={slide}
+                whileHover={mode.available ? { y: -3 } : undefined}
                 className={cn('bg-surface rounded-card border border-line shadow-card p-4 flex flex-col gap-3', !mode.available && 'opacity-80')}
               >
                 <div className="flex items-start gap-3">
                   <div className="ps-icon w-11 h-11 rounded-control bg-ember-50 text-ember-600 flex items-center justify-center flex-shrink-0">
-                    <Icon size={20} />
+                    <Icon size={20} className={mode.available ? 'home-wiggle' : undefined} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -279,20 +279,24 @@ export function PlayHubPage() {
                     )}
                   </div>
                   {mode.available && (
-                    <button
+                    <motion.button
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => navigate(mode.route)}
-                      className="inline-flex items-center gap-1 px-4 py-2.5 rounded-control bg-ember-600 text-on-ember text-sm font-semibold hover:brightness-105 transition-all min-h-11"
+                      className="play-shine inline-flex items-center gap-1 px-4 py-2.5 rounded-control bg-ember-600 text-on-ember text-sm font-semibold hover:brightness-105 transition-all min-h-11"
                     >
                       Play
-                      <ChevronRight size={14} />
-                    </button>
+                      <ChevronRight size={14} className="play-nudge" />
+                    </motion.button>
                   )}
                 </div>
               </motion.div>
             );
           })}
         </section>
+        </Rise>
 
+        {/* One reveal for both: alone, the last link sits too low to ever count as on screen. */}
+        <Rise className="flex flex-col gap-6">
         <section className="rounded-card bg-surface border border-line shadow-card p-4 font-ui flex flex-col gap-3" aria-label="Join with a room code">
           <div>
             <h2 className="font-display text-base font-bold text-ink-900">Got a room code?</h2>
@@ -316,19 +320,20 @@ export function PlayHubPage() {
               aria-label="Room code"
               className="flex-1 min-w-0 rounded-control border border-line-strong bg-paper py-3 text-center tracking-[0.4em] font-display text-xl font-bold text-ink-900 outline-none placeholder:text-ink-500/40 focus:ring-2 focus:ring-ember-500/30"
             />
-            <button
+            <motion.button
               type="submit"
+              animate={{ scale: roomCode.length === 4 ? [1, 1.14, 1] : 1 }}
               disabled={roomCode.length !== 4 || joining}
               className="px-5 min-h-12 rounded-control bg-ink-900 text-paper text-sm font-semibold disabled:opacity-40 hover:bg-ink-900/90 transition-all flex-shrink-0"
             >
               {joining ? 'Joining…' : 'Join'}
-            </button>
+            </motion.button>
           </form>
         </section>
 
         <button
           onClick={() => navigate('/friends')}
-          className="flex items-center justify-between gap-3 rounded-card bg-surface border border-line shadow-card px-4 py-3.5 font-ui hover:bg-ink-900/[0.02] transition-colors"
+          className="w-full flex items-center justify-between gap-3 rounded-card bg-surface border border-line shadow-card px-4 py-3.5 font-ui hover:bg-ink-900/[0.02] transition-colors"
         >
           <span className="flex items-center gap-2 text-sm font-semibold text-ink-900">
             <Users size={16} className="text-ink-500" />
@@ -336,7 +341,9 @@ export function PlayHubPage() {
           </span>
           <ChevronRight size={16} className="text-ink-500" />
         </button>
+        </Rise>
       </div>
+      </MotionConfig>
     </AppShell>
   );
 }

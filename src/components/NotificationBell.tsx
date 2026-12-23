@@ -5,6 +5,7 @@ import { Bell } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { getInbox, markInboxSeen, type Notice } from '../services/notifications';
 import { cn } from '../lib/utils';
+import { BADGES_UNLOCKED_EVENT } from './BadgeUnlock';
 
 const CHECK_MS = 60_000;
 
@@ -36,7 +37,9 @@ export function NotificationBell() {
     load();
     const timer = setInterval(load, CHECK_MS);
     document.addEventListener('visibilitychange', load);
+    window.addEventListener(BADGES_UNLOCKED_EVENT, load);
     return () => {
+      window.removeEventListener(BADGES_UNLOCKED_EVENT, load);
       clearInterval(timer);
       document.removeEventListener('visibilitychange', load);
     };
@@ -104,7 +107,7 @@ export function NotificationBell() {
                     <button
                       onClick={() => {
                         setOpen(false);
-                        if (n.link) navigate(n.link);
+                        if (n.link) navigate(n.link === '/profile' ? '/profile#trophies' : n.link); // the only profile notice is a badge
                       }}
                       className={cn('w-full text-left px-4 py-3 hover:bg-ink-900/5', fresh.includes(n.id) && 'bg-gold-50')}
                     >

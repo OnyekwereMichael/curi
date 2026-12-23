@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Settings as SettingsIcon, Flame, BookOpen, Users, Trophy, ChevronRight, Gem } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { BadgeMedal, badgeHint, championName, championWeek } from '../../components/BadgeMedal';
@@ -18,6 +18,8 @@ const SHELF_PREVIEW = 6;
 
 export function ProfilePage() {
   const navigate = useNavigate();
+  const { hash, state } = useLocation();
+  const highlight: string[] = state?.highlight ?? [];
   const { user } = useAuth();
   const { currentStreak, longestStreak } = useStreak();
   const [wordStats, setWordStats] = useState<WordStats>({ wordsLearned: 0, topicsExplored: 0 });
@@ -43,6 +45,14 @@ export function ProfilePage() {
   useEffect(() => {
     getProfileExtras().then(setExtras).catch((e) => console.error('getProfileExtras failed', e));
   }, []);
+
+  // Arriving from a badge notice: open the whole shelf and bring it into view.
+  useEffect(() => {
+    if (hash !== '#trophies' || !extras) return;
+    setShelfExpanded(true);
+    const timer = setTimeout(() => document.getElementById('trophies')?.scrollIntoView({ behavior: 'smooth' }), 300);
+    return () => clearTimeout(timer);
+  }, [hash, extras]);
 
   const fullName =
     user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Learner';
@@ -189,7 +199,7 @@ export function ProfilePage() {
 
         {/* Badge shelf */}
         {extras && (
-          <section aria-label="Badges" className="font-ui">
+          <section id="trophies" aria-label="Badges" className="font-ui scroll-mt-20">
             <div className="flex items-end justify-between gap-3 mb-3">
               <div>
                 <p className="ps-mono">Collection</p>
@@ -214,7 +224,7 @@ export function ProfilePage() {
 
             <div className="pf-shelf grid grid-cols-3 sm:grid-cols-4 gap-x-2.5 gap-y-5">
               {shown.map((b) => (
-                <div key={b.key} className="pf-slot flex flex-col items-center text-center" title={b.earned ? b.name : badgeHint(b.kind, b.threshold, b.param)}>
+                <div key={b.key} className={`pf-slot flex flex-col items-center text-center rounded-card ${highlight.includes(b.key) ? 'ring-2 ring-gold-500 bg-gold-50 py-2' : ''}`} title={b.earned ? b.name : badgeHint(b.kind, b.threshold, b.param)}>
                   <div className="pf-medal-wrap">
                     <BadgeMedal kind={b.kind} tier={b.color} locked={!b.earned} size={64} />
                   </div>

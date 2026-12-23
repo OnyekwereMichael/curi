@@ -1,5 +1,10 @@
 import { useState, useCallback, useEffect } from 'react';
-import { Volume2, AlertCircle, BookOpen } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Volume2, AlertCircle } from 'lucide-react';
+import { Otter } from './Otter';
+import { stagger } from './flow/variants';
+import { rise } from './home/variants';
+import './dictionary.css';
 import { cn } from '../lib/utils';
 import { useToast } from './ui/Toast';
 import type { DictionaryEntry } from '../hooks/useDictionary';
@@ -71,17 +76,12 @@ function ErrorState({ message }: { message: string }) {
 
 export function EmptyState() {
   return (
-    <div className="flex flex-col items-center gap-4 py-10 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-card bg-ember-50">
-        <BookOpen size={26} className="text-ember-600" aria-hidden="true" />
-      </div>
+    <div className="flex flex-col items-center gap-3 py-8 text-center font-ui">
+      <Otter mood="curious" size={88} breathe />
       <div>
-        <p className="mb-1 font-display text-lg font-bold text-ink-900">
-          Look up any word
-        </p>
+        <p className="mb-1 font-display text-xl font-bold text-ink-900">Ooh. What are we looking up?</p>
         <p className="mx-auto max-w-xs text-sm leading-relaxed text-ink-500">
-          Search for a word to see its phonetic spelling, definitions, and usage
-          examples.
+          Type a word to see how it sounds, what it means and how people use it.
         </p>
       </div>
     </div>
@@ -117,46 +117,38 @@ function DefinitionCard({ entry }: { entry: DictionaryEntry }) {
   const { word, phonetic, phoneticAudioUrl, meanings } = entry;
 
   return (
-    <article className="flex flex-col gap-6 rounded-card border border-line bg-paper p-5 font-ui shadow-card sm:p-6">
-      {/* Header: word, phonetic, audio */}
-      <header className="flex items-start justify-between gap-4 border-b border-line pb-5">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h2 className="break-words font-display text-3xl font-bold capitalize leading-tight tracking-tight text-ink-900 sm:text-4xl">
-            {word}
-          </h2>
-          {phonetic && (
-            <span className="w-fit rounded-full bg-ember-50 px-3 py-1 font-utility text-sm tracking-wide text-ember-600">
-              {phonetic}
-            </span>
-          )}
-        </div>
-
-        <AudioButton word={word} audioUrl={phoneticAudioUrl} />
-      </header>
-
-      {/* Meanings */}
-      {meanings.map((meaning, idx) => (
-        <section key={`${meaning.partOfSpeech}-${idx}`}>
-          {/* Part of speech with divider line */}
-          <div className="mb-4 flex items-center gap-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-ember-600">
-              {meaning.partOfSpeech}
-            </span>
-            <span className="h-px flex-1 bg-ink-900/10" aria-hidden="true" />
+    // Keyed by word so a new look-up plays the entrance again.
+    <motion.article key={word} variants={stagger} initial="hidden" animate="show" className="flex flex-col gap-5 font-ui">
+      <motion.header variants={rise} className="overflow-hidden rounded-sheet border border-line bg-surface shadow-card">
+        <div className="dx-head flex items-center justify-between gap-4 bg-ember-50 p-5 sm:p-6">
+          <div className="flex min-w-0 flex-col gap-2">
+            <h2 className="break-words font-display text-4xl font-bold capitalize leading-tight tracking-tight text-ink-900 sm:text-5xl">
+              {word}
+            </h2>
+            {phonetic && <span className="w-fit font-utility text-sm font-semibold tracking-wide text-ember-600">{phonetic}</span>}
           </div>
+          <AudioButton word={word} audioUrl={phoneticAudioUrl} />
+        </div>
+        <p className="px-5 py-3 text-xs font-semibold text-ink-500 sm:px-6">
+          {meanings.map((m) => m.partOfSpeech).filter((p, i, all) => all.indexOf(p) === i).join(' · ')}
+        </p>
+      </motion.header>
 
+      {meanings.map((meaning, idx) => (
+        <motion.section key={`${meaning.partOfSpeech}-${idx}`} variants={rise} className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+          <span className="dx-tag mb-4 inline-block rounded-full bg-ink-900 px-3 py-1 text-xs font-bold uppercase tracking-widest text-paper">
+            {meaning.partOfSpeech}
+          </span>
           <ol className="flex flex-col gap-5">
             {meaning.definitions.map((def, dIdx) => (
               <li key={dIdx} className="flex gap-3">
-                <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-ember-50 text-xs font-bold text-ember-600">
+                <span className="dx-num flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-ember-50 text-xs font-bold text-ember-600">
                   {dIdx + 1}
                 </span>
-                <div className="flex min-w-0 flex-col gap-2">
-                  <p className="text-[15px] leading-relaxed text-ink-900">
-                    {def.definition}
-                  </p>
+                <div className="flex min-w-0 flex-col gap-2 pt-0.5">
+                  <p className="text-[15px] font-medium leading-relaxed text-ink-900">{def.definition}</p>
                   {def.example && (
-                    <p className="border-l-2 border-ember-500/30 pl-3 text-sm italic leading-relaxed text-ink-900/70">
+                    <p className="rounded-control border-l-4 border-ember-500 bg-ink-900/5 px-3 py-2 text-sm italic leading-relaxed text-ink-600">
                       &ldquo;{def.example}&rdquo;
                     </p>
                   )}
@@ -164,9 +156,9 @@ function DefinitionCard({ entry }: { entry: DictionaryEntry }) {
               </li>
             ))}
           </ol>
-        </section>
+        </motion.section>
       ))}
-    </article>
+    </motion.article>
   );
 }
 
@@ -231,7 +223,7 @@ function AudioButton({ word, audioUrl }: { word: string; audioUrl?: string }) {
     <button
       onClick={play}
       className={cn(
-        'flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-500/40',
+        'dx-round flex h-14 w-14 flex-shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-500/40',
         isPlaying
           ? 'animate-pulse bg-ember-50 text-ember-600/70'
           : 'bg-ember-50 text-ember-600 hover:bg-ember-50/70 active:bg-ember-50'
@@ -239,7 +231,7 @@ function AudioButton({ word, audioUrl }: { word: string; audioUrl?: string }) {
       aria-label="Play pronunciation"
       type="button"
     >
-      <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />
+      <Volume2 size={24} strokeWidth={2.5} aria-hidden="true" />
     </button>
   );
 }

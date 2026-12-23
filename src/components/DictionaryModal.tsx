@@ -1,5 +1,10 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { MotionConfig } from 'framer-motion';
+import { Otter } from './Otter';
+import { usePrefersReducedMotion } from '../lib/useReducedMotionPref';
+import './page-skin.css';
+import './dictionary.css';
 import { DictionarySearch } from './DictionarySearch';
 import { DictionaryResult } from './DictionaryResult';
 import { useDictionary } from '../hooks/useDictionary';
@@ -11,6 +16,7 @@ interface DictionaryModalProps {
 
 export function DictionaryModal({ isOpen, onClose }: DictionaryModalProps) {
   const { data, loading, error, searched, search } = useDictionary();
+  const reduceMotion = usePrefersReducedMotion();
 
   // Close on Escape
   useEffect(() => {
@@ -33,6 +39,7 @@ export function DictionaryModal({ isOpen, onClose }: DictionaryModalProps) {
   if (!isOpen) return null;
 
   return (
+    <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
     <div
       className="fixed inset-0 z-[100] flex items-start justify-center bg-ink-900/30 px-4 pt-20 backdrop-blur-sm sm:pt-24"
       onMouseDown={(e) => {
@@ -43,16 +50,19 @@ export function DictionaryModal({ isOpen, onClose }: DictionaryModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Dictionary"
-        className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-sheet border border-line bg-paper shadow-raised animate-in zoom-in-95 duration-200"
+        className="page-skin dx-modal flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-sheet border border-line bg-paper shadow-raised animate-in zoom-in-95 duration-200"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4">
-          <h2 className="font-display text-lg font-bold text-ink-900">Curi's Dictionary</h2>
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink-900">
+            <Otter mood="thinking" size={36} />
+            Curi's Dictionary
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="cursor-pointer rounded-control p-1.5 text-ink-500 transition-colors hover:bg-ink-900/5 hover:text-ink-900"
+            className="dx-round cursor-pointer rounded-full p-1.5 text-ink-500 transition-colors hover:text-ink-900"
           >
             <X size={20} />
           </button>
@@ -70,5 +80,6 @@ export function DictionaryModal({ isOpen, onClose }: DictionaryModalProps) {
         </div>
       </div>
     </div>
+    </MotionConfig>
   );
 }

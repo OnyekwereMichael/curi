@@ -1,0 +1,14 @@
+/* Curi's Dictionary in the app design. Outlines are light mode only, like the rest of .page-skin. */
+.dx-search { border-radius: 999px; border: 2px solid var(--line-strong); background: var(--surface); }
+.dx-search:focus-within { border-color: var(--ember-500); }
+:root:not(.dark) .page-skin .dx-search { border-color: var(--ps-ink); background: #fff; box-shadow: 0 4px 0 var(--ps-ink); }
+:root:not(.dark) .page-skin .dx-search:focus-within { background: #FFFDF2; }
+
+:root:not(.dark) .page-skin .dx-head { background: #FBEFB5; border-bottom: 2px solid var(--ps-ink); }
+:root:not(.dark) .page-skin .dx-tag { background: var(--ps-ink); color: #FFFCF5; }
+:root:not(.dark) .page-skin .dx-num { background: var(--ps-sun); color: var(--ps-ink); border: 2px solid var(--ps-ink); }
+:root:not(.dark) .page-skin .dx-round {
+  background: var(--ps-sun); color: var(--ps-ink); border: 2px solid var(--ps-ink); box-shadow: 0 3px 0 var(--ps-ink);
+}
+:root:not(.dark) .page-skin .dx-round:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ps-ink); }
+:root:not(.dark) .page-skin.dx-modal { border: 2px solid var(--ps-ink); box-shadow: 0 6px 0 var(--ps-ink); background: var(--paper); }

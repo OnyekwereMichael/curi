@@ -1,6 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
-import { cn } from '../lib/utils';
+import './dictionary.css';
 
 interface DictionarySearchProps {
   onSearch: (term: string) => void;
@@ -29,19 +29,15 @@ export function DictionarySearch({ onSearch, loading }: DictionarySearchProps) {
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
-      <div
-        className={cn(
-          'flex items-center gap-2 rounded-control border bg-paper px-4 py-3 transition-all duration-200',
-          'border-line-strong focus-within:border-ember-500/40 focus-within:ring-2 focus-within:ring-ember-500/10'
-        )}
-      >
-        <Search size={18} className="text-ink-500 flex-shrink-0" />
+      <div className="dx-search flex items-center gap-2 py-1.5 pl-4 pr-1.5 transition-colors">
+        <Search size={20} className="text-ink-900 flex-shrink-0" aria-hidden="true" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search any word…"
-          className="flex-1 bg-transparent text-ink-900 placeholder:text-ink-500/60 text-sm font-ui outline-none"
+          className="min-w-0 flex-1 bg-transparent text-ink-900 placeholder:text-ink-500/60 text-base font-semibold font-ui outline-none"
+          aria-label="Word to look up"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
@@ -54,12 +50,7 @@ export function DictionarySearch({ onSearch, loading }: DictionarySearchProps) {
         <button
           type="submit"
           disabled={!query.trim() || loading}
-          className={cn(
-            'px-4 py-1.5 rounded-control text-xs font-bold transition-all duration-200 flex-shrink-0 font-ui',
-            query.trim() && !loading
-              ? 'bg-ember-600 text-on-ember hover:brightness-105 active:scale-95'
-              : 'bg-ink-900/8 text-ink-500/50 cursor-not-allowed'
-          )}
+          className="min-h-10 flex-shrink-0 cursor-pointer rounded-full bg-ember-600 px-5 text-sm font-bold text-on-ember font-ui disabled:cursor-not-allowed disabled:opacity-50"
           id="dictionary-search-submit"
         >
           {loading ? 'Searching…' : 'Look up'}

@@ -91,9 +91,9 @@ export function badgeHint(kind: string, threshold: number, param?: string | null
     case 'duel_wins': return n === 1 ? 'Win a duel' : `Win ${n} duels`;
     case 'facts': return `Pass ${n} fact checks`;
     case 'reviews': return `Get ${n} review answers right`;
-    case 'challenges': return `Finish ${n} daily challenges`;
+    case 'challenges': return n === 1 ? 'Finish a daily challenge' : `Finish ${n} daily challenges`;
     case 'challenge_perfect': return 'Score 5/5 on a daily challenge';
-    case 'friends': return `Add ${n} friends`;
+    case 'friends': return n === 1 ? 'Add a friend' : `Add ${n} friends`;
     case 'days': return `Finish a quiz on ${n} different days`;
     case 'vault': return 'Own every card in a Vault set';
     case 'topic': return `Explore ${param ?? 'a topic'} ${n} times`;

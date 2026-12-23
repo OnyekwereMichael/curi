@@ -4,6 +4,7 @@ import { HamburgerButton, MobileDrawer } from './MobileMenu';
 import { EmailVerificationBanner } from './EmailVerificationBanner';
 import { NotificationReEnableBanner } from './NotificationReEnableBanner';
 import { OfflineBanner } from './OfflineBanner';
+import { SupportReplyBanner } from './support/SupportReplyBanner';
 import { useAuth } from '../contexts/AuthContext';
 
 import { StreakCounter } from './StreakCounter';
@@ -132,6 +133,7 @@ export function AppShell({ children, title = 'Home' }: AppShellProps) {
         <OfflineBanner />
         <EmailVerificationBanner />
         <NotificationReEnableBanner />
+        <SupportReplyBanner />
 
         {/* Page content — one consistent gutter for every screen (pages that
             want a narrower reading column nest their own max-w-* inside

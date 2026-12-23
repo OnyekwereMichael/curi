@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MotionConfig, motion } from 'framer-motion';
 import { X, Share2, Flame, Target, Lock, Zap } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { Otter } from '../../components/Otter';
@@ -8,6 +9,12 @@ import { ShareCardModal } from '../../components/ShareCardModal';
 import { getDailyChallenge, submitChallengeAnswer, type DailyChallengeState } from '../../services/dailyChallenge';
 import { syncXpAndNotify, xpReasonMessage } from '../../services/xp';
 import { useNextChallengeCountdown } from '../../lib/lagosDay';
+import { CountIn } from '../../components/home/CountIn';
+import { Confetti } from '../../components/home/Confetti';
+import { day } from '../../components/home/variants';
+import { pop, spinIn, stagger } from '../../components/flow/variants';
+import { usePrefersReducedMotion } from '../../lib/useReducedMotionPref';
+import '../../components/home/home.css';
 import '../../components/page-skin.css';
 import { cn } from '../../lib/utils';
 
@@ -27,6 +34,7 @@ export function DailyChallengePage() {
   // XP earned in this sitting (null when resuming a finished challenge: then the 2-per-correct rule is shown instead).
   const [earned, setEarned] = useState<number | null>(null);
   const [lastReason, setLastReason] = useState<string | null>(null);
+  const reduceMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     getDailyChallenge()
@@ -82,7 +90,9 @@ export function DailyChallengePage() {
 
   const shell = (children: React.ReactNode) => (
     <AppShell title="Daily challenge">
-      <div className="page-skin px-4 py-5 max-w-md mx-auto w-full flex flex-col gap-5 min-h-[70vh]">{children}</div>
+      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
+        <div className={`page-skin py-5 w-full flex flex-col gap-5 min-h-[70vh] home-page${reduceMotion ? '' : ' home-motion'}`}>{children}</div>
+      </MotionConfig>
     </AppShell>
   );
 
@@ -122,29 +132,32 @@ export function DailyChallengePage() {
     return shell(
       <>
         {header}
-        <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-          <Otter mood={perfect ? 'cheering' : score >= Math.ceil(total / 2) ? 'proud' : 'supportive'} size={96} />
-          <h2 className="font-display text-display font-bold text-ink-900">
-            {score}/{total}
-          </h2>
-          <div className="flex gap-2">
+        {perfect && <Confetti />}
+        <motion.div key="done" variants={stagger} initial="hidden" animate="show" className="flex-1 flex flex-col items-center justify-center text-center gap-4">
+          <motion.div variants={spinIn}>
+            <Otter mood={perfect ? 'cheering' : score >= Math.ceil(total / 2) ? 'proud' : 'supportive'} size={96} />
+          </motion.div>
+          <motion.h2 variants={pop} className="font-display text-display font-bold text-ink-900">
+            <CountIn value={score} />/{total}
+          </motion.h2>
+          <motion.div variants={stagger} className="flex gap-2">
             {Array.from({ length: total }, (_, i) => (
-              <span key={i} className={cn('w-8 h-8 rounded-tag', i < score ? 'bg-moss-600' : 'border-2 border-line-strong')} />
+              <motion.span key={i} variants={day} className={cn('w-8 h-8 rounded-tag', i < score ? 'bg-moss-600' : 'border-2 border-line-strong')} />
             ))}
-          </div>
-          <p className="text-sm text-ink-500 max-w-xs">
+          </motion.div>
+          <motion.p variants={pop} className="text-sm text-ink-500 max-w-xs">
             {perfect ? 'A perfect run.' : 'Nicely done.'} Your next challenge unlocks in {nextIn}.
-          </p>
+          </motion.p>
           {reasonText && <p className="text-xs text-ink-500 max-w-xs" role="status">{reasonText}</p>}
-          <div className="flex items-center gap-2 font-ui">
+          <motion.div variants={pop} className="flex items-center gap-2 font-ui">
             <span className="text-xs font-semibold text-gold-700 bg-gold-50 px-3 py-1.5 rounded-tag">+{xp} XP</span>
             {streak > 0 && (
               <span className="text-xs font-semibold text-ember-600 bg-ember-50 px-3 py-1.5 rounded-tag flex items-center gap-1">
-                <Flame size={12} /> {streak}-day challenge streak
+                <Flame size={12} className="home-flicker" /> {streak}-day challenge streak
               </span>
             )}
-          </div>
-          <div className="flex gap-3 w-full mt-2">
+          </motion.div>
+          <motion.div variants={pop} className="flex gap-3 w-full mt-2">
             <button
               onClick={() => navigate('/play')}
               className="flex-1 py-3 rounded-control border border-line-strong text-sm font-semibold text-ink-900 hover:bg-ink-900/5 transition-colors"
@@ -154,8 +167,8 @@ export function DailyChallengePage() {
             <Button onClick={() => setShareOpen(true)} className="flex-1">
               <Share2 size={15} /> Share result
             </Button>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
         <ShareCardModal
           isOpen={shareOpen}
           onClose={() => setShareOpen(false)}
@@ -170,42 +183,46 @@ export function DailyChallengePage() {
     return shell(
       <>
         {header}
-        <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 font-ui">
-          <Otter mood="idle" size={88} />
-          <div>
+        <motion.div key="intro" variants={stagger} initial="hidden" animate="show" className="flex-1 flex flex-col items-center justify-center text-center gap-5 font-ui">
+          <motion.div variants={spinIn}>
+            <Otter mood="idle" size={88} blink />
+          </motion.div>
+          <motion.div variants={pop}>
             <h2 className="font-display text-title font-bold text-ink-900">{total} words. One shot.</h2>
             <p className="mt-1.5 text-sm text-ink-500 max-w-xs mx-auto leading-relaxed">
               A quick word test, the same for everyone today. It takes about a minute and earns you XP.
             </p>
-          </div>
+          </motion.div>
 
-          <ol className="w-full flex flex-col gap-2.5 text-left">
+          <motion.ol variants={stagger} className="w-full flex flex-col gap-2.5 text-left">
             {[
               { icon: Target, title: 'Match the word', body: 'Each question gives a definition. Pick the word that fits.' },
               { icon: Lock, title: 'One try', body: 'No redo, and everyone sees the same questions. Take your time, but make it count.' },
               { icon: Zap, title: `Earn up to ${total * 2} XP`, body: '2 XP for every correct answer, and it counts toward your weekly rank.' },
             ].map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex items-start gap-3 rounded-card border border-line bg-surface p-3.5">
-                <span className="w-9 h-9 rounded-control bg-ember-50 text-ember-600 flex items-center justify-center flex-shrink-0">
+              <motion.li variants={pop} key={title} className="flex items-start gap-3 rounded-card border border-line bg-surface p-3.5">
+                <span className="home-wiggle w-9 h-9 rounded-control bg-ember-50 text-ember-600 flex items-center justify-center flex-shrink-0">
                   <Icon size={17} />
                 </span>
                 <div>
                   <p className="text-sm font-semibold text-ink-900">{title}</p>
                   <p className="text-xs text-ink-500 mt-0.5 leading-relaxed">{body}</p>
                 </div>
-              </li>
+              </motion.li>
             ))}
-          </ol>
+          </motion.ol>
 
           {streak > 0 && (
             <span className="text-xs font-semibold text-ember-600 bg-ember-50 px-3 py-1.5 rounded-tag flex items-center gap-1">
-              <Flame size={12} /> {streak}-day challenge streak. Finish today to keep it going.
+              <Flame size={12} className="home-flicker" /> {streak}-day challenge streak. Finish today to keep it going.
             </span>
           )}
-          <Button onClick={() => setStarted(true)} className="w-full">
-            Start the challenge
-          </Button>
-        </div>
+          <motion.div variants={pop} className="w-full">
+            <Button onClick={() => setStarted(true)} className="play-shine w-full">
+              Start the challenge
+            </Button>
+          </motion.div>
+        </motion.div>
       </>
     );
   }
@@ -228,22 +245,25 @@ export function DailyChallengePage() {
         </span>
       </div>
 
-      <div className="bg-ink-900 text-paper rounded-card p-5">
+      <motion.div key={state.answered} variants={stagger} initial="hidden" animate="show" className="flex flex-col gap-5">
+      <motion.div variants={pop} className="bg-ink-900 text-paper rounded-card p-5">
         <p className="text-xs font-bold uppercase tracking-wider text-gold-500 mb-2">Which word means</p>
         <p className="font-display text-lg font-bold leading-snug">{question.question}</p>
-      </div>
+      </motion.div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <motion.div variants={stagger} className="grid grid-cols-2 gap-2.5">
         {question.options.map((opt) => {
           const isCorrect = picked ? opt === picked.correctAnswer : false;
           const isPicked = picked?.option === opt;
           return (
+            <motion.div key={opt} variants={pop} className="grid">
             <button
-              key={opt}
               onClick={() => handleAnswer(opt)}
               disabled={!!picked || submitting}
               className={cn(
                 'rounded-card border-2 py-4 px-3 text-sm font-semibold transition-colors',
+                picked && isCorrect && 'play-right',
+                picked && isPicked && !isCorrect && 'play-wrong',
                 !picked && 'border-line bg-surface text-ink-900 hover:border-line-strong',
                 picked && isCorrect && 'border-moss-600 bg-moss-50 text-moss-600',
                 picked && isPicked && !isCorrect && 'border-ember-500 bg-ember-50 text-ember-600',
@@ -252,9 +272,11 @@ export function DailyChallengePage() {
             >
               {opt}
             </button>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
+      </motion.div>
     </>
   );
 }

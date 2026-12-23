@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { appFetch } from './netActivity'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -23,5 +24,6 @@ function deviceId(): string | undefined {
 const id = deviceId()
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  global: id ? { headers: { 'x-device-id': id } } : undefined,
+  // appFetch keeps a short cache of reads and drives the loader (see netActivity.ts)
+  global: { fetch: appFetch, ...(id ? { headers: { 'x-device-id': id } } : {}) },
 })

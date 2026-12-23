@@ -20,6 +20,7 @@ import {
 import { getLearningPlan, updateLearningPlan, type LearningPlan } from '../../services/learningPlan';
 import '../../components/page-skin.css';
 import { feedback } from '../../lib/feedback';
+import { MySupport } from '../../components/support/MySupport';
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
 function SettingsToggle({ checked, onChange, disabled }: { checked: boolean; onChange: () => void; disabled?: boolean }) {
@@ -376,6 +377,9 @@ export function SettingsPage() {
                 <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.25 }} className="text-base text-ink-900 font-ui mb-1">
                   Thanks for the feedback
                 </motion.p>
+                <button type="button" onClick={() => setFeedbackSubmitted(false)} className="mt-1 text-sm font-semibold text-ember-600 font-ui">
+                  Send another message
+                </button>
               </motion.div>
             ) : (
               <div className="flex flex-col gap-3">
@@ -409,6 +413,7 @@ export function SettingsPage() {
               </div>
             )}
           </div>
+          {user && <MySupport userId={user.id} refresh={feedbackSubmitted} />}
         </section>
 
         <section>

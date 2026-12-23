@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { LandingPage } from './pages/LandingPage';
 const PrivacyPolicy = lazy(() => import('./pages/legal/PrivacyPolicy').then((m) => ({ default: m.PrivacyPolicy })));
@@ -39,6 +39,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { PreferencesEffects } from './components/PreferencesEffects';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { FlowLayout } from './components/flow/FlowLayout';
+import { GlobalLoader, PageLoader } from './components/ui/GlobalLoader';
 const CollectionPage = lazy(() => import('./pages/collections/CollectionPage').then((m) => ({ default: m.CollectionPage })));
 const GemStorePage = lazy(() => import('./pages/store/GemStore').then((m) => ({ default: m.GemStorePage })));
 const WardrobePage = lazy(() => import('./pages/store/Wardrobe').then((m) => ({ default: m.WardrobePage })));
@@ -59,14 +60,29 @@ const AdminGems = lazy(() => import('./pages/admin/AdminGems').then((m) => ({ de
 const DictionaryPage = lazy(() => import('./pages/dictionary/DictionaryPage').then((m) => ({ default: m.DictionaryPage })));
 const StoriesPage = lazy(() => import('./pages/stories/Stories').then((m) => ({ default: m.StoriesPage })));
 
+/** The tabs people switch between: fetch their code while the app is idle, so a tap opens them at once. */
+const TAB_PAGES = [
+  () => import('./pages/collections/CollectionPage'),
+  () => import('./pages/play/PlayHub'),
+  () => import('./pages/leaderboard/Leaderboard'),
+  () => import('./pages/progress/Progress'),
+  () => import('./pages/profile/Profile'),
+];
+
 function App() {
+  useEffect(() => {
+    const timer = setTimeout(() => TAB_PAGES.forEach((load) => void load().catch(() => {})), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <ThemeProvider>
       <PreferencesEffects>
       <ToastProvider>
         <AuthProvider>
           <Router>
-            <Suspense fallback={<div className="min-h-screen bg-paper" aria-busy="true" />}>
+            <GlobalLoader />
+            <Suspense fallback={<div className="min-h-screen bg-paper" aria-busy="true"><PageLoader /></div>}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />

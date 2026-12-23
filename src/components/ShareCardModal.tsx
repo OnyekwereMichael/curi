@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { X, Loader2, Lock } from 'lucide-react';
+import { X, Lock } from 'lucide-react';
+import { CuriLoader } from './ui/CuriLoader';
 import { cn } from '../lib/utils';
 import type { ShareData } from './useShareCard';
 import { useShareCard } from './useShareCard';
@@ -615,7 +616,7 @@ export function ShareCardModal({ isOpen, onClose, data }: ShareCardModalProps) {
               className="flex items-center justify-center gap-2 w-full h-11 text-sm text-ink-500"
               role="status"
             >
-              <Loader2 size={16} className="animate-spin" />
+              <CuriLoader size={24} className="-my-1" />
               <span>Preparing image</span>
             </div>
           ) : (

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { PageLoader } from './ui/GlobalLoader';
 import { peekFreshSignup, consumeFreshSignup } from '../lib/pendingOnboarding';
 
 
@@ -28,7 +29,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     if (loading) {
         return (
             <div className="min-h-screen bg-paper flex items-center justify-center">
-                <p className="text-faded-ink text-sm">Loading...</p>
+                <PageLoader />
             </div>
         );
     }

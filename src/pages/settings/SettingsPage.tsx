@@ -19,6 +19,7 @@ import {
 } from '../../services/localPrefs';
 import { getLearningPlan, updateLearningPlan, type LearningPlan } from '../../services/learningPlan';
 import '../../components/page-skin.css';
+import { ThemeBulb } from '../../components/ThemeBulb';
 import { feedback } from '../../lib/feedback';
 import { MySupport } from '../../components/support/MySupport';
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
@@ -273,8 +274,11 @@ export function SettingsPage() {
 
   return (
     <AppShell title="Settings">
-      <div className="page-skin py-4 w-full flex flex-col gap-7">
-        <PageHero caption="Settings" title="Your" accent="preferences" sub="Manage your app experience and notifications." bubble="Make Curi work your way." mood="supportive" />
+      <div className="page-skin relative py-4 w-full flex flex-col gap-7">
+        <ThemeBulb />
+        <div className="tb-room">
+          <PageHero caption="Settings" title="Your" accent="preferences" sub="Manage your app experience and notifications." bubble="Make Curi work your way." mood="supportive" />
+        </div>
 
         {plan && (
           <button

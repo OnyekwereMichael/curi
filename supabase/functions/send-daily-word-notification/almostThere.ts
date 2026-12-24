@@ -2,7 +2,7 @@
 // normal word notification. Kept as a plain function so it can be tested alone.
 
 // Keep this list the same as MILESTONES in src/lib/streakLogic.ts in the app.
-export const MILESTONES = [7, 30, 60, 100];
+export const MILESTONES = [3, 5, 7, 14, 30, 60, 100, 180, 365];
 const SHIELD_EVERY_DAYS = 7;
 const MAX_SHIELDS = 2;
 

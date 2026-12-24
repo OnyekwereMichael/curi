@@ -4,8 +4,8 @@
 export const MAX_SHIELDS = 2;
 export const SHIELD_EVERY_DAYS = 7;
 
-// Streak lengths that get a celebration screen. Add more (365, say) any time.
-export const MILESTONES = [7, 30, 60, 100];
+// Streak lengths that get a celebration screen. Each needs a look in streakTiers.ts.
+export const MILESTONES = [3, 5, 7, 14, 30, 60, 100, 180, 365];
 
 // A streak shorter than this resets quietly, with no loss screen. Early on
 // there is little to mourn and nothing to restore, so we don't discourage
@@ -155,33 +155,4 @@ export function getStreakLossCopy(lostStreak: number, missedDays: number, shield
     restoreNote,
     restoreLabel: `Use ${plural(Math.max(missedDays, 1), 'shield')} to restore it`,
   };
-}
-
-// Wording for the milestone screen. Quiet acknowledgment, nothing loud.
-export function getMilestoneCopy(days: number, shieldEarned: boolean) {
-  const copy: Record<number, { title: string; body: string }> = {
-    7: {
-      title: 'Seven days. You showed up.',
-      body: 'A full week of one word and one fact a day. This is how habits start.',
-    },
-    30: {
-      title: 'Thirty days.',
-      body: "A month of showing up. This isn't a streak anymore, it's a habit.",
-    },
-    60: {
-      title: 'Sixty days.',
-      body: "Two months of curiosity. You've learned more than you probably realize.",
-    },
-    100: {
-      title: 'One hundred days.',
-      body: 'Most people never get here. You did.',
-    },
-  };
-
-  const found = copy[days] ?? {
-    title: `${days} days.`,
-    body: 'You keep showing up. That is the whole secret.',
-  };
-
-  return { ...found, shieldLine: shieldEarned ? 'You earned a Streak Shield.' : null };
 }

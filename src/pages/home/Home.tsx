@@ -64,6 +64,15 @@ export function HomeScreen() {
     milestoneReached, dismissMilestone,
   } = useStreak();
 
+  // While developing, /home?celebrate=30 shows that celebration without waiting 30 days.
+  const [previewStreak, setPreviewStreak] = useState(() =>
+    import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get('celebrate')) || null : null,
+  );
+  const closeCelebration = () => {
+    setPreviewStreak(null);
+    dismissMilestone();
+  };
+
   useEffect(() => {
     reconcileStreak();
   }, [reconcileStreak]);
@@ -185,7 +194,7 @@ export function HomeScreen() {
   return (
     <AppShell title="Home">
       <ShieldSavedNotice shieldsUsed={shieldsJustUsed} shieldsLeft={shieldCount} />
-      <MilestoneModal milestone={milestoneReached} shieldEarned={shieldJustEarned} onClose={dismissMilestone} />
+      <MilestoneModal milestone={previewStreak ?? milestoneReached} shieldEarned={shieldJustEarned} onClose={closeCelebration} />
       <BadgeUnlock hold={milestoneReached !== null || lostStreak > 0} />
       <StreakLossModal
         lostStreak={lostStreak}

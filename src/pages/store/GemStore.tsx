@@ -10,6 +10,10 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { useToast } from '../../components/ui/Toast';
 import { setWalletCache } from '../../hooks/useWallet';
 import { buyStoreItem, getStore, type Store, type StoreItem } from '../../services/gems';
+import { PotShop } from '../../components/wordpot/PotShop';
+import { getWordPot, type PotState } from '../../services/wordPot';
+import { loadProgress, saveProgress } from '../../lib/wordPot/progress';
+import { useAuth } from '../../contexts/AuthContext';
 import { GEM_ERA, formatStoreOpenDate } from '../../lib/leaderboardConfig';
 import '../../components/page-skin.css';
 
@@ -88,6 +92,14 @@ export function GemStorePage() {
   const [failed, setFailed] = useState(false);
   const [confirming, setConfirming] = useState<StoreItem | null>(null);
   const [busy, setBusy] = useState(false);
+  const userId = useAuth().user?.id ?? 'guest';
+  const [pot, setPot] = useState<PotState | null>(null);
+  const [potOff, setPotOff] = useState(() => loadProgress(userId).off);
+  const togglePot = (key: string) => {
+    const off = potOff.includes(key) ? potOff.filter((k) => k !== key) : [...potOff, key];
+    setPotOff(off);
+    saveProgress(userId, { ...loadProgress(userId), off });
+  };
   const storeOpen = Date.now() >= GEM_ERA.storeOpensAt.getTime();
 
   const load = useCallback(() => {
@@ -106,6 +118,11 @@ export function GemStorePage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // The Word Pot shelf is left out if its service can't be reached.
+  useEffect(() => {
+    getWordPot().then(setPot).catch((e) => console.warn('getWordPot failed', e));
+  }, []);
 
   async function confirmBuy() {
     if (!confirming || !store) return;
@@ -226,6 +243,16 @@ export function GemStorePage() {
               </section>
             );
           })}
+
+        {pot && wallet && (
+          <PotShop
+            held={loadProgress(userId).bag}
+            state={{ ...pot, wallet }}
+            onBought={(next) => { setPot(next); setStore((s) => (s ? { ...s, wallet: next.wallet } : s)); }}
+            off={potOff}
+            onToggle={togglePot}
+          />
+        )}
 
         {wallet && wallet.recent.length > 0 && (
           <section aria-label="Recent activity" className="font-ui">

@@ -336,7 +336,12 @@ export function WordDuelPage() {
               </ul>
             </motion.div>
 
-            <motion.div variants={pop} className="flex flex-col">
+            <motion.div variants={pop} className="flex flex-col gap-2">
+            {!opponent && (
+              <button type="button" onClick={() => navigate('/play/duel-ai')} className="min-h-11 text-sm font-semibold text-ink-900 underline">
+                No friend online? Play the computer
+              </button>
+            )}
             {isHost ? (
               <Button onClick={handleStart} disabled={!opponent || busy} className={cn('w-full', opponent && !busy && 'play-shine')}>
                 {busy ? 'Starting…' : opponent ? 'Start the duel' : 'Waiting for an opponent…'}

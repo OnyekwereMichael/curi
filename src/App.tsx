@@ -30,6 +30,8 @@ const ReviewSessionPage = lazy(() => import('./pages/review/ReviewSession').then
 const PlayHubPage = lazy(() => import('./pages/play/PlayHub').then((m) => ({ default: m.PlayHubPage })));
 const WordDuelPage = lazy(() => import('./pages/play/WordDuel').then((m) => ({ default: m.WordDuelPage })));
 const FactOrFictionPage = lazy(() => import('./pages/play/FactOrFiction').then((m) => ({ default: m.FactOrFictionPage })));
+const WordPotPage = lazy(() => import('./pages/play/WordPot').then((m) => ({ default: m.WordPotPage })));
+const AiDuelPage = lazy(() => import('./pages/play/AiDuel').then((m) => ({ default: m.AiDuelPage })));
 const DailyChallengePage = lazy(() => import('./pages/play/DailyChallenge').then((m) => ({ default: m.DailyChallengePage })));
 const FriendsPage = lazy(() => import('./pages/friends/Friends').then((m) => ({ default: m.FriendsPage })));
 const LeaderboardPage = lazy(() => import('./pages/leaderboard/Leaderboard').then((m) => ({ default: m.LeaderboardPage })));
@@ -121,6 +123,8 @@ function App() {
               <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
               <Route path="/play" element={<ProtectedRoute><PlayHubPage /></ProtectedRoute>} />
               <Route path="/play/daily" element={<ProtectedRoute><DailyChallengePage /></ProtectedRoute>} />
+              <Route path="/play/word-pot" element={<ProtectedRoute><WordPotPage /></ProtectedRoute>} />
+              <Route path="/play/duel-ai" element={<ProtectedRoute><AiDuelPage /></ProtectedRoute>} />
               <Route path="/play/fof/:code" element={<ProtectedRoute><FactOrFictionPage /></ProtectedRoute>} />
               <Route path="/play/:code" element={<ProtectedRoute><WordDuelPage /></ProtectedRoute>} />
               <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />

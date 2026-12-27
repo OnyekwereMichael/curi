@@ -5,7 +5,7 @@ import { AppShell } from '../../components/AppShell';
 import { useAuth } from '../../contexts/AuthContext';
 import { motion } from "framer-motion";
 
-import { Bell, Trash2, AlertTriangle, MessageSquare, Check, Moon, Sun, Monitor, LogOut, Sparkles, Volume2, ChevronRight, CalendarClock, Users, Target, type LucideIcon } from 'lucide-react';
+import { Bell, Trash2, AlertTriangle, MessageSquare, Check, Moon, Sun, Monitor, LogOut, Sparkles, Mic, Volume2, ChevronRight, CalendarClock, Users, Target, type LucideIcon } from 'lucide-react';
 import { urlBase64ToUint8Array } from '../../lib/utils';
 import { useToast } from '../../components/ui/Toast';
 import { usePlatform } from '../../lib/usePlatform';
@@ -16,6 +16,8 @@ import {
   setReduceMotionPref,
   getSoundsHapticsPref,
   setSoundsHapticsPref,
+  getGameVoicePref,
+  setGameVoicePref,
 } from '../../services/localPrefs';
 import { getLearningPlan, updateLearningPlan, type LearningPlan } from '../../services/learningPlan';
 import '../../components/page-skin.css';
@@ -84,6 +86,8 @@ export function SettingsPage() {
   const [reduceMotion, setReduceMotion] = useState(getReduceMotionPref);
   const [soundsHaptics, setSoundsHaptics] = useState(getSoundsHapticsPref);
 
+  const [gameVoice, setGameVoice] = useState(getGameVoicePref);
+
   const [plan, setPlan] = useState<LearningPlan | null>(null);
 
   const [feedbackMessage, setFeedbackMessage] = useState('');
@@ -115,6 +119,13 @@ export function SettingsPage() {
     // Turning it off needs nothing here: the app-wide tap sound already played the "off" blip.
     if (next) feedback.toggle(true, true);
     showToast(`Sounds & haptics turned ${next ? "on" : "off"}`);
+  }
+
+  function handleToggleGameVoice() {
+    const next = !gameVoice;
+    setGameVoice(next);
+    setGameVoicePref(next);
+    showToast(`Game voice turned ${next ? "on" : "off"}`);
   }
 
   async function handleTogglePlanPref(key: 'eveningNudge' | 'weeklyRecapEmail') {
@@ -325,6 +336,7 @@ export function SettingsPage() {
             />
             <SettingRow icon={Sparkles} title="Reduce motion" body="Fewer animations across the app." control={<SettingsToggle checked={reduceMotion} onChange={handleToggleReduceMotion} />} />
             <SettingRow icon={Volume2} title="Sounds & haptics" body="Light feedback on taps and correct answers." control={<SettingsToggle checked={soundsHaptics} onChange={handleToggleSoundsHaptics} />} />
+            <SettingRow icon={Mic} title="Game voice" body="The spoken cheers and warnings in Word Pot. Sound effects stay on." control={<SettingsToggle checked={gameVoice} onChange={handleToggleGameVoice} />} />
           </div>
         </section>
 

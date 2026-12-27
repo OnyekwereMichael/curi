@@ -48,6 +48,7 @@ export function addRecentSearch(term: string) {
 // motion and Sounds & haptics toggles.
 const REDUCE_MOTION_KEY = 'curi_pref_reduce_motion';
 const SOUNDS_HAPTICS_KEY = 'curi_pref_sounds_haptics';
+const GAME_VOICE_KEY = 'curi_pref_game_voice';
 
 export function getReduceMotionPref(): boolean {
   try {
@@ -64,7 +65,7 @@ const prefListeners = new Set<() => void>();
 export function subscribePrefs(listener: () => void): () => void {
   prefListeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === REDUCE_MOTION_KEY || e.key === SOUNDS_HAPTICS_KEY) listener();
+    if (e.key === REDUCE_MOTION_KEY || e.key === SOUNDS_HAPTICS_KEY || e.key === GAME_VOICE_KEY) listener();
   };
   window.addEventListener('storage', onStorage);
   return () => {
@@ -98,6 +99,24 @@ export function getSoundsHapticsPref(): boolean {
 export function setSoundsHapticsPref(enabled: boolean) {
   try {
     localStorage.setItem(SOUNDS_HAPTICS_KEY, enabled ? '1' : '0');
+  } catch {
+    // ignore
+  }
+  notifyPrefs();
+}
+
+/** The spoken lines in games. Sound effects are not affected. */
+export function getGameVoicePref(): boolean {
+  try {
+    return localStorage.getItem(GAME_VOICE_KEY) !== '0'; // on by default
+  } catch {
+    return true;
+  }
+}
+
+export function setGameVoicePref(enabled: boolean) {
+  try {
+    localStorage.setItem(GAME_VOICE_KEY, enabled ? '1' : '0');
   } catch {
     // ignore
   }

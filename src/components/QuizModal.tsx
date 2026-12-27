@@ -22,7 +22,7 @@ interface Props {
   onFailed?: (retrySeconds: number) => void;
 }
 
-type Phase = 'loading' | 'asking' | 'passed' | 'failed' | 'cooldown' | 'flagged' | 'error';
+type Phase = 'intro' | 'loading' | 'asking' | 'passed' | 'failed' | 'cooldown' | 'flagged' | 'error';
 
 const COPY: Record<ItemType, { dialog: string; passed: string; passedNoXp: string; failed: string }> = {
   word: {
@@ -45,7 +45,9 @@ const COPY: Record<ItemType, { dialog: string; passed: string; passedNoXp: strin
  * While this is open the thing being asked about is not on the page behind it (the caller hides it), so it can't be read.
  */
 export function QuizModal({ itemType, itemId, name, onClose, onPassed, onFailed }: Props) {
-  const [phase, setPhase] = useState<Phase>('loading');
+  const [phase, setPhase] = useState<Phase>('intro');
+  /** Nothing starts, and so nothing can lock, until they have read the rules and pressed Start. */
+  const [started, setStarted] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<QuizResult | null>(null);
@@ -65,6 +67,7 @@ export function QuizModal({ itemType, itemId, name, onClose, onPassed, onFailed 
   );
 
   useEffect(() => {
+    if (!started) return;
     let cancelled = false;
     baseline.current = latestXpEventAt().catch(() => undefined); // undefined = unknown, so show no split rather than old XP
     startItemQuiz(itemType, itemId)
@@ -90,7 +93,7 @@ export function QuizModal({ itemType, itemId, name, onClose, onPassed, onFailed 
     return () => {
       cancelled = true;
     };
-  }, [itemType, itemId, name]);
+  }, [itemType, itemId, name, started]);
 
   // Looking something up elsewhere defeats the point of a recall check. If the person leaves while the
   // questions are open (tab hidden, app switched, or the window left for more than a couple of seconds),
@@ -177,6 +180,26 @@ export function QuizModal({ itemType, itemId, name, onClose, onPassed, onFailed 
             <X size={18} />
           </button>
         </div>
+
+        {phase === 'intro' && (
+          <div className="flex flex-col items-center gap-3 py-2 text-center">
+            <Otter mood="supportive" size={80} />
+            <p className="font-display text-xl font-bold text-ink-900">Before you start</p>
+            <p className="text-sm text-ink-900 leading-relaxed">
+              Stay on this screen until you finish. If you leave Curi, switch tabs or open another app while the questions
+              are showing, this check <b>locks for {LEAVE_LOCK_LABEL}</b>.
+            </p>
+            <p className="text-sm text-ink-500 leading-relaxed">
+              A wrong answer locks it for {COOLDOWN_LABEL}. There are two short questions on what you just read.
+            </p>
+            <Button onClick={() => { setStarted(true); setPhase('loading'); }} className="w-full min-h-11">
+              I'm ready, start
+            </Button>
+            <Button variant="secondary" onClick={onClose} className="w-full min-h-11 py-2">
+              Not yet, let me read again
+            </Button>
+          </div>
+        )}
 
         {phase === 'loading' && <p className="py-8 text-center text-sm text-ink-500">Getting your questions…</p>}
 

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
-import { Swords, CheckCircle2, EyeOff, Users, ChevronRight, Zap, Flame, Share2 } from 'lucide-react';
+import { Bot, Swords, CheckCircle2, CookingPot, EyeOff, Users, ChevronRight, Zap, Flame, Share2 } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { getPlayModes } from '../../services/games';
 import { fofRoomExists, FOF_CATEGORIES, type FofCategory } from '../../services/factOrFiction';
@@ -237,6 +237,56 @@ export function PlayHubPage() {
 
         <Rise delay={0.2}>
           <DailyChallengeCard challenge={challenge} onOpen={() => navigate('/play/daily')} />
+        </Rise>
+
+        <Rise delay={0.1}>
+        <section className="flex flex-col gap-3 font-ui" aria-label="Play solo">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-ink-500">Play solo</h2>
+          <motion.div variants={slide} whileHover={{ y: -3 }} className="bg-surface rounded-card border border-line shadow-card p-4 flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <div className="ps-icon w-11 h-11 rounded-control bg-ember-50 text-ember-600 flex items-center justify-center flex-shrink-0">
+                <CookingPot size={20} className="home-wiggle" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-display text-base font-bold text-ink-900">Word Pot</p>
+                <p className="mt-0.5 text-sm text-ink-500 leading-relaxed">Spell words and fill every plate before the food burns. It gets hotter each level.</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="rounded-full bg-ink-900/5 px-2.5 py-1 text-xs font-semibold text-ink-900">30 levels</span>
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                onClick={() => navigate('/play/word-pot')}
+                className="play-shine inline-flex items-center gap-1 px-4 py-2.5 rounded-control bg-ember-600 text-on-ember text-sm font-semibold hover:brightness-105 transition-all min-h-11"
+              >
+                Play
+                <ChevronRight size={14} className="play-nudge" />
+              </motion.button>
+            </div>
+          </motion.div>
+          <motion.div variants={slide} whileHover={{ y: -3 }} className="bg-surface rounded-card border border-line shadow-card p-4 flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <div className="ps-icon w-11 h-11 rounded-control bg-ember-50 text-ember-600 flex items-center justify-center flex-shrink-0">
+                <Bot size={20} className="home-wiggle" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-display text-base font-bold text-ink-900">Word Duel vs computer</p>
+                <p className="mt-0.5 text-sm text-ink-500 leading-relaxed">Race a computer rival to the right word. Easy, Medium or Hard.</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="rounded-full bg-ink-900/5 px-2.5 py-1 text-xs font-semibold text-ink-900">5 rounds</span>
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                onClick={() => navigate('/play/duel-ai')}
+                className="play-shine inline-flex items-center gap-1 px-4 py-2.5 rounded-control bg-ember-600 text-on-ember text-sm font-semibold hover:brightness-105 transition-all min-h-11"
+              >
+                Play
+                <ChevronRight size={14} className="play-nudge" />
+              </motion.button>
+            </div>
+          </motion.div>
+        </section>
         </Rise>
 
         <Rise delay={0.1}>

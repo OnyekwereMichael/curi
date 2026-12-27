@@ -1,3 +1,4 @@
+import { webOrigin } from '../lib/native';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Gem, Link as LinkIcon, Share2, Trophy } from 'lucide-react';
@@ -86,7 +87,7 @@ export function HallOfFamePage() {
   }, [weeks]);
 
   async function copyLink(weekNo: number) {
-    const url = `${window.location.origin}/hall-of-fame#week-${weekNo}`;
+    const url = `${webOrigin()}/hall-of-fame#week-${weekNo}`;
     try {
       await navigator.clipboard.writeText(url);
       showToast('Link copied', { type: 'success' });

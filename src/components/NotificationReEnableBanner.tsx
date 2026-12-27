@@ -1,3 +1,4 @@
+import { isNativeApp } from '../lib/native';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BellOff, X, Check, AlertCircleIcon } from 'lucide-react';
@@ -113,7 +114,7 @@ export function NotificationReEnableBanner() {
     return () => window.removeEventListener('notification_pref_changed', handleUpdate);
   }, [user]);
 
-  if (!show) return null;
+  if (!show || isNativeApp) return null;
 
   return (
     <>

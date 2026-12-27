@@ -1,3 +1,4 @@
+import { webOrigin } from '../lib/native';
 import { supabase } from '../lib/superbase';
 
 export interface Friend {
@@ -66,7 +67,7 @@ export async function getInviteCode(): Promise<string> {
 }
 
 export function inviteLink(code: string): string {
-  return `${window.location.origin}/friends?code=${encodeURIComponent(code)}`;
+  return `${webOrigin()}/friends?code=${encodeURIComponent(code)}`;
 }
 
 /** Returns the new friend's first name. Throws a readable message on a bad/used/own code. */

@@ -1,3 +1,4 @@
+import { isNativeApp } from '../../lib/native';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -94,6 +95,7 @@ export function LoginScreen() {
             </AnimatePresence>
 
             {/* Google Login */}
+            {!isNativeApp && (
             <AuthButton
                 variant="ghost"
                 onClick={handleGoogleLogin}
@@ -103,9 +105,10 @@ export function LoginScreen() {
                 <GoogleMark />
                 Continue with Google
             </AuthButton>
+            )}
 
             {/* Divider */}
-            <div className="au-or"><span className="au-mono">or</span></div>
+            {!isNativeApp && <div className="au-or"><span className="au-mono">or</span></div>}
 
             {/* Email/Password Form */}
             <form onSubmit={formik.handleSubmit} className="au-form" noValidate>

@@ -1,3 +1,4 @@
+import { webOrigin } from '../lib/native';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -21,7 +22,7 @@ export function EmailVerificationBanner() {
             type: 'signup',
             email: user.email,
             options: {
-                emailRedirectTo: `${window.location.origin}/install-nudge`,
+                emailRedirectTo: `${webOrigin()}/install-nudge`,
             },
         });
         setResending(false);

@@ -1,3 +1,4 @@
+import { isNativeApp } from '../../lib/native';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircleIcon, Check } from 'lucide-react';
@@ -29,6 +30,11 @@ export function NotificationPermission() {
   };
 
   useEffect(() => {
+    // The installed app has no push notifications yet, so there is nothing to ask.
+    if (isNativeApp) {
+      completeNotificationStep();
+      return;
+    }
     async function checkExistingStatus() {
       if (!user) return;
       const { data } = await supabase

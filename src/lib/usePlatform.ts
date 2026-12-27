@@ -1,3 +1,4 @@
+import { isNativeApp } from './native';
 import { useState, useEffect } from 'react';
 
 export type Platform = 'ios' | 'android' | 'other';
@@ -35,7 +36,7 @@ export function usePlatform() {
     const checkStandalone = () => {
       const matchMedia = window.matchMedia('(display-mode: standalone)').matches;
       const navStandalone = (window.navigator as any).standalone === true;
-      return matchMedia || navStandalone;
+      return matchMedia || navStandalone || isNativeApp;
     };
     
     setIsStandalone(checkStandalone());

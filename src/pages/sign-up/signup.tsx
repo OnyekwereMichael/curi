@@ -1,3 +1,5 @@
+import { isNativeApp } from '../../lib/native';
+import { webOrigin } from '../../lib/native';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -71,7 +73,7 @@ export function SignupScreen() {
                     // silently falls back to the project's Site URL for any
                     // emailRedirectTo that isn't in its own allow-list, which is
                     // indistinguishable from "onboarding doesn't show."
-                    emailRedirectTo: `${window.location.origin}/install-nudge`,
+                    emailRedirectTo: `${webOrigin()}/install-nudge`,
                 },
             });
 
@@ -111,7 +113,7 @@ export function SignupScreen() {
 
         const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
-            options: { redirectTo: `${window.location.origin}/install-nudge` },
+            options: { redirectTo: `${webOrigin()}/install-nudge` },
         });
 
         if (error) {
@@ -146,6 +148,7 @@ export function SignupScreen() {
             </AnimatePresence>
 
             {/* Google Sign Up */}
+            {!isNativeApp && (
             <AuthButton
                 variant="ghost"
                 onClick={handleGoogleSignUp}
@@ -155,9 +158,10 @@ export function SignupScreen() {
                 <GoogleMark />
                 Continue with Google
             </AuthButton>
+            )}
 
             {/* Divider */}
-            <div className="au-or"><span className="au-mono">or</span></div>
+            {!isNativeApp && <div className="au-or"><span className="au-mono">or</span></div>}
 
             {/* Email/Password Form */}
             <form onSubmit={formik.handleSubmit} className="au-form" noValidate>

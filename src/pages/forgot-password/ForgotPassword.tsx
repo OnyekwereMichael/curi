@@ -1,3 +1,4 @@
+import { webOrigin } from '../../lib/native';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -29,7 +30,7 @@ export function ForgotPasswordScreen() {
         onSubmit: async (values, { setSubmitting }) => {
             setFormError(null);
             const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
-                redirectTo: `${window.location.origin}/reset-password`,
+                redirectTo: `${webOrigin()}/reset-password`,
             });
             if (error) {
                 setSubmitting(false);

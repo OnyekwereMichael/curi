@@ -1,3 +1,4 @@
+import { isNativeApp } from './lib/native'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as Sentry from '@sentry/react'
@@ -27,7 +28,8 @@ if (posthogKey) {
   })
 }
 
-if ('serviceWorker' in navigator) {
+// The installed app ships its files with it, so it needs no offline worker.
+if ('serviceWorker' in navigator && !isNativeApp) {
   registerSW({ immediate: true })
 }
 

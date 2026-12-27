@@ -1,3 +1,4 @@
+import { webOrigin } from '../../lib/native';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Crown, Headphones, Mic, MicOff, Trophy, Volume2, VolumeX, X } from 'lucide-react';
@@ -390,7 +391,7 @@ export function FactOrFictionPage() {
   async function handleShare() {
     if (!room) return;
     arcade.click();
-    const url = `${window.location.origin}/play/fof/${room.code}`;
+    const url = `${webOrigin()}/play/fof/${room.code}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Fact or Fiction', text: `Join my Fact or Fiction game! Code: ${room.code}`, url });

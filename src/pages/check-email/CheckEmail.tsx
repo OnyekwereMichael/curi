@@ -1,3 +1,4 @@
+import { webOrigin } from '../../lib/native';
 import { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useToast } from '../../components/ui/Toast';
@@ -35,7 +36,7 @@ export function CheckEmailScreen() {
             type: 'signup',
             email,
             options: {
-                emailRedirectTo: `${window.location.origin}/install-nudge`,
+                emailRedirectTo: `${webOrigin()}/install-nudge`,
             },
         });
         setResending(false);

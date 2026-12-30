@@ -5,7 +5,8 @@ import { AppShell } from '../../components/AppShell';
 import { useAuth } from '../../contexts/AuthContext';
 import { motion } from "framer-motion";
 
-import { Bell, Trash2, AlertTriangle, MessageSquare, Check, Moon, Sun, Monitor, LogOut, Sparkles, Mic, Volume2, ChevronRight, CalendarClock, Users, Target, type LucideIcon } from 'lucide-react';
+import { Bell, Trash2, AlertTriangle, MessageSquare, Check, Moon, Sun, Monitor, LogOut, Sparkles, Mic, Volume2, ChevronRight, CalendarClock, Users, Target, Crown, type LucideIcon } from 'lucide-react';
+import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { urlBase64ToUint8Array } from '../../lib/utils';
 import { useToast } from '../../components/ui/Toast';
 import { usePlatform } from '../../lib/usePlatform';
@@ -89,6 +90,7 @@ export function SettingsPage() {
   const [gameVoice, setGameVoice] = useState(getGameVoicePref);
 
   const [plan, setPlan] = useState<LearningPlan | null>(null);
+  const { access: planAccess } = usePlanAccess();
 
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
@@ -290,6 +292,29 @@ export function SettingsPage() {
         <div className="tb-room">
           <PageHero caption="Settings" title="Your" accent="preferences" sub="Manage your app experience and notifications." bubble="Make Curi work your way." mood="supportive" />
         </div>
+
+        <button
+          onClick={() => navigate('/membership')}
+          className="rounded-sheet bg-surface border border-line p-4 sm:p-5 flex items-center gap-4 text-left font-ui hover:-translate-y-0.5 transition-transform"
+        >
+          <span className="ps-icon grid h-12 w-12 place-items-center flex-shrink-0">
+            <Crown size={22} />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="ps-mono block">Membership</span>
+            <span className="block font-bold text-ink-900 mt-0.5">{planAccess.active ? 'Curi Plus' : 'Free'}</span>
+            <span className="block text-sm text-ink-500 mt-0.5">
+              {planAccess.status === 'trialing' && planAccess.trialEndsAt
+                ? `Trial ends ${new Date(planAccess.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
+                : planAccess.active && planAccess.renews && planAccess.periodEnd
+                  ? `Renews ${new Date(planAccess.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
+                  : planAccess.active
+                    ? 'Member'
+                    : 'Upgrade for the AI coach, full Stories, bigger Streak Guard and offline mode'}
+            </span>
+          </span>
+          <ChevronRight size={20} className="text-ink-500 flex-shrink-0" />
+        </button>
 
         {plan && (
           <button

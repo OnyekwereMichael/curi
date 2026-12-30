@@ -61,6 +61,7 @@ const AdminPrizePreview = lazy(() => import('./pages/admin/AdminPrizePreview').t
 const AdminGems = lazy(() => import('./pages/admin/AdminGems').then((m) => ({ default: m.AdminGems })));
 const DictionaryPage = lazy(() => import('./pages/dictionary/DictionaryPage').then((m) => ({ default: m.DictionaryPage })));
 const StoriesPage = lazy(() => import('./pages/stories/Stories').then((m) => ({ default: m.StoriesPage })));
+const MembershipPage = lazy(() => import('./pages/membership/MembershipPage').then((m) => ({ default: m.MembershipPage })));
 
 /** The tabs people switch between: fetch their code while the app is idle, so a tap opens them at once. */
 const TAB_PAGES = [
@@ -140,6 +141,7 @@ function App() {
               <Route path="/store/council" element={<ProtectedRoute><CouncilPage /></ProtectedRoute>} />
               <Route path="/store/champion-room" element={<ProtectedRoute><ChampionRoomPage /></ProtectedRoute>} />
               <Route path="/stories" element={<ProtectedRoute><StoriesPage /></ProtectedRoute>} />
+              <Route path="/membership" element={<ProtectedRoute><MembershipPage /></ProtectedRoute>} />
 
               <Route path="/admin/prizes" element={<ProtectedRoute><AdminPrizes /></ProtectedRoute>} />
               <Route path="/admin/gems" element={<ProtectedRoute><AdminGems /></ProtectedRoute>} />

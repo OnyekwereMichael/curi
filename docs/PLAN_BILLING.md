@@ -35,14 +35,20 @@ they are, every paid feature fails closed: entitlement checks return "not active
    - optional `PLUS_PRICE_MONTHLY_KOBO` / `_QUARTERLY_` / `_YEARLY_` / `_STUDENT_KOBO` (defaults match the prices above; must match the Paystack Plan amounts)
    - `ANTHROPIC_API_KEY` — the AI sentence coach's key. Without it, that feature 503s with "not set up yet"
    - optional `ANTHROPIC_SENTENCE_COACH_MODEL` (defaults to `claude-haiku-4-5`)
-3. Apply `supabase/migrations/20261230100000_plan_entitlements.sql`.
+3. Apply both migrations, in order:
+   - `supabase/migrations/20261230100000_plan_entitlements.sql`
+   - `supabase/migrations/20261230110000_plus_trial_reminder.sql`
 4. Deploy the functions:
    - `supabase functions deploy plan-billing`
    - `supabase functions deploy paystack-webhook --no-verify-jwt`
    - `supabase functions deploy ai-sentence-coach`
+   - `supabase functions deploy send-plus-trial-reminder`
 5. Paystack dashboard → Settings → API → **Webhook URL**: `https://<project>.supabase.co/functions/v1/paystack-webhook` (same URL as before — it's the same endpoint, just updated code).
 6. Test with Paystack **test keys first**: pay with a test card on each of the 3 payable price points, confirm access turns on, cancel, confirm access runs to period end. Separately, test `start_trial` — it needs no Paystack keys at all, so it should work from day one.
 7. Make yourself an admin to test without paying: `insert into public.admins (user_id) values ('<your user id>');`
+8. Run `supabase/manual/schedule_plus_trial_reminder.sql` once in the SQL editor, to turn on the
+   hourly trial-reminder email job (reuses the existing `RESEND_API_KEY`/`RESEND_FROM_EMAIL`
+   secrets from `send-welcome-email` — nothing new to set for the email itself).
 
 ## Student pricing
 There's no verification flow built — a student picks the student price, and `checkout`

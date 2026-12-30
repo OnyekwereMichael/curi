@@ -15,6 +15,7 @@ import { SaveToReviewPrompt } from '../../components/SaveToReviewPrompt';
 import '../../components/page-skin.css';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { DeepDivePanel } from '../../components/DeepDivePanel';
+import { SentenceCoachCard } from '../../components/SentenceCoachCard';
 
 /**
  * Focused, full-screen reading view for today's words. The daily plan holds
@@ -142,6 +143,8 @@ function WordFocusCard({ word, index, total, onDone, chosenBy }: { word: Word; i
         </div>
 
         {!checkOpen && <DeepDivePanel wordId={word.id} />}
+
+        {isKnown && !checkOpen && <SentenceCoachCard word={word.word} definition={word.definition} />}
 
         <div className="flex-1" />
 

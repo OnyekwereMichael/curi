@@ -56,6 +56,16 @@ Deno.serve(async (req) => {
 
     if (error) throw error;
 
+    // Curi Plus gets 5 shields instead of 2 — needed so the "earns a Streak Shield" line in
+    // the almost-there nudge doesn't lie to Plus members who are already at the free cap.
+    const [{ data: activePlans }, { data: admins }] = await Promise.all([
+      supabase.from("plan_subscriptions").select("user_id").gt("current_period_end", new Date().toISOString()),
+      supabase.from("admins").select("user_id"),
+    ]);
+    const plusIds = new Set((activePlans ?? []).map((r) => r.user_id));
+    const adminIds = new Set((admins ?? []).map((r) => r.user_id));
+    const maxShieldsFor = (userId: string) => (plusIds.has(userId) || adminIds.has(userId) ? 5 : 2);
+
     let sent = 0;
     let failed = 0;
     let cleaned = 0;
@@ -66,7 +76,7 @@ Deno.serve(async (req) => {
     for (const user of users ?? []) {
       // Someone one day from a milestone gets the nudge instead of the normal
       // message, so they never receive two notifications.
-      const nudge = getAlmostThereMessage(user, today);
+      const nudge = getAlmostThereMessage(user, today, maxShieldsFor(user.id));
       const plan = plans.get(user.id);
 
       // Already finished today's plan and no milestone to celebrate: stay quiet.

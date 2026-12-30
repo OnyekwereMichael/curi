@@ -26,7 +26,7 @@ interface AppShellProps {
 
 function TopNav({ title, onOpenDictionary, menuOpen, onToggleMenu }: { title: string; onOpenDictionary: () => void; menuOpen: boolean; onToggleMenu: () => void }) {
   const { user } = useAuth();
-const { currentStreak, justIncremented, shieldCount } = useStreak();
+const { currentStreak, justIncremented, shieldCount, maxShields } = useStreak();
 
   const avatarUrl = user?.user_metadata?.avatar_url;
   const fullName =
@@ -78,7 +78,7 @@ const { currentStreak, justIncremented, shieldCount } = useStreak();
 
      <WalletChip />
 
-     <StreakCounter count={currentStreak} shieldCount={shieldCount} justIncremented={justIncremented} />
+     <StreakCounter count={currentStreak} shieldCount={shieldCount} justIncremented={justIncremented} maxShields={maxShields} />
 
       <div className="hidden md:flex shrink-0 items-center gap-1.5 bg-ink-900/[0.04] border border-line rounded-full px-4 py-1.5">
         <span className="text-xs font-medium text-ink-500 font-ui whitespace-nowrap">{dateLabel}</span>

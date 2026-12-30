@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, X } from 'lucide-react';
 
-const MAX_SHIELDS = 2;
 const DAYS_PER_SHIELD = 7;
 
 interface Props {
@@ -11,9 +10,11 @@ interface Props {
   onClose: () => void;
   currentStreak: number;
   shieldCount: number;
+  /** 2 for free users, 5 for Curi Plus — from plan_access_status(), not a hardcoded constant. */
+  maxShields: number;
 }
 
-export function ShieldExplainerModal({ open, onClose, currentStreak, shieldCount }: Props) {
+export function ShieldExplainerModal({ open, onClose, currentStreak, shieldCount, maxShields }: Props) {
   // Close on Escape
   useEffect(() => {
     if (!open) return;
@@ -24,12 +25,12 @@ export function ShieldExplainerModal({ open, onClose, currentStreak, shieldCount
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  const isFull = shieldCount >= MAX_SHIELDS;
+  const isFull = shieldCount >= maxShields;
   const daysLeft = DAYS_PER_SHIELD - (currentStreak % DAYS_PER_SHIELD);
 
   const statusText = isFull
-    ? `You're holding the maximum of ${MAX_SHIELDS} shields.`
-    : `You have ${shieldCount} of ${MAX_SHIELDS}. ${daysLeft} more day${daysLeft !== 1 ? 's' : ''} of streak earns your next one.`;
+    ? `You're holding the maximum of ${maxShields} shields.`
+    : `You have ${shieldCount} of ${maxShields}. ${daysLeft} more day${daysLeft !== 1 ? 's' : ''} of streak earns your next one.`;
 
   return createPortal(
     <AnimatePresence>
@@ -70,7 +71,7 @@ export function ShieldExplainerModal({ open, onClose, currentStreak, shieldCount
             </h2>
 
             <p className="text-sm text-ink leading-relaxed mb-4">
-              If you miss a day, a shield can restore your streak. Earn one every 7 days, up to 2 at a time.
+              If you miss a day, a shield can restore your streak. Earn one every 7 days, up to {maxShields} at a time.
             </p>
 
             <div className="rounded-lg bg-moss/10 px-4 py-3 text-sm text-moss font-medium mb-5">

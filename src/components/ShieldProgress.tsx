@@ -1,12 +1,13 @@
 import { useEffect, useId, useState } from 'react';
 import { ShieldExplainerModal } from './ShieldExplainerModal';
 
-const MAX_SHIELDS = 2;
 const DAYS_PER_SHIELD = 7;
 
 interface Props {
   currentStreak: number;
   shieldCount: number;
+  /** 2 for free users, 5 for Curi Plus — from plan_access_status(), not a hardcoded constant. */
+  maxShields: number;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -96,7 +97,7 @@ function ShieldSlot({ state, fill }: { state: SlotState; fill: number }) {
 
 /* -------------------------------------------------------------------------- */
 
-export function ShieldProgress({ currentStreak, shieldCount }: Props) {
+export function ShieldProgress({ currentStreak, shieldCount, maxShields }: Props) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -106,7 +107,7 @@ export function ShieldProgress({ currentStreak, shieldCount }: Props) {
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const isFull = shieldCount >= MAX_SHIELDS;
+  const isFull = shieldCount >= maxShields;
   const daysIntoCycle = currentStreak % DAYS_PER_SHIELD;
   const daysLeft = DAYS_PER_SHIELD - daysIntoCycle;
   const fill = mounted ? daysIntoCycle / DAYS_PER_SHIELD : 0;
@@ -116,10 +117,10 @@ export function ShieldProgress({ currentStreak, shieldCount }: Props) {
     : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} until your next Shield`;
 
   const detail = isFull
-    ? `${MAX_SHIELDS} of ${MAX_SHIELDS} Shields held`
+    ? `${maxShields} of ${maxShields} Shields held`
     : `${daysIntoCycle} of ${DAYS_PER_SHIELD} days complete`;
 
-  const slots: SlotState[] = Array.from({ length: MAX_SHIELDS }, (_, i) =>
+  const slots: SlotState[] = Array.from({ length: maxShields }, (_, i) =>
     i < shieldCount ? 'held' : i === shieldCount ? 'filling' : 'empty'
   );
 
@@ -128,7 +129,7 @@ export function ShieldProgress({ currentStreak, shieldCount }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`${shieldCount} of ${MAX_SHIELDS} Shields held. ${title}. Learn how Shields work`}
+        aria-label={`${shieldCount} of ${maxShields} Shields held. ${title}. Learn how Shields work`}
         className="group w-full max-w-md grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 sm:gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-line-strong active:bg-ink-900/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-moss-600/50 focus-visible:ring-offset-2 focus-visible:ring-offset-paper shadow-card font-ui"
       >
         <span className="flex items-center gap-1.5">
@@ -153,6 +154,7 @@ export function ShieldProgress({ currentStreak, shieldCount }: Props) {
         onClose={() => setOpen(false)}
         currentStreak={currentStreak}
         shieldCount={shieldCount}
+        maxShields={maxShields}
       />
     </>
   );

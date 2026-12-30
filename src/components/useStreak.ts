@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { missedDaysSince, reconcile, recover, commit, type StreakRow } from '../lib/streakLogic';
 import { supabase } from '../lib/superbase';
+import { usePlanAccess } from '../hooks/usePlanAccess';
 
 const COLUMNS =
   'current_streak, longest_streak, last_active_date, shield_count, lost_streak, last_milestone_shown';
@@ -30,6 +31,7 @@ const EMPTY: StreakRow = {
 
 export function useStreak() {
   const { user } = useAuth();
+  const { access: planAccess } = usePlanAccess();
   const [row, setRow] = useState<StreakRow>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [justIncremented, setJustIncremented] = useState(false);
@@ -152,7 +154,7 @@ export function useStreak() {
     if (!current) return;
 
     const today = todayStr();
-    const result = commit(current, today);
+    const result = commit(current, today, planAccess.maxShields);
     if (result.skipped) return;
 
     const { error } = await supabase
@@ -184,7 +186,7 @@ export function useStreak() {
     setMilestoneReached(result.milestone);
     setShieldJustEarned(result.earnedShield);
     window.dispatchEvent(new Event('streak-updated'));
-  }, [user, fetchRow]);
+  }, [user, fetchRow, planAccess.maxShields]);
 
   const dismissMilestone = useCallback(() => setMilestoneReached(null), []);
 
@@ -204,5 +206,10 @@ export function useStreak() {
     recoverStreak,
     dismissLostStreak,
     commitStreak,
+    // Curi Plus: 5 shields instead of 2 (MAX_SHIELDS), server-verified via plan_access_status()
+    // so it can't be spoofed client-side; one streak repair a month when shields can't cover a gap.
+    maxShields: planAccess.maxShields,
+    planActive: planAccess.active,
+    streakRepairAvailable: planAccess.streakRepairAvailable,
   };
 }

@@ -7,9 +7,11 @@ interface StreakCounterProps {
   count: number;
   shieldCount?: number;
   justIncremented?: boolean;
+  /** 2 for free users, 5 for Curi Plus — from plan_access_status(), not a hardcoded constant. */
+  maxShields: number;
 }
 
-export function StreakCounter({ count, shieldCount = 0, justIncremented }: StreakCounterProps) {
+export function StreakCounter({ count, shieldCount = 0, justIncremented, maxShields }: StreakCounterProps) {
   const [shieldModalOpen, setShieldModalOpen] = useState(false);
 
   return (
@@ -41,6 +43,7 @@ export function StreakCounter({ count, shieldCount = 0, justIncremented }: Strea
         onClose={() => setShieldModalOpen(false)}
         currentStreak={count}
         shieldCount={shieldCount}
+        maxShields={maxShields}
       />
     </div>
   );

@@ -26,6 +26,7 @@ import { RuleXpChip } from '../../components/XpChip';
 import { WeeklyPrizesCard } from '../../components/WeeklyPrizesCard';
 import { PrizeCenter } from '../../components/PrizeCenter';
 import { fetchWordProgress, fetchTodayActivity } from '../../services/progress';
+import { repairStreak, type StreakRepairResult } from '../../services/streakRepair';
 import type { OtterMood } from '../../components/Otter';
 import '../../components/page-skin.css';
 import { GemAnnouncement } from '../../components/GemAnnouncement';
@@ -62,7 +63,16 @@ export function HomeScreen() {
     commitStreak, currentStreak, shieldCount, shieldsJustUsed, shieldJustEarned,
     lostStreak, missedDays, reconcileStreak, recoverStreak, dismissLostStreak,
     milestoneReached, dismissMilestone,
+    maxShields, planActive, streakRepairAvailable,
   } = useStreak();
+
+  // Server-verified, unlike recoverStreak/dismissLostStreak — refresh the streak row
+  // afterward since use_streak_repair() mutates it directly in the database.
+  async function handleUseRepair(): Promise<StreakRepairResult> {
+    const result = await repairStreak();
+    if (result.ok) window.dispatchEvent(new Event('streak-updated'));
+    return result;
+  }
 
   // While developing, /home?celebrate=30 shows that celebration without waiting 30 days.
   const [previewStreak, setPreviewStreak] = useState(() =>
@@ -193,7 +203,7 @@ export function HomeScreen() {
 
   return (
     <AppShell title="Home">
-      <ShieldSavedNotice shieldsUsed={shieldsJustUsed} shieldsLeft={shieldCount} />
+      <ShieldSavedNotice shieldsUsed={shieldsJustUsed} shieldsLeft={shieldCount} maxShields={maxShields} />
       <MilestoneModal milestone={previewStreak ?? milestoneReached} shieldEarned={shieldJustEarned} onClose={closeCelebration} />
       <BadgeUnlock hold={milestoneReached !== null || lostStreak > 0} />
       <StreakLossModal
@@ -202,6 +212,9 @@ export function HomeScreen() {
         shieldCount={shieldCount}
         onRestore={recoverStreak}
         onStartFresh={dismissLostStreak}
+        streakRepairAvailable={streakRepairAvailable}
+        planActive={planActive}
+        onUseRepair={handleUseRepair}
       />
       <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
       <div className={`page-skin py-5 w-full flex flex-col gap-10 home-page ${reduceMotion ? '' : ' home-motion'}`}>
@@ -219,6 +232,7 @@ export function HomeScreen() {
           ].filter(Boolean).join(', ')} · about ${3 + todaysWords.data.length} min`}
           currentStreak={currentStreak}
           shieldCount={shieldCount}
+          maxShields={maxShields}
         />
 
         {/* Today's plan — overview of the word/fact/quiz row, real done/now/next state */}

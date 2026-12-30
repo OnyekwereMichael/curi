@@ -13,10 +13,12 @@ interface Props {
   summary: string;
   currentStreak: number;
   shieldCount: number;
+  /** 2 for free users, 5 for Curi Plus — from plan_access_status(), not a hardcoded constant. */
+  maxShields: number;
 }
 
 /** The top of Home: mascot, greeting, headline and Shields, arriving in order. */
-export function HomeHero({ greeting, firstName, mood, line, summary, currentStreak, shieldCount }: Props) {
+export function HomeHero({ greeting, firstName, mood, line, summary, currentStreak, shieldCount, maxShields }: Props) {
   const [hops, setHops] = useState(0);
 
   return (
@@ -79,7 +81,7 @@ export function HomeHero({ greeting, firstName, mood, line, summary, currentStre
         </motion.h1>
         <motion.p className="ps-sub mt-3" variants={word}>{summary}</motion.p>
         <motion.div className="mt-4 cursor-pointer" variants={pop} whileTap={{ scale: 0.97 }}>
-          <ShieldProgress currentStreak={currentStreak} shieldCount={shieldCount} />
+          <ShieldProgress currentStreak={currentStreak} shieldCount={shieldCount} maxShields={maxShields} />
         </motion.div>
       </motion.div>
     </motion.div>

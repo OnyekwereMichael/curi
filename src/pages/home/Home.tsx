@@ -27,6 +27,7 @@ import { WeeklyPrizesCard } from '../../components/WeeklyPrizesCard';
 import { PrizeCenter } from '../../components/PrizeCenter';
 import { fetchWordProgress, fetchTodayActivity } from '../../services/progress';
 import { repairStreak, type StreakRepairResult } from '../../services/streakRepair';
+import { DownloadForOfflineCard } from '../../components/offline/DownloadForOfflineCard';
 import type { OtterMood } from '../../components/Otter';
 import '../../components/page-skin.css';
 import { GemAnnouncement } from '../../components/GemAnnouncement';
@@ -251,6 +252,10 @@ export function HomeScreen() {
             />
           ))}
         </div>
+        </Rise>
+
+        <Rise>
+          <DownloadForOfflineCard />
         </Rise>
 
         <Rise>

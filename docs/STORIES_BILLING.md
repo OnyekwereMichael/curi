@@ -1,3 +1,7 @@
+> **Retired.** Stories billing was folded into Curi Plus and never went live as its own
+> product (no Paystack keys were ever set, `stories-billing` was never deployed). See
+> `docs/PLAN_BILLING.md` for the system that replaced it. This file is kept for history only.
+
 # Stories: paid access (₦1,200 / month via Paystack)
 
 Status: **migration APPLIED to production on 2026-12-08** (tables locked down, access check tested). Edge functions are written but NOT deployed, and no Paystack keys are set. Until they are,

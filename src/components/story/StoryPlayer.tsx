@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motio
 import { Check, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { StoryAudio } from '../../lib/storyAudio';
+import { useAuth } from '../../contexts/AuthContext';
+import { getOfflineStoryAudioUrl } from '../../lib/offlineCache';
 import {
   CUES,
   DURATION,
@@ -42,6 +44,8 @@ interface Bubble {
  * answer before it is revealed, and take a one-question recall check at the end.
  */
 export function StoryPlayer({ className }: { className?: string }) {
+  const { user } = useAuth();
+  const [audioSrc, setAudioSrc] = useState(NARRATION_URL);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -71,6 +75,22 @@ export function StoryPlayer({ className }: { className?: string }) {
   const SceneArt = SCENE_COMPONENTS[scene.id];
   const cue = CUES.find((c) => c.scene === index && t >= c.tStart - 0.15 && t < c.tEnd + 0.4);
   const captionLine = cue?.line ?? -1;
+
+  /* ─── Curi Plus offline mode: use the downloaded narration while there's no connection ─── */
+  useEffect(() => {
+    if (!user || navigator.onLine) return;
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    getOfflineStoryAudioUrl(user.id).then((url) => {
+      if (cancelled || !url) return;
+      objectUrl = url;
+      setAudioSrc(url);
+    });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [user]);
 
   /* ─── clock: the voice-over file leads ─── */
 
@@ -195,7 +215,7 @@ export function StoryPlayer({ className }: { className?: string }) {
     <div className={cn('relative w-full max-w-[340px] mx-auto', className)}>
       <audio
         ref={audio}
-        src={NARRATION_URL}
+        src={audioSrc}
         preload="auto"
         onError={() => {
           audioOk.current = false;

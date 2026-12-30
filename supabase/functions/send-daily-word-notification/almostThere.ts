@@ -4,7 +4,6 @@
 // Keep this list the same as MILESTONES in src/lib/streakLogic.ts in the app.
 export const MILESTONES = [3, 5, 7, 14, 30, 60, 100, 180, 365];
 const SHIELD_EVERY_DAYS = 7;
-const MAX_SHIELDS = 2;
 
 export interface NudgeUser {
   current_streak: number | null;
@@ -21,9 +20,12 @@ function dayBefore(date: string): string {
 
 // Returns the message to send, or null if this user should get the normal one.
 // "today" is a 'YYYY-MM-DD' date in UTC, the same way the app counts days.
+// maxShields: 2 for free users, 5 for Curi Plus — the caller computes this per user
+// from plan_subscriptions/admins (see index.ts), not a hardcoded constant here.
 export function getAlmostThereMessage(
   user: NudgeUser,
   today: string,
+  maxShields: number,
 ): { title: string; body: string } | null {
   const streak = user.current_streak ?? 0;
   if (streak <= 0) return null;
@@ -40,7 +42,7 @@ export function getAlmostThereMessage(
   if (next <= (user.last_milestone_shown ?? 0)) return null;
 
   const earnsShield =
-    next % SHIELD_EVERY_DAYS === 0 && (user.shield_count ?? 0) < MAX_SHIELDS;
+    next % SHIELD_EVERY_DAYS === 0 && (user.shield_count ?? 0) < maxShields;
 
   return {
     title: `One day from a ${next}-day streak`,

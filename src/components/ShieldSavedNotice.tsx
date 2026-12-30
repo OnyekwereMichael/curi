@@ -5,16 +5,16 @@ import { Shield } from 'lucide-react';
 import { getShieldSavedMessage } from '../lib/shieldMessage';
 import { Otter } from './Otter';
 
-const MAX_SHIELDS = 2;
-
 interface Props {
   shieldsUsed: number; // how many shields the last streak commit consumed
   shieldsLeft: number; // how many remain after that
+  /** 2 for free users, 5 for Curi Plus — from plan_access_status(), not a hardcoded constant. */
+  maxShields: number;
 }
 
 /** The redesign's "Shield used, streak saved" screen — shown once, the
  * rare moment a missed day gets auto-covered on next open. */
-export function ShieldSavedNotice({ shieldsUsed, shieldsLeft }: Props) {
+export function ShieldSavedNotice({ shieldsUsed, shieldsLeft, maxShields }: Props) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export function ShieldSavedNotice({ shieldsUsed, shieldsLeft }: Props) {
             <p className="text-sm text-ink-500 leading-relaxed mb-5">{detail}</p>
 
             <div className="flex items-center gap-3 mb-6">
-              {Array.from({ length: MAX_SHIELDS }, (_, i) => {
+              {Array.from({ length: maxShields }, (_, i) => {
                 const used = i < shieldsUsed;
                 const held = !used && i < shieldsUsed + shieldsLeft;
                 return (

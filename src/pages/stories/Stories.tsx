@@ -1,20 +1,22 @@
 import { useState } from 'react';
-import { CircleCheck, Hand, Lightbulb, Sparkles } from 'lucide-react';
+import { CircleCheck, Hand, Lightbulb } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { StoryPlayer } from '../../components/story/StoryPlayer';
-import { StoriesPaywall } from '../../components/story/StoriesPaywall';
+import { AudioOnlyStory } from '../../components/story/AudioOnlyStory';
+import { PlusBadge } from '../../components/PlusBadge';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useToast } from '../../components/ui/Toast';
-import { useStoriesAccess } from '../../hooks/useStoriesAccess';
-import { openStoriesBilling, type StoriesAccess } from '../../services/storiesAccess';
+import { usePlanAccess } from '../../hooks/usePlanAccess';
+import { openPlanBilling, type PlanAccess } from '../../services/planAccess';
 import '../../components/page-skin.css';
 import { FACT, STORY_STYLES } from '../../lib/storyVideo';
 
 
-/** Story Mode (paid, ₦1,200/month): turn a fact into a story video. Members see the stories; everyone else sees the paywall. */
+/** Story Mode: turn a fact into a story video. Curi Plus members get the full animated
+ * version; everyone else gets audio-only mode (see AudioOnlyStory) — no hard paywall. */
 export function StoriesPage() {
-  const { access, loading, error, refresh } = useStoriesAccess();
+  const { access, loading } = usePlanAccess();
 
   return (
     <AppShell title="Stories">
@@ -29,7 +31,7 @@ export function StoriesPage() {
       ) : access.active ? (
         <StoriesContent access={access} />
       ) : (
-        <StoriesPaywall error={error} onRetry={refresh} />
+        <AudioOnlyStory />
       )}
     </AppShell>
   );
@@ -37,15 +39,15 @@ export function StoriesPage() {
 
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
-function MembershipStrip({ access }: { access: StoriesAccess }) {
+function MembershipStrip({ access }: { access: PlanAccess }) {
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
-  if (access.status === 'admin') return null;
+  if (access.status === 'admin' || access.status === 'trialing') return null;
 
   const manage = async () => {
     setBusy(true);
     try {
-      window.location.assign(await openStoriesBilling());
+      window.location.assign(await openPlanBilling());
     } catch (e) {
       toast.error('We could not open your billing page', (e as Error).message);
       setBusy(false);
@@ -56,8 +58,8 @@ function MembershipStrip({ access }: { access: StoriesAccess }) {
     access.status === 'past_due'
       ? 'Your last payment did not go through. Update your card to keep access.'
       : access.renews
-        ? `Stories member. Renews on ${access.periodEnd ? dateLabel(access.periodEnd) : 'your next billing date'}.`
-        : `Your subscription has ended. You can watch until ${access.periodEnd ? dateLabel(access.periodEnd) : 'the end of this period'}.`;
+        ? `Plus member. Renews on ${access.periodEnd ? dateLabel(access.periodEnd) : 'your next billing date'}.`
+        : `Your membership has ended. You can watch until ${access.periodEnd ? dateLabel(access.periodEnd) : 'the end of this period'}.`;
 
   return (
     <div className="mt-4 rounded-control bg-moss-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -69,7 +71,7 @@ function MembershipStrip({ access }: { access: StoriesAccess }) {
   );
 }
 
-function StoriesContent({ access }: { access: StoriesAccess }) {
+function StoriesContent({ access }: { access: PlanAccess }) {
   const [styleId, setStyleId] = useState<(typeof STORY_STYLES)[number]['id']>('adventure');
   const style = STORY_STYLES.find((s) => s.id === styleId)!;
 
@@ -79,9 +81,7 @@ function StoriesContent({ access }: { access: StoriesAccess }) {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-display text-display font-bold text-ink-900">Stories</h1>
-            <span className="inline-flex items-center gap-1 rounded-full bg-gold-50 text-gold-700 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1">
-              <Sparkles size={12} /> Premium
-            </span>
+            <PlusBadge />
           </div>
           <p className="mt-1 text-sm text-ink-500 leading-6 max-w-xl">
             Any fact, told as a 45-second story you’ll want to finish. The fun is in the story. The fact is always said out loud and shown on screen.

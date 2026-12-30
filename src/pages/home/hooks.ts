@@ -4,6 +4,11 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/superbase';
 import { getDailyPlan } from '../../services/dailyPlan';
+import { getOfflineBundle } from '../../lib/offlineCache';
+
+function todayUtc(): string {
+  return new Date().toISOString().split('T')[0];
+}
 
 
 export interface Word {
@@ -64,7 +69,14 @@ export function useTodaysWords() {
           }
         }
       } catch (err) {
-        setError(err instanceof Error ? err : new Error('Unknown error'));
+        // Curi Plus: fall back to today's downloaded bundle rather than showing nothing.
+        const offline = await getOfflineBundle(user.id);
+        if (offline && offline.date === todayUtc() && offline.words.length > 0) {
+          setData(offline.words);
+          setWotd(null);
+        } else {
+          setError(err instanceof Error ? err : new Error('Unknown error'));
+        }
       } finally {
         setLoading(false);
       }
@@ -167,7 +179,13 @@ export function useTodaysFact() {
           }
         }
       } catch (err) {
-        setError(err instanceof Error ? err : new Error('Unknown error'));
+        // Curi Plus: fall back to today's downloaded bundle rather than showing nothing.
+        const offline = await getOfflineBundle(user.id);
+        if (offline && offline.date === todayUtc() && offline.fact) {
+          setData(offline.fact);
+        } else {
+          setError(err instanceof Error ? err : new Error('Unknown error'));
+        }
       } finally {
         setLoading(false);
       }

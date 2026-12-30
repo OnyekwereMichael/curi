@@ -93,7 +93,9 @@ export function recover(row: StreakRow, today: string) {
 }
 
 // Runs when a quiz is completed. Today's completion is the only thing that adds a day.
-export function commit(row: StreakRow, today: string) {
+// maxShields defaults to the free-tier cap; Curi Plus members pass their entitlement-derived
+// cap (5) instead — see useStreak.ts, which reads it from plan_access_status().
+export function commit(row: StreakRow, today: string, maxShields: number = MAX_SHIELDS) {
   if (row.lastActiveDate && daysBetween(row.lastActiveDate, today) <= 0) {
     return { skipped: true as const }; // already counted today
   }
@@ -110,7 +112,7 @@ export function commit(row: StreakRow, today: string) {
 
   let shields = row.shieldCount;
   let earnedShield = false;
-  if (newStreak % SHIELD_EVERY_DAYS === 0 && shields < MAX_SHIELDS) {
+  if (newStreak % SHIELD_EVERY_DAYS === 0 && shields < maxShields) {
     shields += 1;
     earnedShield = true;
   }

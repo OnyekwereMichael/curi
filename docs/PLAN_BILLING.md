@@ -92,3 +92,11 @@ by hand after checking whatever they sent in.
 ## Curi Kids — migration applied 2027-01-01, frontend not deployed
 - Done: migration `20261231230000_kids_progress.sql`.
 - Get the parent consent wording and Privacy Policy reviewed by a lawyer before selling it.
+
+## Seven paid features (2027-01-01) — replaces the feature lists above
+- Plus: Snap & Quiz, My Study Plan. Pro: + JAMB prep, Exam Centre. Max: + Curi Tutor, Curi Kids, Four seats.
+- The list lives in `src/lib/features.ts`; the menu, paywall and membership page are built from it.
+- Talk with Curi, Goal Packs, Mysteries, Exam Drill, Real Talk, Spot the Blunder, Reading Room, the sentence
+  coach and the offline download card were removed from the app. Their database tables remain, and the
+  `talk-with-curi` and `ai-sentence-coach` functions are still deployed until deleted on Supabase.
+- Redeploy `snap-study` so Plus members can use it (the live copy still asks for Pro).

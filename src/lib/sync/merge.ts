@@ -1,7 +1,5 @@
 import type { Result as ExamResult } from '../examCentre/paper';
 import type { JambProgress } from '../jamb/progress';
-import type { Progress as Mysteries } from '../mysteries/progress';
-import type { ReadingProgress } from '../reading/progress';
 import type { StudyPlan } from '../study/plan';
 
 // How the database copy and this device's copy become one. `local` wins ties.
@@ -19,8 +17,6 @@ export function mergeJamb(remote: JambProgress, local: JambProgress): JambProgre
   return { practice, papers: [...papers.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-20) };
 }
 
-export const mergeReading = (remote: ReadingProgress, local: ReadingProgress): ReadingProgress => ({ ...remote, ...local });
-
 export function mergePlan(remote: StudyPlan | null, local: StudyPlan | null): StudyPlan | null {
   if (!remote || !local) return local ?? remote;
   const [newer, older] = (local.changed ?? 0) >= (remote.changed ?? 0) ? [local, remote] : [remote, local];
@@ -33,16 +29,6 @@ export function mergePlan(remote: StudyPlan | null, local: StudyPlan | null): St
       : later ? older.today : newer.today,
     completed: [...new Set([...remote.completed, ...local.completed])].sort(),
   };
-}
-
-/** A case solved on either phone stays solved, with the best clue count. */
-export function mergeMysteries(remote: Mysteries, local: Mysteries): Mysteries {
-  const merged = { ...remote };
-  for (const [id, mine] of Object.entries(local)) {
-    const theirs = merged[id];
-    merged[id] = { solved: mine.solved || !!theirs?.solved, clues: Math.max(mine.clues, theirs?.clues ?? 0) };
-  }
-  return merged;
 }
 
 /** Every paper sat on either phone, newest first. The last 20 are kept. */

@@ -310,7 +310,7 @@ export function SettingsPage() {
                   ? `Renews ${new Date(planAccess.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
                   : planAccess.active
                     ? 'Member'
-                    : 'Upgrade for Talk with Curi, Goal Packs, Curi Mysteries and Exam Drill'}
+                    : 'Upgrade for Study Plan, Snap & Understand, exam prep and more'}
             </span>
           </span>
           <ChevronRight size={20} className="text-ink-500 flex-shrink-0" />

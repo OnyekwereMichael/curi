@@ -3,7 +3,7 @@ import { Lock } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { addStar, addTraced, secondsLeft, type Child } from '../../lib/kids/progress';
 import { resumeTracking, stopTracking } from '../../lib/kids/privacy';
-import { FREE_THEME, THEMES } from '../../lib/kids/words';
+import { THEMES } from '../../lib/kids/words';
 import { cn } from '../../lib/utils';
 import { FindIt, PictureWords, SpellIt } from './Games';
 import { PinForm } from './PinForm';
@@ -17,13 +17,11 @@ const ACTIVITIES = [
 ] as const;
 type Activity = (typeof ACTIVITIES)[number]['id'];
 
-const chip = (on: boolean) => cn('rounded-control border px-4 py-2 text-sm font-bold text-ink-900 disabled:opacity-40', on ? 'bg-ember-50 border-ember-500' : 'bg-surface border-line');
+const chip = (on: boolean) => cn('rounded-control border px-4 py-2 text-sm font-bold text-ink-900', on ? 'bg-ember-50 border-ember-500' : 'bg-surface border-line');
 const SAVE_EVERY = 10;
 
 interface Props {
   child: Child;
-  /** True with Curi Max; without it only the sample is open. */
-  full: boolean;
   pin: string;
   onEdit: (edit: (child: Child) => Child) => void;
   onSeconds: (seconds: number) => void;
@@ -32,9 +30,9 @@ interface Props {
 }
 
 /** The child's own screen: no app menu, no chat, no ads, no leaderboard. */
-export function PlayScreen({ child, full, pin, onEdit, onSeconds, onExit, onForgotPin }: Props) {
+export function PlayScreen({ child, pin, onEdit, onSeconds, onExit, onForgotPin }: Props) {
   const [activity, setActivity] = useState<Activity>('words');
-  const [themeId, setThemeId] = useState(FREE_THEME);
+  const [themeId, setThemeId] = useState(THEMES[0].id);
   const [asking, setAsking] = useState(false);
   const [unsaved, setUnsaved] = useState(0);
   const theme = THEMES.find((t) => t.id === themeId)!;
@@ -109,7 +107,7 @@ export function PlayScreen({ child, full, pin, onEdit, onSeconds, onExit, onForg
           <>
             <nav className="flex flex-wrap gap-2" aria-label="Activities">
               {ACTIVITIES.map((a) => (
-                <button key={a.id} onClick={() => setActivity(a.id)} aria-pressed={activity === a.id} disabled={!full && (a.id === 'spell' || a.id === 'trace')} className={chip(activity === a.id)}>
+                <button key={a.id} onClick={() => setActivity(a.id)} aria-pressed={activity === a.id} className={chip(activity === a.id)}>
                   {a.title}
                 </button>
               ))}
@@ -117,7 +115,7 @@ export function PlayScreen({ child, full, pin, onEdit, onSeconds, onExit, onForg
             {activity !== 'trace' && (
               <div className="flex flex-wrap gap-2" aria-label="Themes" role="group">
                 {THEMES.map((t) => (
-                  <button key={t.id} onClick={() => setThemeId(t.id)} aria-pressed={themeId === t.id} disabled={!full && t.id !== FREE_THEME} className={chip(themeId === t.id)}>
+                  <button key={t.id} onClick={() => setThemeId(t.id)} aria-pressed={themeId === t.id} className={chip(themeId === t.id)}>
                     {t.picture} {t.title}
                   </button>
                 ))}

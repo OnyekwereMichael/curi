@@ -1,5 +1,4 @@
 import { useState, type ChangeEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Camera, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { PlusBadge } from '../../components/PlusBadge';
@@ -8,8 +7,6 @@ import { AutoTextarea } from '../../components/ui/AutoTextarea';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../contexts/AuthContext';
-import { ProLock } from '../../components/ProLock';
-import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { explainPassage, makeStudyPage, rememberPage, savedPages, shrinkPhoto, type StudyPage } from '../../services/snap';
 import { cn } from '../../lib/utils';
 
@@ -17,9 +14,7 @@ const card = 'rounded-card bg-surface border border-line shadow-card p-4';
 const label = 'text-xs font-bold uppercase tracking-wider text-ink-500';
 
 export function SnapPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
-  const { isPro, loading } = usePlanAccess();
   const userId = user?.id ?? '';
   const [pages, setPages] = useState(() => savedPages(userId));
   const [page, setPage] = useState<StudyPage | null>(null);
@@ -56,15 +51,14 @@ export function SnapPage() {
   return (
     <AppShell title="Snap & Understand">
       <div className="py-5 w-full max-w-2xl mx-auto flex flex-col gap-5 font-ui">
-        <button
-          onClick={() => (page ? setPage(null) : navigate('/talk'))}
-          className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500"
-        >
-          <ChevronLeft size={16} /> {page ? 'New page' : 'Talk with Curi'}
-        </button>
+        {page && (
+          <button onClick={() => setPage(null)} className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500">
+            <ChevronLeft size={16} /> New page
+          </button>
+        )}
         <div>
           <h1 className="font-display text-display font-bold text-ink-900 flex items-center gap-2 flex-wrap">
-            {page?.title || 'Snap & Understand'} <PlusBadge label="Pro" />
+            {page?.title || 'Snap & Understand'} <PlusBadge />
           </h1>
           <p className="mt-1 text-sm text-ink-500 leading-6">
             {page ? 'Made by AI from your page. Check anything important against your book.' : 'Photograph your notes or a book page. Get it explained, then quiz yourself.'}
@@ -73,11 +67,7 @@ export function SnapPage() {
 
         {error && <p role="alert" className="rounded-control bg-ember-50 px-4 py-2.5 text-sm text-ink-900">{error}</p>}
 
-        {loading ? (
-          <Skeleton className="h-64 w-full" />
-        ) : !isPro ? (
-          <ProLock text="Snap & Understand comes with Curi Pro." />
-        ) : busy ? (
+        {busy ? (
           <div role="status" className="flex flex-col gap-3">
             <p className="text-sm text-ink-900">Reading your page and writing questions. This can take a minute.</p>
             <Skeleton className="h-48 w-full" />

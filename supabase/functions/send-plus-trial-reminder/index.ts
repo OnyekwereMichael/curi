@@ -38,8 +38,8 @@ function emailHtml(trialEndsAt: string): string {
             Your Plus trial ends ${dayLabel(trialEndsAt)}
           </p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#3E4C56;">
-            You've had Talk with Curi, Goal Packs, Curi Mysteries and the daily Exam Drill. Add a
-            plan before your trial ends to keep them — nothing is charged until you do.
+            You've had Snap &amp; Understand and My Study Plan. Add a plan before your trial ends to
+            keep them — nothing is charged until you do.
           </p>
         </td></tr>
         <tr><td style="padding:0 32px 28px;">

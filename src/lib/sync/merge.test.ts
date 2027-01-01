@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyProgress } from '../jamb/progress';
-import { mergeExams, mergeJamb, mergeMysteries, mergePlan, mergeReading } from './merge';
+import { mergeExams, mergeJamb, mergePlan } from './merge';
 
 describe('merging progress from two devices', () => {
   it('keeps the work of both for JAMB and never repeats a paper', () => {
@@ -14,15 +14,6 @@ describe('merging progress from two devices', () => {
     expect(mergeJamb(remote, emptyProgress())).toEqual(remote);
   });
 
-  it('keeps chapters read anywhere', () => {
-    expect(mergeReading({ 'a:0': 3 }, { 'a:1': 2 })).toEqual({ 'a:0': 3, 'a:1': 2 });
-  });
-
-  it('never un-solves a case or loses clues', () => {
-    const merged = mergeMysteries({ one: { solved: true, clues: 1 } }, { one: { solved: false, clues: 3 }, two: { solved: true, clues: 0 } });
-    expect(merged).toEqual({ one: { solved: true, clues: 3 }, two: { solved: true, clues: 0 } });
-  });
-
   it('keeps every exam paper once, newest first', () => {
     const paper = (at: number) => ({ at, subjects: {}, weak: [] });
     expect(mergeExams([paper(1), paper(2)], [paper(2), paper(3)]).map((r) => r.at)).toEqual([3, 2, 1]);
@@ -30,8 +21,8 @@ describe('merging progress from two devices', () => {
 
   it('takes the newest goal and joins the days finished', () => {
     const old = { goal: 'jamb' as const, date: '2027-03-01', changed: 1, completed: ['2027-01-01'], today: { date: '2027-01-02', tasks: [], ticked: ['talk'] } };
-    const fresh = { goal: 'interview' as const, date: '2027-02-01', changed: 2, completed: [] };
-    expect(mergePlan(fresh, old)).toMatchObject({ goal: 'interview', completed: ['2027-01-01'], today: undefined });
+    const fresh = { goal: 'school' as const, date: '2027-02-01', changed: 2, completed: [] };
+    expect(mergePlan(fresh, old)).toMatchObject({ goal: 'school', completed: ['2027-01-01'], today: undefined });
     expect(mergePlan(null, old)).toBe(old);
     const sameDay = { ...old, today: { ...old.today, ticked: ['drill'] } };
     expect(mergePlan(old, sameDay)?.today?.ticked).toEqual(['talk', 'drill']);

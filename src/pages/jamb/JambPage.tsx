@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Lock } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { PlusBadge } from '../../components/PlusBadge';
 import { QuestionCard } from '../../components/QuestionCard';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../contexts/AuthContext';
-import { ProLock } from '../../components/ProLock';
-import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { useSyncedProgress } from '../../hooks/useSyncedProgress';
 import { mergeJamb } from '../../lib/sync/merge';
 import { paper, PAPER_MINUTES, practiceSet, TOPICS, type Item, type Topic, type TopicKey } from '../../lib/jamb/content';
 import { byTopic, certificateNeeds, percent, readJamb, saveJamb, weakest, type JambProgress, type Score } from '../../lib/jamb/progress';
-import { lagosDate } from '../../lib/goals/progress';
+import { lagosDate } from '../../lib/date';
 import { downloadCertificate } from './certificate';
 import { shuffled } from '../../lib/shuffle';
 import { cn } from '../../lib/utils';
@@ -26,9 +24,7 @@ const titleOf = (key: TopicKey) => TOPICS.find((t) => t.key === key)!.title;
 type View = { at: 'home' } | { at: 'lesson'; topic: Topic } | { at: 'paper'; items: Item[] } | { at: 'result'; items: Item[]; answers: (string | undefined)[] };
 
 export function JambPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
-  const { isPro, loading } = usePlanAccess();
   const [progress, keep, ready] = useSyncedProgress(user?.id ?? '', 'jamb', readJamb, saveJamb, mergeJamb);
   // My Study Plan links straight to a topic.
   const linked = (useLocation().state as { topic?: TopicKey } | null)?.topic;
@@ -50,16 +46,17 @@ export function JambPage() {
   return (
     <AppShell title="JAMB Use of English">
       <div className="py-5 w-full max-w-2xl mx-auto flex flex-col gap-5 font-ui">
-        <button
-          onClick={() => {
-            if (view.at === 'paper' && !window.confirm('Leave the paper? Your answers will be lost.')) return;
-            if (view.at === 'home') navigate('/talk');
-            else setView({ at: 'home' });
-          }}
-          className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500"
-        >
-          <ChevronLeft size={16} /> {view.at === 'home' ? 'Talk with Curi' : 'JAMB prep'}
-        </button>
+        {view.at !== 'home' && (
+          <button
+            onClick={() => {
+              if (view.at === 'paper' && !window.confirm('Leave the paper? Your answers will be lost.')) return;
+              setView({ at: 'home' });
+            }}
+            className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500"
+          >
+            <ChevronLeft size={16} /> JAMB prep
+          </button>
+        )}
         <div>
           <h1 className="font-display text-display font-bold text-ink-900 flex items-center gap-2 flex-wrap">
             JAMB Use of English <PlusBadge label="Pro" />
@@ -67,7 +64,7 @@ export function JambPage() {
           <p className="mt-1 text-sm text-ink-500 leading-6">Lessons, practice and timed papers. These are Curi's own questions, not past JAMB papers.</p>
         </div>
 
-        {loading || !ready ? (
+        {!ready ? (
           <Skeleton className="h-64 w-full" />
         ) : view.at === 'lesson' ? (
           <Lesson key={view.topic.key} topic={view.topic} attempt={progress.practice[view.topic.key]?.sets ?? 0} onFinish={(s) => practised(view.topic.key, s)} />
@@ -78,7 +75,6 @@ export function JambPage() {
         ) : (
           <Home
             progress={progress}
-            isPro={isPro}
             name={String(user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? '')}
             onLesson={(topic) => setView({ at: 'lesson', topic })}
             onPaper={() => setView({ at: 'paper', items: paper(progress.papers.length) })}
@@ -89,9 +85,8 @@ export function JambPage() {
   );
 }
 
-function Home({ progress, isPro, name, onLesson, onPaper }: {
+function Home({ progress, name, onLesson, onPaper }: {
   progress: JambProgress;
-  isPro: boolean;
   name: string;
   onLesson: (topic: Topic) => void;
   onPaper: () => void;
@@ -104,8 +99,6 @@ function Home({ progress, isPro, name, onLesson, onPaper }: {
 
   return (
     <>
-      {!isPro && <ProLock text="The first lesson is free. The rest comes with Curi Pro." />}
-
       {last && (
         <div className={card}>
           <p className={label}>Your report</p>
@@ -116,28 +109,27 @@ function Home({ progress, isPro, name, onLesson, onPaper }: {
         </div>
       )}
 
-      <button onClick={onPaper} disabled={!isPro} className={cn(row, 'disabled:opacity-60')}>
+      <button onClick={onPaper} className={row}>
         <span>
           <span className="block text-sm font-bold text-ink-900">Timed practice paper</span>
           <span className="block text-xs text-ink-500">40 questions in {PAPER_MINUTES} minutes, marked at the end.</span>
         </span>
-        {isPro ? <ChevronRight size={18} /> : <Lock size={16} />}
+        <ChevronRight size={18} />
       </button>
 
       <div className="flex flex-col gap-3">
         <p className={label}>Lessons and practice</p>
         <ul className="flex flex-col gap-3">
-          {TOPICS.map((topic, i) => {
+          {TOPICS.map((topic) => {
             const done = progress.practice[topic.key];
-            const open = isPro || i === 0;
             return (
               <li key={topic.key}>
-                <button onClick={() => onLesson(topic)} disabled={!open} className={cn(row, 'disabled:opacity-60')}>
+                <button onClick={() => onLesson(topic)} className={row}>
                   <span>
                     <span className="block text-sm font-bold text-ink-900">{topic.title}</span>
                     <span className="block text-xs text-ink-500">{done ? `Last practice ${done.right}/${done.of}` : 'Not practised yet'}</span>
                   </span>
-                  {open ? <ChevronRight size={18} /> : <Lock size={16} />}
+                  <ChevronRight size={18} />
                 </button>
               </li>
             );
@@ -145,8 +137,7 @@ function Home({ progress, isPro, name, onLesson, onPaper }: {
         </ul>
       </div>
 
-      {isPro && (
-        <div className={cn(card, 'flex flex-col gap-2')} aria-label="Certificate">
+      <div className={cn(card, 'flex flex-col gap-2')} aria-label="Certificate">
           <p className={label}>Certificate</p>
           {needs.length ? (
             <ul className="text-sm text-ink-900 list-disc pl-5">
@@ -169,7 +160,6 @@ function Home({ progress, isPro, name, onLesson, onPaper }: {
             </>
           )}
         </div>
-      )}
     </>
   );
 }

@@ -3,12 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { PlusBadge } from '../../components/PlusBadge';
-import { ProLock } from '../../components/ProLock';
 import { QuestionCard } from '../../components/QuestionCard';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../contexts/AuthContext';
-import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { useSyncedProgress } from '../../hooks/useSyncedProgress';
 import {
   mark, MINUTES_PER_SUBJECT, MOST_SUBJECTS, newAttempt, PER_SUBJECT, readAttempt, readResults, saveAttempt, saveResults,
@@ -25,9 +23,7 @@ const total = (r: Result) => Object.values(r.subjects).reduce((sum, t) => ({ rig
 const percent = (right: number, of: number) => (of ? Math.round((right / of) * 100) : 0);
 
 export function ExamCentrePage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
-  const { isMax, loading } = usePlanAccess();
   const userId = user?.id ?? '';
   const [attempt, setAttempt] = useState(() => readAttempt(userId));
   const [results, keep, ready] = useSyncedProgress(userId, 'exams', readResults, saveResults, mergeExams);
@@ -51,15 +47,14 @@ export function ExamCentrePage() {
   return (
     <AppShell title="Exam Centre">
       <div className="py-5 w-full max-w-2xl mx-auto flex flex-col gap-5 font-ui">
-        <button
-          onClick={() => (showResult ? setParams({}) : navigate('/talk'))}
-          className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500"
-        >
-          <ChevronLeft size={16} /> {showResult ? 'Exam Centre' : 'Talk with Curi'}
-        </button>
+        {showResult && (
+          <button onClick={() => setParams({})} className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500">
+            <ChevronLeft size={16} /> Exam Centre
+          </button>
+        )}
         <div>
           <h1 className="font-display text-display font-bold text-ink-900 flex items-center gap-2 flex-wrap">
-            Exam Centre <PlusBadge label="Max" />
+            Exam Centre <PlusBadge label="Pro" />
           </h1>
           {!sitting && !showResult && (
             <p className="mt-1 text-sm text-ink-500 leading-6">
@@ -68,10 +63,8 @@ export function ExamCentrePage() {
           )}
         </div>
 
-        {loading || !ready ? (
+        {!ready ? (
           <Skeleton className="h-64 w-full" />
-        ) : !isMax ? (
-          <ProLock tier="max" text="The Exam Centre comes with Curi Max." />
         ) : sitting ? (
           <Paper attempt={attempt} onChange={update} onFinish={finish} />
         ) : showResult ? (
@@ -250,7 +243,7 @@ function Marked({ attempt }: { attempt: Attempt }) {
             onClick={() => navigate('/tutor', { state: { question: `${subjectName(q.subject)}, ${q.topic}. ${q.row[0]} The answer is "${q.row[1]}". Why?` } })}
             className="self-start text-sm font-semibold text-ember-600"
           >
-            Explain with Curi Tutor
+            Explain with Curi Tutor (Max)
           </button>
         </div>
       ))}

@@ -1,6 +1,6 @@
 import { supabase } from '../lib/superbase';
 
-export type ProgressKind = 'jamb' | 'plan' | 'reading' | 'mysteries' | 'exams' | 'kids';
+export type ProgressKind = 'jamb' | 'plan' | 'exams' | 'kids';
 
 /** One save at a time per record, so an older one cannot land after a newer one. */
 const queue = new Map<string, Promise<unknown>>();

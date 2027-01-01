@@ -71,11 +71,11 @@ function tidy(page: Page) {
   };
 }
 
-/** Pro or Max, and whose daily allowance this person spends. */
-async function proSeat(userId: string) {
+/** Any paid plan, and whose daily allowance this person spends. */
+async function paidSeat(userId: string) {
   const { data, error } = await admin.rpc("plan_seat", { p_user_id: userId });
   if (error) throw error;
-  return data.tier === "pro" || data.tier === "max" ? (data as { tier: "pro" | "max"; pool: string }) : null;
+  return data.tier ? (data as { tier: "plus" | "pro" | "max"; pool: string }) : null;
 }
 
 Deno.serve(async (req) => {
@@ -85,8 +85,8 @@ Deno.serve(async (req) => {
 
     const user = await userFromAuthHeader(req);
     if (!user) return json({ error: "Invalid session" }, 401);
-    const seat = await proSeat(user.id);
-    if (!seat) return json({ error: "This is a Curi Pro feature." }, 403);
+    const seat = await paidSeat(user.id);
+    if (!seat) return json({ error: "This is a Curi Plus feature." }, 403);
 
     const body = await req.json();
     let kind: keyof typeof LIMITS;

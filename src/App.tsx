@@ -40,6 +40,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { PreferencesEffects } from './components/PreferencesEffects';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { FeatureGate } from './components/FeatureGate';
 import { FlowLayout } from './components/flow/FlowLayout';
 import { GlobalLoader, PageLoader } from './components/ui/GlobalLoader';
 const CollectionPage = lazy(() => import('./pages/collections/CollectionPage').then((m) => ({ default: m.CollectionPage })));
@@ -62,21 +63,13 @@ const AdminGems = lazy(() => import('./pages/admin/AdminGems').then((m) => ({ de
 const DictionaryPage = lazy(() => import('./pages/dictionary/DictionaryPage').then((m) => ({ default: m.DictionaryPage })));
 const StoriesPage = lazy(() => import('./pages/stories/Stories').then((m) => ({ default: m.StoriesPage })));
 const MembershipPage = lazy(() => import('./pages/membership/MembershipPage').then((m) => ({ default: m.MembershipPage })));
-const TalkPage = lazy(() => import('./pages/talk/TalkPage').then((m) => ({ default: m.TalkPage })));
 const ExamCentrePage = lazy(() => import('./pages/exams/ExamCentrePage').then((m) => ({ default: m.ExamCentrePage })));
 const TutorPage = lazy(() => import('./pages/tutor/TutorPage').then((m) => ({ default: m.TutorPage })));
 const KidsPage = lazy(() => import('./pages/kids/KidsPage').then((m) => ({ default: m.KidsPage })));
 const FamilyPage = lazy(() => import('./pages/family/FamilyPage').then((m) => ({ default: m.FamilyPage })));
-const MysteriesPage = lazy(() => import('./pages/talk/MysteriesPage').then((m) => ({ default: m.MysteriesPage })));
-const DrillPage = lazy(() => import('./pages/talk/DrillPage').then((m) => ({ default: m.DrillPage })));
 const JambPage = lazy(() => import('./pages/jamb/JambPage').then((m) => ({ default: m.JambPage })));
 const StudyPlanPage = lazy(() => import('./pages/study/StudyPlanPage').then((m) => ({ default: m.StudyPlanPage })));
 const SnapPage = lazy(() => import('./pages/snap/SnapPage').then((m) => ({ default: m.SnapPage })));
-const ReadingRoomPage = lazy(() => import('./pages/reading/ReadingRoomPage').then((m) => ({ default: m.ReadingRoomPage })));
-const GoalsPage = lazy(() => import('./pages/goals/GoalsPage').then((m) => ({ default: m.GoalsPage })));
-const GoalPackPage = lazy(() => import('./pages/goals/GoalPackPage').then((m) => ({ default: m.GoalPackPage })));
-const RealTalkPage = lazy(() => import('./pages/talk/RealTalkPage').then((m) => ({ default: m.RealTalkPage })));
-const BlunderPage = lazy(() => import('./pages/talk/BlunderPage').then((m) => ({ default: m.BlunderPage })));
 
 /** The tabs people switch between: fetch their code while the app is idle, so a tap opens them at once. */
 const TAB_PAGES = [
@@ -156,21 +149,13 @@ function App() {
               <Route path="/store/council" element={<ProtectedRoute><CouncilPage /></ProtectedRoute>} />
               <Route path="/store/champion-room" element={<ProtectedRoute><ChampionRoomPage /></ProtectedRoute>} />
               <Route path="/stories" element={<ProtectedRoute><StoriesPage /></ProtectedRoute>} />
-              <Route path="/talk" element={<ProtectedRoute><TalkPage /></ProtectedRoute>} />
-              <Route path="/exams" element={<ProtectedRoute><ExamCentrePage /></ProtectedRoute>} />
-              <Route path="/tutor" element={<ProtectedRoute><TutorPage /></ProtectedRoute>} />
+              <Route path="/exams" element={<ProtectedRoute><FeatureGate id="exams"><ExamCentrePage /></FeatureGate></ProtectedRoute>} />
+              <Route path="/tutor" element={<ProtectedRoute><FeatureGate id="tutor"><TutorPage /></FeatureGate></ProtectedRoute>} />
               <Route path="/kids" element={<ProtectedRoute><KidsPage /></ProtectedRoute>} />
               <Route path="/family" element={<ProtectedRoute><FamilyPage /></ProtectedRoute>} />
-              <Route path="/mysteries" element={<ProtectedRoute><MysteriesPage /></ProtectedRoute>} />
-              <Route path="/drill" element={<ProtectedRoute><DrillPage /></ProtectedRoute>} />
-              <Route path="/jamb" element={<ProtectedRoute><JambPage /></ProtectedRoute>} />
-              <Route path="/plan" element={<ProtectedRoute><StudyPlanPage /></ProtectedRoute>} />
-              <Route path="/snap" element={<ProtectedRoute><SnapPage /></ProtectedRoute>} />
-              <Route path="/reading" element={<ProtectedRoute><ReadingRoomPage /></ProtectedRoute>} />
-              <Route path="/goals" element={<ProtectedRoute><GoalsPage /></ProtectedRoute>} />
-              <Route path="/goals/:pack" element={<ProtectedRoute><GoalPackPage /></ProtectedRoute>} />
-              <Route path="/talk/real" element={<ProtectedRoute><RealTalkPage /></ProtectedRoute>} />
-              <Route path="/talk/blunder" element={<ProtectedRoute><BlunderPage /></ProtectedRoute>} />
+              <Route path="/jamb" element={<ProtectedRoute><FeatureGate id="jamb"><JambPage /></FeatureGate></ProtectedRoute>} />
+              <Route path="/plan" element={<ProtectedRoute><FeatureGate id="plan"><StudyPlanPage /></FeatureGate></ProtectedRoute>} />
+              <Route path="/snap" element={<ProtectedRoute><FeatureGate id="snap"><SnapPage /></FeatureGate></ProtectedRoute>} />
               <Route path="/membership" element={<ProtectedRoute><MembershipPage /></ProtectedRoute>} />
 
               <Route path="/admin/prizes" element={<ProtectedRoute><AdminPrizes /></ProtectedRoute>} />

@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/superbase';
 import { usePlatform } from '../lib/usePlatform';
 import { cn } from '../lib/utils';
+import { FEATURES, TIER_NAMES } from '../lib/features';
 import logo from '../../public/icon-192.png'
 import './nav-skin.css';
 
@@ -23,11 +24,13 @@ function NavItem({
   to,
   icon: Icon,
   label,
+  badge,
   roomy = false,
 }: {
   to: string;
   icon: React.ElementType;
   label: string;
+  badge?: string;
   roomy?: boolean;
 }) {
   return (
@@ -36,7 +39,7 @@ function NavItem({
       className={({ isActive }) =>
         cn(
           'flex items-center gap-3 px-4 rounded-control font-medium font-ui transition-all duration-200',
-          roomy ? 'py-3.5 text-base' : 'py-3 text-sm',
+          roomy ? 'py-3.5 text-base' : 'py-2 text-sm',
           isActive
             ? 'bg-ember-50 text-ember-600 font-semibold'
             : 'text-ink-500 hover:text-ink-900 hover:bg-ink-900/5'
@@ -47,6 +50,7 @@ function NavItem({
         <>
           <Icon size={roomy ? 20 : 18} strokeWidth={isActive ? 2.5 : 2} />
           <span>{label}</span>
+          {badge && <span className="ml-auto rounded-full bg-gold-50 text-gold-700 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">{badge}</span>}
         </>
       )}
     </NavLink>
@@ -110,6 +114,10 @@ export function NavPanel({ animated = false, roomy = false, onClose }: { animate
           Learn
         </p>
         {NAV_ITEMS.map((item, i) => glide(i, <NavItem {...item} roomy={roomy} />))}
+        <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider px-4 mb-1 mt-3 font-ui">
+          Premium
+        </p>
+        {FEATURES.map((f, i) => glide(NAV_ITEMS.length + i, <NavItem to={f.to} icon={f.icon} label={f.tab} badge={TIER_NAMES[f.tier]} roomy={roomy} />))}
       </nav>
 
       {/* Bottom actions */}

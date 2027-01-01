@@ -86,7 +86,7 @@ describe('appFetch device id', () => {
   }
 
   it('is left off server function calls, which would be blocked by CORS', async () => {
-    const headers = await sentHeaders('https://x.supabase.co/functions/v1/talk-with-curi');
+    const headers = await sentHeaders('https://x.supabase.co/functions/v1/curi-tutor');
     expect(headers.has('x-device-id')).toBe(false);
     expect(headers.get('apikey')).toBe('k');
   });

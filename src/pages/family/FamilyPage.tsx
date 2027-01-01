@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '../../components/AppShell';
-import { ProLock } from '../../components/ProLock';
+import { Locked } from '../../components/FeatureGate';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useToast } from '../../components/ui/Toast';
@@ -143,7 +143,7 @@ export function FamilyPage() {
             )}
           </div>
         ) : (
-          <ProLock tier="max" text="Family seats come with Curi Max. If someone in your family has it, ask them for their invite link." />
+          <Locked id="family" note="If someone in your family has Curi Max, ask them for their invite link." />
         )}
       </div>
     </AppShell>

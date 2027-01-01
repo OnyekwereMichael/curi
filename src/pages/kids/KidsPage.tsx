@@ -1,9 +1,7 @@
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { PlusBadge } from '../../components/PlusBadge';
-import { ProLock } from '../../components/ProLock';
+import { Locked } from '../../components/FeatureGate';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../contexts/AuthContext';
@@ -22,7 +20,6 @@ const label = 'text-xs font-bold uppercase tracking-wider text-ink-500';
 const field = 'rounded-control border border-line bg-paper px-3 py-2.5 text-sm text-ink-900';
 
 export function KidsPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { isMax, loading } = usePlanAccess();
   const userId = user?.id ?? '';
@@ -50,6 +47,24 @@ export function KidsPage() {
     await supabase.auth.signOut();
   }
 
+  // A plan that has ended must not leave the phone locked on a child's screen.
+  useEffect(() => {
+    if (!loading && !isMax && playing) {
+      setPlayingChild(userId, null);
+      setPlaying(null);
+    }
+  }, [loading, isMax, playing, userId]);
+
+  if (!loading && !isMax) {
+    return (
+      <AppShell title="Curi Kids">
+        <div className="py-5 w-full max-w-2xl mx-auto font-ui">
+          <Locked id="kids" />
+        </div>
+      </AppShell>
+    );
+  }
+
   const child = shown(kids).find((c) => c.id === playing);
   if (playing && (loading || (!ready && !child))) return <Skeleton className="h-screen w-full" />;
   if (child) {
@@ -57,7 +72,6 @@ export function KidsPage() {
       <PlayScreen
         key={child.id}
         child={child}
-        full={isMax}
         pin={kids.pin}
         onEdit={(edit) => update((k) => change(k, child.id, edit))}
         onSeconds={(s) => update((k) => change(k, child.id, (c) => addSeconds(c, s)))}
@@ -68,15 +82,10 @@ export function KidsPage() {
   }
 
   const children = shown(kids);
-  // Without Max there is one profile, to try the sample with.
-  const seats = isMax ? MOST_CHILDREN : 1;
 
   return (
     <AppShell title="Curi Kids">
       <div className="py-5 w-full max-w-2xl mx-auto flex flex-col gap-5 font-ui">
-        <button onClick={() => navigate('/talk')} className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500">
-          <ChevronLeft size={16} /> Talk with Curi
-        </button>
         <div>
           <h1 className="font-display text-display font-bold text-ink-900 flex items-center gap-2 flex-wrap">
             Curi Kids <PlusBadge label="Max" />
@@ -90,7 +99,6 @@ export function KidsPage() {
           <Skeleton className="h-64 w-full" />
         ) : (
           <>
-            {!isMax && <ProLock tier="max" text="Try the Animals words and Find it free. Everything else comes with Curi Max." />}
             {!kids.pin && children.length > 0 && (
               <div className={card}>
                 <PinForm label="Choose a new 4-digit parent PIN" action="Save PIN" onSubmit={(pin) => update((k) => ({ ...k, pin, pinAt: Date.now() }))} />
@@ -105,7 +113,7 @@ export function KidsPage() {
                 onRemove={() => update((k) => remove(k, c.id))}
               />
             ))}
-            {children.length < seats && (
+            {children.length < MOST_CHILDREN && (
               <AddChild
                 needsPin={!kids.pin}
                 onAdd={(name, age, pin) =>

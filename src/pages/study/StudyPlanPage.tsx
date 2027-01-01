@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { PlusBadge } from '../../components/PlusBadge';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../contexts/AuthContext';
-import { ProLock } from '../../components/ProLock';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { useSyncedProgress } from '../../hooks/useSyncedProgress';
 import { mergeJamb, mergePlan } from '../../lib/sync/merge';
-import { lagosDate } from '../../lib/goals/progress';
+import { lagosDate } from '../../lib/date';
 import { PAPER_MINUTES, TOPICS } from '../../lib/jamb/content';
 import { readJamb, saveJamb } from '../../lib/jamb/progress';
 import { daysBetween, GOALS, readPlan, savePlan, taskId, tasksFor, type GoalKey, type StudyPlan, type Task } from '../../lib/study/plan';
-import { getDrillResults } from '../../services/drill';
-import { getGoalProgress } from '../../services/goals';
 import { cn } from '../../lib/utils';
 
 const card = 'rounded-card bg-surface border border-line shadow-card p-4';
@@ -28,12 +25,12 @@ function describe(task: Task): { title: string; body: string; to: string; state?
       return { title: `Practise ${TOPICS.find((t) => t.key === task.topic)!.title.toLowerCase()}`, body: 'One short set, each answer explained.', to: '/jamb', state: { topic: task.topic } };
     case 'paper':
       return { title: 'Take a timed paper', body: `40 questions in ${PAPER_MINUTES} minutes.`, to: '/jamb' };
-    case 'drill':
-      return { title: "Today's Exam Drill", body: 'Ten quick questions.', to: '/drill' };
-    case 'pack':
-      return { title: 'One day of your Goal Pack', body: 'Two new words and lines you can use.', to: `/goals/${task.pack}` };
-    case 'talk':
-      return { title: 'One conversation with Curi', body: 'Rehearse it out loud or by typing. Tick it when done.', to: '/talk' };
+    case 'word':
+      return { title: "Learn today's word", body: 'One new word and how to use it.', to: '/home' };
+    case 'review':
+      return { title: 'Review your saved words', body: 'A few minutes, so they stay with you.', to: '/collection/review' };
+    case 'snap':
+      return { title: 'Snap a page of your notes', body: 'Get it explained, then take the quiz.', to: '/snap' };
   }
 }
 
@@ -41,6 +38,7 @@ export function StudyPlanPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isPro, loading } = usePlanAccess();
+  // JAMB lessons and papers are part of Pro.
   const userId = user?.id ?? '';
   const [today] = useState(() => lagosDate());
   const [plan, keep, planReady] = useSyncedProgress(userId, 'plan', readPlan, savePlan, mergePlan);
@@ -48,38 +46,18 @@ export function StudyPlanPage() {
   const [jamb, , jambReady] = useSyncedProgress(userId, 'jamb', readJamb, saveJamb, mergeJamb);
   const ready = planReady && jambReady;
   const [editing, setEditing] = useState(false);
-  // Tasks done elsewhere in the app, read back so they tick themselves.
-  const [elsewhere, setElsewhere] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (!user) return;
-    let live = true;
-    // A failed check only means the task is not ticked automatically.
-    Promise.allSettled([getDrillResults(user.id, today), getGoalProgress(user.id)]).then(([drill, goals]) => {
-      if (!live) return;
-      setElsewhere([
-        ...(drill.status === 'fulfilled' && drill.value.some((r) => r.day === today) ? ['drill'] : []),
-        ...(goals.status === 'fulfilled' ? goals.value.filter((g) => g.last_done_on === today).map((g) => `pack-${g.pack}`) : []),
-      ]);
-    });
-    return () => {
-      live = false;
-    };
-  }, [user, today]);
-
   const daysLeft = plan ? daysBetween(today, plan.date) : 0;
-  const tasks = !plan || daysLeft < 0 ? [] : plan.today?.date === today ? plan.today.tasks : tasksFor(plan.goal, daysLeft, jamb, today);
+  const tasks = !plan || daysLeft < 0 ? [] : plan.today?.date === today ? plan.today.tasks : tasksFor(plan.goal, daysLeft, jamb, today, isPro);
   const ticked = plan?.today?.date === today ? plan.today.ticked : [];
   const done = (task: Task) =>
     ticked.includes(taskId(task)) ||
-    elsewhere.includes(taskId(task)) ||
     (task.kind === 'topic' && jamb.practice[task.topic]?.on === today) ||
     (task.kind === 'paper' && jamb.papers.some((p) => p.date === today));
   const allDone = tasks.length > 0 && tasks.every(done);
 
   // Keep today's list, and note the day once everything on it is done.
   useEffect(() => {
-    if (!ready || !plan || !isPro || !tasks.length) return;
+    if (!ready || loading || !plan || !tasks.length) return;
     const fixed = plan.today?.date === today;
     const counted = plan.completed.includes(today);
     if (fixed && (!allDone || counted)) return;
@@ -89,27 +67,22 @@ export function StudyPlanPage() {
       completed: allDone && !counted ? [...plan.completed, today] : plan.completed,
     };
     keep(next);
-  }, [ready, plan, isPro, tasks, allDone, today, keep]);
+  }, [ready, loading, plan, tasks, allDone, today, keep]);
 
   const thisWeek = plan?.completed.filter((d) => daysBetween(d, today) < 7).length ?? 0;
 
   return (
     <AppShell title="My Study Plan">
       <div className="py-5 w-full max-w-2xl mx-auto flex flex-col gap-5 font-ui">
-        <button onClick={() => navigate('/talk')} className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500">
-          <ChevronLeft size={16} /> Talk with Curi
-        </button>
         <div>
           <h1 className="font-display text-display font-bold text-ink-900 flex items-center gap-2 flex-wrap">
-            My Study Plan <PlusBadge label="Pro" />
+            My Study Plan <PlusBadge />
           </h1>
           <p className="mt-1 text-sm text-ink-500 leading-6">Tell Curi what you're preparing for and when. It tells you what to do each day.</p>
         </div>
 
         {loading || !ready ? (
           <Skeleton className="h-64 w-full" />
-        ) : !isPro ? (
-          <ProLock text="My Study Plan comes with Curi Pro." />
         ) : !plan || editing ? (
           <Setup
             plan={plan}
@@ -148,9 +121,9 @@ export function StudyPlanPage() {
                           </span>
                           {finished ? <Check size={18} className="text-moss-600 flex-shrink-0" aria-label="Done" /> : <ChevronRight size={18} className="flex-shrink-0" />}
                         </button>
-                        {task.kind === 'talk' && !finished && (
+                        {task.kind !== 'topic' && task.kind !== 'paper' && !finished && (
                           <button
-                            onClick={() => keep({ ...plan, today: { date: today, tasks, ticked: [...ticked, 'talk'] } })}
+                            onClick={() => keep({ ...plan, today: { date: today, tasks, ticked: [...ticked, taskId(task)] } })}
                             className="self-start text-xs font-semibold text-ember-600"
                           >
                             Mark as done

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { Tier } from '../lib/planConfig';
 import { getPlanAccess, NO_ACCESS, verifyPlanPayment, type PlanAccess } from '../services/planAccess';
 
 interface State {
@@ -60,5 +61,7 @@ export function usePlanAccess() {
   const isMax = active && (plan === 'max' || status === 'admin');
   const isPro = isMax || (active && plan === 'pro');
 
-  return { ...state, isPro, isMax, refresh: load };
+  const tier: Tier | null = isMax ? 'max' : isPro ? 'pro' : active ? 'plus' : null;
+
+  return { ...state, tier, isPro, isMax, refresh: load };
 }

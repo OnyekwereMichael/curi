@@ -45,8 +45,6 @@ export const THEMES: Theme[] = [
   ]),
 ];
 
-/** The sample anyone can try without Max. */
-export const FREE_THEME = THEMES[0].id;
 export const ALL_WORDS = THEMES.flatMap((t) => t.words);
 
 export function shuffled<T>(items: T[], random = Math.random): T[] {

@@ -1,16 +1,14 @@
 import { useState, type ChangeEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Camera, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { MicButton } from '../../components/MicButton';
 import { PlusBadge } from '../../components/PlusBadge';
-import { ProLock } from '../../components/ProLock';
 import { QuestionCard } from '../../components/QuestionCard';
 import { AutoTextarea } from '../../components/ui/AutoTextarea';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../contexts/AuthContext';
-import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { shrinkPhoto } from '../../services/snap';
 import { askTutor, rememberLesson, savedLessons, type Lesson } from '../../services/tutor';
 import { cn } from '../../lib/utils';
@@ -20,9 +18,7 @@ const label = 'text-xs font-bold uppercase tracking-wider text-ink-500';
 const MAX = 1000;
 
 export function TutorPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
-  const { isMax, loading } = usePlanAccess();
   const userId = user?.id ?? '';
   const [lessons, setLessons] = useState(() => savedLessons(userId));
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -63,12 +59,11 @@ export function TutorPage() {
   return (
     <AppShell title="Curi Tutor">
       <div className="py-5 w-full max-w-2xl mx-auto flex flex-col gap-5 font-ui">
-        <button
-          onClick={() => (lesson ? setLesson(null) : navigate('/talk'))}
-          className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500"
-        >
-          <ChevronLeft size={16} /> {lesson ? 'New question' : 'Talk with Curi'}
-        </button>
+        {lesson && (
+          <button onClick={() => setLesson(null)} className="self-start flex items-center gap-1 text-sm font-semibold text-ink-500">
+            <ChevronLeft size={16} /> New question
+          </button>
+        )}
         <div>
           <h1 className="font-display text-display font-bold text-ink-900 flex items-center gap-2 flex-wrap">
             {lesson?.subject || 'Curi Tutor'} <PlusBadge label="Max" />
@@ -80,11 +75,7 @@ export function TutorPage() {
 
         {error && <p role="alert" className="rounded-control bg-ember-50 px-4 py-2.5 text-sm text-ink-900">{error}</p>}
 
-        {loading ? (
-          <Skeleton className="h-64 w-full" />
-        ) : !isMax ? (
-          <ProLock tier="max" text="Curi Tutor comes with Curi Max." />
-        ) : busy ? (
+        {busy ? (
           <div role="status" className="flex flex-col gap-3">
             <p className="text-sm text-ink-900">Working through your question. This can take a minute.</p>
             <Skeleton className="h-48 w-full" />

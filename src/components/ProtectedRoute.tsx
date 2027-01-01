@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { PageLoader } from './ui/GlobalLoader';
+import { playingChild } from '../lib/kids/progress';
 import { peekFreshSignup, consumeFreshSignup } from '../lib/pendingOnboarding';
 
 
@@ -35,6 +36,9 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     }
 
     if (!user) return <Navigate to="/login" replace />;
+
+    // A child is playing on this device: the other screens stay closed until the parent PIN.
+    if (location.pathname !== '/kids' && playingChild(user.id)) return <Navigate to="/kids" replace />;
 
     // Catches a fresh signup regardless of which protected route Supabase's
     // email-confirmation or OAuth redirect actually lands on.

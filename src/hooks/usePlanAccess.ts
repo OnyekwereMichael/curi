@@ -19,9 +19,10 @@ export function usePlanAccess() {
 
   const load = useCallback(async () => {
     // Development only (stripped from production builds): lets the owner view Plus features without paying.
-    if (import.meta.env.DEV && localStorage.getItem('curi_plus_unlock') === '1') {
+    const devPro = import.meta.env.DEV && localStorage.getItem('curi_pro_unlock') === '1';
+    if (devPro || (import.meta.env.DEV && localStorage.getItem('curi_plus_unlock') === '1')) {
       setState({
-        access: { ...NO_ACCESS, plan: 'plus', active: true, status: 'admin', maxShields: 5, streakRepairAvailable: true, aiCoach: { dailyLimit: 10, usedToday: 0 } },
+        access: { ...NO_ACCESS, plan: devPro ? 'pro' : 'plus', active: true, status: devPro ? 'admin' : 'active', maxShields: 5, streakRepairAvailable: true, aiCoach: { dailyLimit: 10, usedToday: 0 } },
         loading: false,
         error: null,
       });
@@ -54,5 +55,10 @@ export function usePlanAccess() {
     void load();
   }, [load]);
 
-  return { ...state, refresh: load };
+  // Admins have every plan so each one can be tried on the live site.
+  const { active, plan, status } = state.access;
+  const isMax = active && (plan === 'max' || status === 'admin');
+  const isPro = isMax || (active && plan === 'pro');
+
+  return { ...state, isPro, isMax, refresh: load };
 }

@@ -422,3 +422,13 @@ export async function buyChampionRoom(category: string): Promise<{ code: string 
   if (error) throw error;
   return { code: (data as { code: string }).code };
 }
+
+/** Display only: buy_streak_shield() fixes the price and the limit on the server. */
+export const SHIELD_PRICE = 3;
+export const SHIELD_MAX = 5;
+
+export async function buyStreakShield(): Promise<Wallet> {
+  const { data, error } = await supabase.rpc('buy_streak_shield');
+  if (error) throw error;
+  return (data as { wallet: Wallet }).wallet;
+}

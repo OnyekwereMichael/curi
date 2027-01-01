@@ -6,6 +6,7 @@ import {
 import { AppShell } from '../../components/AppShell';
 import { PageHero } from '../../components/PageHero';
 import { GemConfirm } from '../../components/GemConfirm';
+import { ShieldShop } from '../../components/ShieldShop';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useToast } from '../../components/ui/Toast';
 import { setWalletCache } from '../../hooks/useWallet';
@@ -217,6 +218,16 @@ export function GemStorePage() {
               <Skeleton key={i} className="h-32 w-full rounded-card" />
             ))}
           </div>
+        )}
+
+        {store && (
+          <ShieldShop
+            balance={balance}
+            onBought={(next) => {
+              setWalletCache(next);
+              setStore({ ...store, wallet: next });
+            }}
+          />
         )}
 
         {store &&

@@ -208,7 +208,8 @@ export function useStreak() {
     commitStreak,
     // Curi Plus: 5 shields instead of 2 (MAX_SHIELDS), server-verified via plan_access_status()
     // so it can't be spoofed client-side; one streak repair a month when shields can't cover a gap.
-    maxShields: planAccess.maxShields,
+    // Bought shields can take someone past what they can earn; show a slot for each.
+    maxShields: Math.max(planAccess.maxShields, row.shieldCount),
     planActive: planAccess.active,
     streakRepairAvailable: planAccess.streakRepairAvailable,
   };

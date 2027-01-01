@@ -73,3 +73,26 @@ describe('appFetch', () => {
     await vote;
   });
 });
+
+
+describe('appFetch device id', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function sentHeaders(url: string) {
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response('{}'));
+    vi.stubGlobal('fetch', fetchMock);
+    await appFetch(url, { method: 'POST', headers: { 'x-device-id': 'abc', apikey: 'k' } });
+    return new Headers(fetchMock.mock.calls[0][1]?.headers);
+  }
+
+  it('is left off server function calls, which would be blocked by CORS', async () => {
+    const headers = await sentHeaders('https://x.supabase.co/functions/v1/talk-with-curi');
+    expect(headers.has('x-device-id')).toBe(false);
+    expect(headers.get('apikey')).toBe('k');
+  });
+
+  it('is still sent to the database', async () => {
+    const headers = await sentHeaders(`${api}/rpc/sync_xp`);
+    expect(headers.get('x-device-id')).toBe('abc');
+  });
+});

@@ -23,6 +23,8 @@ const SECTIONS: LegalSection[] = [
           'Activity: words, facts, quizzes and games, streaks, XP, badges, saved words and lists, and your leaderboard rank.',
           'Gems: your gem balance, a record of every gem earned, spent or expired, and what you have bought or booked in the Gem Store (such as frames, titles, themes, Vault cards and Word of the Day slots).',
           'Device and usage: browser and device type, features used, crash reports, and occasional session recordings to fix bugs.',
+          'Talk with Curi: what you type or say. If you use the microphone, your browser turns your speech into text and may send the audio to its maker (such as Google or Apple) to do so. Curi receives only the text. Conversations are deleted the next time you start one after 30 days, or when you delete your account.',
+          'Snap & Understand and Curi Tutor: photos, notes and questions you add are sent to our AI provider to make your quiz or explanation. Curi does not store them; the result stays on your device.',
           'Push notification token, if you allow notifications.',
           'Cash prize winners only (weeks before 28 December 2026): payment and identity details needed to pay you. Gem rewards need no payment details.',
         ],
@@ -57,6 +59,7 @@ const SECTIONS: LegalSection[] = [
           'Resend: email delivery.',
           'Browser push services: notifications.',
           'A public dictionary API: receives the word you look up.',
+          'OpenAI: the AI behind Talk with Curi, Snap & Understand and Curi Tutor. It receives what you type, say (as text) or photograph there, and the words you are practising.',
           `Cash prize payments (weeks before 28 December 2026): via ${legal.payoutMethod}.`,
         ],
       },
@@ -88,7 +91,7 @@ const SECTIONS: LegalSection[] = [
     id: 'children',
     title: "Children",
     blocks: [
-      { type: 'p', text: `${name} is for people aged ${legal.minimumAge}+. We do not knowingly collect data from younger children; contact us and we will delete it. Cash prizes (for weeks before 28 December 2026) are for users aged ${legal.prizeMinimumAge}+.` },
+      { type: 'p', text: `${name} accounts are for people aged ${legal.minimumAge}+. Curi Kids is the one place younger children use ${name}: a parent or guardian aged 18 or older creates the child’s profile inside their own account and consents to it. We keep only the child’s first name, age, words, letters and time played, never show it to others, and turn off analytics and session recording on the child’s screen. The parent can remove a profile at any time. We do not otherwise knowingly collect data from younger children; contact us and we will delete it. Cash prizes (for weeks before 28 December 2026) are for users aged ${legal.prizeMinimumAge}+.` },
     ],
   },
   {

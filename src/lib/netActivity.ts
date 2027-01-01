@@ -107,6 +107,14 @@ export async function appFetch(input: RequestInfo | URL, init: RequestInit = {})
   const method = (init.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
   const { rpc, table, auth, read } = describe(url, method);
 
+  // The device id is for the database's fair-play checks. Server functions don't read it, and
+  // their CORS rules refuse it, which makes the browser drop the whole request.
+  if (url.includes('/functions/v1/')) {
+    const headers = new Headers(init.headers);
+    headers.delete('x-device-id');
+    init = { ...init, headers };
+  }
+
   // Signing in or out: nothing kept from before may be shown.
   if (auth) {
     if (!read) clearCache();

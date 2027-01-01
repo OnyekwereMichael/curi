@@ -1,0 +1,55 @@
+import type { Row } from '../exam/bank';
+
+// Written for Curi. Same row shape as the Exam Drill bank: question, answer, three wrong, why.
+export const maths: Record<string, Row[]> = {
+  'Number and percentages': [
+    ['What is 25% of 240?', '60', '48', '96', '40', '25% is a quarter, and 240 ÷ 4 = 60.'],
+    ['A bag bought for ₦4,000 is sold for ₦5,000. What is the percentage profit?', '25%', '20%', '80%', '10%', 'Profit is 1,000, and 1,000 ÷ 4,000 = 25%.'],
+    ['What is the simple interest on ₦20,000 at 5% a year for 3 years?', '₦3,000', '₦1,000', '₦5,000', '₦23,000', '20,000 × 5 × 3 ÷ 100 = 3,000.'],
+    ['Share ₦900 in the ratio 2 : 3 : 4. What is the largest share?', '₦400', '₦300', '₦200', '₦450', 'There are 9 parts of 100 each, and the largest has 4.'],
+    ['What is 3/4 + 2/5?', '23/20', '5/9', '6/20', '1', 'Use 20ths: 15/20 + 8/20 = 23/20.'],
+    ['Write 0.00045 in standard form.', '4.5 × 10^-4', '4.5 × 10^-3', '45 × 10^-4', '4.5 × 10^4', 'The decimal point moves 4 places to the right.'],
+    ['What is the LCM of 12 and 18?', '36', '6', '72', '216', '36 is the smallest number both divide.'],
+    ['Convert 1011 in base two to base ten.', '11', '9', '13', '7', '8 + 0 + 2 + 1 = 11.'],
+  ],
+  Algebra: [
+    ['Solve 3x + 5 = 20.', 'x = 5', 'x = 25/3', 'x = 15', 'x = 3', '3x = 15, so x = 5.'],
+    ['Solve x^2 - 5x + 6 = 0.', 'x = 2 or 3', 'x = -2 or -3', 'x = 1 or 6', 'x = -1 or 6', 'It factorises as (x - 2)(x - 3) = 0.'],
+    ['If y = 2x - 7 and x = 6, what is y?', '5', '19', '-5', '12', '2 × 6 - 7 = 5.'],
+    ['Factorise x^2 - 49.', '(x - 7)(x + 7)', '(x - 7)^2', '(x + 7)^2', '(x - 49)(x + 1)', 'It is a difference of two squares.'],
+    ['Solve 2x + y = 11 and x - y = 1.', 'x = 4, y = 3', 'x = 3, y = 5', 'x = 5, y = 1', 'x = 6, y = 5', 'Adding gives 3x = 12, so x = 4 and y = 3.'],
+    ['Simplify (2^3 × 2^4) ÷ 2^5.', '4', '2', '16', '8', 'Add then subtract the powers: 2^2 = 4.'],
+    ['What is the next term of 3, 7, 11, 15, ...?', '19', '18', '21', '17', 'Each term is 4 more than the one before.'],
+    ['What is log10 of 1000?', '3', '2', '10', '100', '10^3 = 1000.'],
+  ],
+  'Geometry and mensuration': [
+    ['What is the area of a circle of radius 7 cm? (π = 22/7)', '154 cm²', '44 cm²', '49 cm²', '308 cm²', '22/7 × 7 × 7 = 154.'],
+    ['Two angles of a triangle are 50° and 60°. What is the third?', '70°', '80°', '110°', '60°', 'The angles add up to 180°.'],
+    ['A right-angled triangle has shorter sides 6 cm and 8 cm. How long is the hypotenuse?', '10 cm', '14 cm', '12 cm', '48 cm', '36 + 64 = 100, and the square root is 10.'],
+    ['What is the volume of a box 5 cm by 4 cm by 3 cm?', '60 cm³', '12 cm³', '47 cm³', '94 cm³', '5 × 4 × 3 = 60.'],
+    ['What is the sum of the interior angles of a hexagon?', '720°', '540°', '360°', '900°', '(6 - 2) × 180 = 720.'],
+    ['A rectangle is 12 m long and 5 m wide. What is its perimeter?', '34 m', '60 m', '17 m', '29 m', '2 × (12 + 5) = 34.'],
+    ['What is the area of a triangle with base 10 cm and height 6 cm?', '30 cm²', '60 cm²', '16 cm²', '32 cm²', 'Half of 10 × 6 is 30.'],
+    ['What is each exterior angle of a regular octagon?', '45°', '135°', '60°', '40°', '360 ÷ 8 = 45.'],
+  ],
+  'Trigonometry and coordinates': [
+    ['What is sin 30°?', '0.5', '1', '0.866', '0', 'sin 30° is exactly one half.'],
+    ['What is cos 60°?', '0.5', '0.866', '1', '0', 'cos 60° is exactly one half.'],
+    ['What is tan 45°?', '1', '0', '0.5', '1.732', 'The opposite and adjacent sides are equal.'],
+    ['What is the gradient of the line through (1, 2) and (3, 8)?', '3', '2', '6', '1/3', '(8 - 2) ÷ (3 - 1) = 3.'],
+    ['What is the midpoint of (2, 4) and (6, 10)?', '(4, 7)', '(8, 14)', '(2, 3)', '(4, 6)', 'Average the x values and the y values.'],
+    ['What is the distance between (0, 0) and (5, 12)?', '13', '17', '12', '7', '25 + 144 = 169, and the square root is 13.'],
+    ['Where does y = 3x - 4 cross the y-axis?', '(0, -4)', '(0, 3)', '(4/3, 0)', '(0, 4)', 'Put x = 0, and y = -4.'],
+    ['If sin θ = 3/5 and θ is acute, what is cos θ?', '4/5', '3/4', '5/3', '2/5', 'The sides are 3, 4 and 5.'],
+  ],
+  'Statistics and probability': [
+    ['What is the mean of 4, 8, 6, 10 and 12?', '8', '6', '10', '40', 'They add to 40, and 40 ÷ 5 = 8.'],
+    ['What is the median of 3, 9, 4, 7 and 5?', '5', '4', '7', '9', 'In order: 3, 4, 5, 7, 9. The middle is 5.'],
+    ['What is the mode of 2, 3, 3, 5, 7, 3, 5?', '3', '5', '2', '4', '3 appears most often.'],
+    ['What is the range of 11, 4, 19, 7?', '15', '19', '8', '11', '19 - 4 = 15.'],
+    ['A fair die is thrown. What is the probability of an even number?', '1/2', '1/3', '1/6', '2/3', 'Three of the six faces are even.'],
+    ['A bag has 3 red and 5 blue balls. What is the probability of picking red?', '3/8', '3/5', '5/8', '1/3', '3 of the 8 balls are red.'],
+    ['Two fair coins are tossed. What is the probability of two heads?', '1/4', '1/2', '1/3', '3/4', 'Only one of the four outcomes is two heads.'],
+    ['In a pie chart, 90° stands for 30 students. How many students are there in all?', '120', '90', '270', '360', '90° is a quarter of the circle, so 30 × 4 = 120.'],
+  ],
+};

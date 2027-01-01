@@ -1,10 +1,8 @@
 // Curi Plus: after learning a word, write your own sentence using it and get graded by an
 // LLM. Free users get 3 checks a day, Plus gets 10 — enforced server-side (claim_ai_coach_usage)
-// since this costs real money per call. Fails closed with 503 if ANTHROPIC_API_KEY isn't set.
+// since this costs real money per call. Fails closed with 503 if OPENAI_API_KEY isn't set.
 import { admin, corsHeaders, json, userFromAuthHeader } from "../_shared/plan.ts";
-
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const MODEL = Deno.env.get("ANTHROPIC_SENTENCE_COACH_MODEL") ?? "claude-haiku-4-5";
+import { askJson, OPENAI_API_KEY } from "../_shared/openai.ts";
 
 interface CoachResult {
   correct: boolean;
@@ -12,10 +10,17 @@ interface CoachResult {
   rephrase: string;
 }
 
+const SCHEMA = {
+  type: "object",
+  properties: { correct: { type: "boolean" }, feedback: { type: "string" }, rephrase: { type: "string" } },
+  required: ["correct", "feedback", "rephrase"],
+  additionalProperties: false,
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    if (!ANTHROPIC_API_KEY) return json({ error: "The sentence coach is not set up yet" }, 503);
+    if (!OPENAI_API_KEY) return json({ error: "The sentence coach is not set up yet" }, 503);
 
     const user = await userFromAuthHeader(req);
     if (!user) return json({ error: "Invalid session" }, 401);
@@ -23,6 +28,10 @@ Deno.serve(async (req) => {
     const { word, definition, sentence } = await req.json();
     if (typeof word !== "string" || !word || typeof sentence !== "string" || !sentence.trim()) {
       return json({ error: "Missing word or sentence" }, 400);
+    }
+    // Every character is paid for, so cap what a caller can send.
+    if (word.length > 60 || sentence.length > 300 || String(definition ?? "").length > 600) {
+      return json({ error: "Keep your sentence under 300 characters." }, 400);
     }
 
     // Entitlement check, straight off the service-role tables — edge functions have no
@@ -50,30 +59,15 @@ Deno.serve(async (req) => {
     }
 
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: 300,
-          system:
-            `You are Curi's sentence coach for English vocabulary learners. A learner studied the word "${word}" ` +
-            `(meaning: ${definition ?? "no definition given"}) and wrote a sentence using it. Judge whether it uses ` +
-            `the word correctly (right part of speech, right meaning, reasonably natural). Reply with ONLY this JSON, ` +
-            `no other text: {"correct": boolean, "feedback": "one short, encouraging line (max ~20 words) naming the ` +
-            `mistake if any", "rephrase": "a more natural version of their sentence that still uses the word"}`,
-          messages: [{ role: "user", content: `Their sentence: "${sentence}"` }],
-        }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body?.error?.message ?? `Anthropic ${res.status}`);
-
-      const text = body.content?.find((b: { type: string }) => b.type === "text")?.text ?? "";
-      const parsed = JSON.parse(text) as CoachResult;
+      const parsed = await askJson<CoachResult>(
+        `You are Curi's sentence coach for English vocabulary learners. A learner studied the word "${word}" ` +
+          `(meaning: ${definition ?? "no definition given"}) and wrote a sentence using it. Judge whether it uses ` +
+          `the word correctly (right part of speech, right meaning, reasonably natural). The learner may be a ` +
+          `teenager, so keep it suitable for all ages. feedback: one short, encouraging line (max about 20 words) ` +
+          `naming the mistake if any. rephrase: a more natural version of their sentence that still uses the word.`,
+        [{ role: "user", content: `Their sentence: "${sentence}"` }],
+        SCHEMA,
+      );
       return json({ ok: true, ...parsed, usedToday: claimed, dailyLimit });
     } catch (err) {
       // Don't charge the user's daily allowance for an upstream failure.

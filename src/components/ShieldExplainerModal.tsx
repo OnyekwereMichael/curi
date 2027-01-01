@@ -29,7 +29,7 @@ export function ShieldExplainerModal({ open, onClose, currentStreak, shieldCount
   const daysLeft = DAYS_PER_SHIELD - (currentStreak % DAYS_PER_SHIELD);
 
   const statusText = isFull
-    ? `You're holding the maximum of ${maxShields} shields.`
+    ? `You're holding ${shieldCount} shields.`
     : `You have ${shieldCount} of ${maxShields}. ${daysLeft} more day${daysLeft !== 1 ? 's' : ''} of streak earns your next one.`;
 
   return createPortal(
@@ -71,7 +71,7 @@ export function ShieldExplainerModal({ open, onClose, currentStreak, shieldCount
             </h2>
 
             <p className="text-sm text-ink leading-relaxed mb-4">
-              If you miss a day, a shield can restore your streak. Earn one every 7 days, up to {maxShields} at a time.
+              If you miss a day, a shield can restore your streak. Earn one every 7 days, or buy one with gems in the Gem Store.
             </p>
 
             <div className="rounded-lg bg-moss/10 px-4 py-3 text-sm text-moss font-medium mb-5">

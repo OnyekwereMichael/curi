@@ -1,12 +1,13 @@
 import { supabase } from '../lib/superbase';
-import type { BillingInterval } from '../lib/planConfig';
+import type { BillingInterval, Tier } from '../lib/planConfig';
+import { functionErrorBody } from './functionError';
 
 export interface PlanAccess {
-  /** 'plus' once any paid tier exists; null for a free user. */
-  plan: 'plus' | null;
+  /** The paid tier; null for a free user. Each tier includes everything below it. */
+  plan: 'plus' | 'pro' | 'max' | null;
   /** May this person use Plus features right now? Decided by the server, never by the app. */
   active: boolean;
-  status: 'none' | 'trialing' | 'active' | 'non_renewing' | 'past_due' | 'cancelled' | 'admin';
+  status: 'none' | 'trialing' | 'active' | 'non_renewing' | 'past_due' | 'cancelled' | 'admin' | 'family';
   /** True while the subscription will charge again. False once cancelled/trialing (access runs to periodEnd/trialEndsAt). */
   renews: boolean;
   periodEnd: string | null;
@@ -42,14 +43,14 @@ export async function getPlanAccess(): Promise<PlanAccess> {
 async function billing<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke('plan-billing', { body });
   // The function answers errors with { error: "..." }; show that instead of a generic transport message.
-  const message = (data as { error?: string } | null)?.error ?? error?.message;
+  const message = error ? (await functionErrorBody(error))?.error ?? error.message : null;
   if (message) throw new Error(message);
   return data as T;
 }
 
 /** Starts a Paystack payment for the chosen price point; resolves to the Paystack page the person should be sent to. */
-export async function startPlanCheckout(interval: BillingInterval): Promise<string> {
-  return (await billing<{ url: string }>({ action: 'checkout', interval })).url;
+export async function startPlanCheckout(tier: Tier, interval: BillingInterval): Promise<string> {
+  return (await billing<{ url: string }>({ action: 'checkout', tier, interval })).url;
 }
 
 /** After Paystack sends the person back, confirm the payment so access turns on without waiting for the webhook. */

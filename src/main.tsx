@@ -7,12 +7,16 @@ import './index.css'
 import App from './App.tsx'
 import { registerSW } from 'virtual:pwa-register'
 import { ErrorState } from './components/ErrorState.tsx'
+import { childOnDevice } from './lib/kids/privacy'
+
+// A child's screen is never recorded or counted.
+const childPlaying = childOnDevice()
 
 Sentry.init({
   dsn: 'https://681e74739716b56eb1e7071cdbb33caa@o4508211596951552.ingest.us.sentry.io/4512068204494848',
   integrations: [
     Sentry.browserTracingIntegration(),
-    Sentry.replayIntegration(),
+    ...(childPlaying ? [] : [Sentry.replayIntegration()]),
   ],
   tracesSampleRate: 1.0,
   replaysSessionSampleRate: 0.1,
@@ -20,7 +24,7 @@ Sentry.init({
 })
 
 const posthogKey = import.meta.env.VITE_POSTHOG_KEY
-if (posthogKey) {
+if (posthogKey && !childPlaying) {
   posthog.init(posthogKey, {
     api_host: import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com',
     person_profiles: 'identified_only',

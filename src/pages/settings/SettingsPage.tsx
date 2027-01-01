@@ -302,7 +302,7 @@ export function SettingsPage() {
           </span>
           <span className="flex-1 min-w-0">
             <span className="ps-mono block">Membership</span>
-            <span className="block font-bold text-ink-900 mt-0.5">{planAccess.active ? 'Curi Plus' : 'Free'}</span>
+            <span className="block font-bold text-ink-900 mt-0.5">{planAccess.active ? (planAccess.plan === 'max' ? 'Curi Max' : planAccess.plan === 'pro' ? 'Curi Pro' : 'Curi Plus') : 'Free'}</span>
             <span className="block text-sm text-ink-500 mt-0.5">
               {planAccess.status === 'trialing' && planAccess.trialEndsAt
                 ? `Trial ends ${new Date(planAccess.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
@@ -310,7 +310,7 @@ export function SettingsPage() {
                   ? `Renews ${new Date(planAccess.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
                   : planAccess.active
                     ? 'Member'
-                    : 'Upgrade for the AI coach, full Stories, bigger Streak Guard and offline mode'}
+                    : 'Upgrade for Talk with Curi, Goal Packs, Curi Mysteries and Exam Drill'}
             </span>
           </span>
           <ChevronRight size={20} className="text-ink-500 flex-shrink-0" />

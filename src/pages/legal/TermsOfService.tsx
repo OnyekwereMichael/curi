@@ -70,7 +70,7 @@ function buildSections(gems: boolean): LegalSection[] {
     id: 'accounts',
     title: 'Accounts',
     blocks: [
-      { type: 'p', text: `You must be ${legal.minimumAge} or older, give accurate details, and keep your password safe. One person, one account. You can delete your account any time in Settings.` },
+      { type: 'p', text: `You must be ${legal.minimumAge} or older, give accurate details, and keep your password safe. One person, one account. The only exception to the age rule is Curi Kids, where a parent or guardian aged 18 or older may let a child aged 6 to 12 use a child profile, under the parent’s supervision. You can delete your account any time in Settings.` },
     ],
   },
   {

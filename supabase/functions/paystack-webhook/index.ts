@@ -1,13 +1,14 @@
 // Paystack → us. Deploy with --no-verify-jwt (Paystack has no Supabase login); the signature is the proof.
 // Keeps access in step with Paystack: renewals extend it, cancellations let it run out, failed payments flag it.
-// Generalized for Curi Plus's 4 price points (was Stories-only).
+// Handles every price point of Curi Plus, Pro and Max (was Stories-only).
 import {
   activatePlan,
   admin,
-  intervalForPlanCode,
+  isTier,
   json,
   PAYSTACK_SECRET,
-  PLUS_PLAN_CODES,
+  planForCode,
+  retireSubscription,
   type BillingInterval,
 } from "../_shared/plan.ts";
 
@@ -29,8 +30,6 @@ async function userIdForCustomer(customerCode?: string) {
   return data?.user_id ?? null;
 }
 
-const anyPlusPlanCode = (code?: string) => !!code && Object.values(PLUS_PLAN_CODES).includes(code);
-
 Deno.serve(async (req) => {
   const raw = await req.text();
   if (!(await validSignature(raw, req.headers.get("x-paystack-signature")))) return json({ error: "Bad signature" }, 401);
@@ -45,9 +44,9 @@ Deno.serve(async (req) => {
   if (dup) throw dup;
 
   try {
-    // Ignore anything that is not one of our 4 Plus plans (the same Paystack account may sell other things).
+    // Ignore anything that is not one of our plans (the same Paystack account may sell other things).
     const planCode: string | undefined = d.plan?.plan_code ?? (typeof d.plan === "string" ? d.plan : undefined);
-    if (planCode && !anyPlusPlanCode(planCode)) return json({ ok: true, ignored: true });
+    if (planCode && !planForCode(planCode)) return json({ ok: true, ignored: true });
 
     switch (event.event) {
       case "charge.success": {
@@ -55,10 +54,12 @@ Deno.serve(async (req) => {
         // the member by their Paystack customer, and derive the interval from the plan code.
         const metaInterval = d.metadata?.product === "plus" ? (d.metadata?.interval as BillingInterval) : undefined;
         const userId = metaInterval ? d.metadata?.user_id : await userIdForCustomer(d.customer?.customer_code);
-        const interval = metaInterval ?? intervalForPlanCode(planCode);
+        const fromCode = planForCode(planCode);
+        const interval = metaInterval ?? fromCode?.interval;
+        const tier = metaInterval && isTier(d.metadata?.tier) ? d.metadata.tier : fromCode?.tier ?? "plus";
         if (userId && interval) {
           await activatePlan({
-            userId, interval,
+            userId, tier, interval,
             customerCode: d.customer?.customer_code,
             reference: d.reference,
             paidAt: d.paid_at,
@@ -71,13 +72,21 @@ Deno.serve(async (req) => {
       case "subscription.create": {
         // Carries the codes needed to let a member manage or cancel. Match by customer.
         const userId = await userIdForCustomer(d.customer?.customer_code);
-        if (userId) {
-          await admin.from("plan_subscriptions").update({
-            provider_subscription_code: d.subscription_code,
-            provider_email_token: d.email_token,
-            updated_at: new Date().toISOString(),
-          }).eq("user_id", userId);
+        // Paystack can send this before charge.success has saved the customer. Fail so it
+        // retries; dropping it would leave the member unable to manage or cancel.
+        if (!userId) throw new Error("No member for this customer yet");
+        const { data: old } = await admin.from("plan_subscriptions")
+          .select("provider_subscription_code, provider_email_token").eq("user_id", userId).maybeSingle();
+        if (old?.provider_subscription_code !== d.subscription_code) {
+          await retireSubscription(old?.provider_subscription_code, old?.provider_email_token);
         }
+        const { error } = await admin.from("plan_subscriptions").update({
+          ...(planCode ? { provider_plan_code: planCode } : {}),
+          provider_subscription_code: d.subscription_code,
+          provider_email_token: d.email_token,
+          updated_at: new Date().toISOString(),
+        }).eq("user_id", userId);
+        if (error) throw error;
         break;
       }
       case "subscription.not_renew":

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/superbase';
+import { functionErrorBody } from './functionError';
 
 export interface SentenceCoachResult {
   ok: true;
@@ -21,7 +22,8 @@ export class SentenceCoachCapError extends Error {
 
 export async function checkSentence(opts: { word: string; definition?: string; sentence: string }): Promise<SentenceCoachResult> {
   const { data, error } = await supabase.functions.invoke('ai-sentence-coach', { body: opts });
-  const body = data as (SentenceCoachResult & { error?: string; usedToday?: number; dailyLimit?: number }) | null;
+  type Body = SentenceCoachResult & { error?: string };
+  const body = error ? await functionErrorBody<Body>(error) : (data as Body | null);
   if (body?.error) {
     if (typeof body.usedToday === 'number' && typeof body.dailyLimit === 'number') {
       throw new SentenceCoachCapError(body.error, body.usedToday, body.dailyLimit);

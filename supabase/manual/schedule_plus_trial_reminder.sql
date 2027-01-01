@@ -1,4 +1,4 @@
--- Curi Plus trial-ending reminder, hourly job. NOT YET APPLIED — run this once the migration
+-- Curi Plus trial-ending reminder, hourly job. Applied 2026-12-30. For a fresh project, run this once the migration
 -- (20261230110000_plus_trial_reminder.sql) is applied and send-plus-trial-reminder is deployed.
 --
 -- The caller secret lives only in Supabase Vault ('cron_secret', already created by migration

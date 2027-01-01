@@ -116,7 +116,7 @@ begin
     lost_streak = 0,
     -- "Yesterday" (YYYY-MM-DD), matching streakLogic.ts's recover()/shiftDate(-1) convention
     -- so today's quiz completion still counts as a normal +1 rather than a fresh restart.
-    last_active_date = (v_now::date - 1)::text,
+    last_active_date = (v_now at time zone 'utc')::date - 1,
     streak_repair_used_at = v_now
   where id = auth.uid();
 
@@ -154,7 +154,7 @@ begin
       'plan', 'plus', 'active', true, 'status', 'admin', 'renews', false,
       'periodEnd', null, 'billingInterval', null, 'trialEndsAt', null, 'trialEligible', false,
       'maxShields', 5, 'streakRepairAvailable', true,
-      'aiCoach', jsonb_build_object('dailyLimit', 10, 'usedToday', v_ai_count)
+      'aiCoach', jsonb_build_object('dailyLimit', 10, 'usedToday', coalesce(v_ai_count, 0))
     );
   end if;
 
@@ -164,7 +164,7 @@ begin
       'plan', null, 'active', false, 'status', 'none', 'renews', false,
       'periodEnd', null, 'billingInterval', null, 'trialEndsAt', null, 'trialEligible', true,
       'maxShields', 2, 'streakRepairAvailable', false,
-      'aiCoach', jsonb_build_object('dailyLimit', 3, 'usedToday', v_ai_count)
+      'aiCoach', jsonb_build_object('dailyLimit', 3, 'usedToday', coalesce(v_ai_count, 0))
     );
   end if;
 
@@ -182,7 +182,7 @@ begin
     'trialEligible', r.trial_started_at is null,
     'maxShields', case when v_active then 5 else 2 end,
     'streakRepairAvailable', v_active and (v_repair_used_at is null or date_trunc('month', v_repair_used_at) <> date_trunc('month', now())),
-    'aiCoach', jsonb_build_object('dailyLimit', case when v_active then 10 else 3 end, 'usedToday', v_ai_count)
+    'aiCoach', jsonb_build_object('dailyLimit', case when v_active then 10 else 3 end, 'usedToday', coalesce(v_ai_count, 0))
   );
 end;
 $$;
@@ -195,7 +195,8 @@ grant execute on function public.plan_access_status() to authenticated;
 create or replace function public.set_student_verified(p_user_id uuid, p_verified boolean) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'not authorized'; end if;
+  -- session_user is 'postgres' in the SQL editor, where there is no signed-in admin to check.
+  if not (public.is_admin() or session_user = 'postgres') then raise exception 'not authorized'; end if;
   insert into public.plan_subscriptions (user_id, plan, status, current_period_end, student_verified)
   values (p_user_id, 'plus', 'cancelled', now(), p_verified)
   on conflict (user_id) do update set student_verified = excluded.student_verified, updated_at = now();

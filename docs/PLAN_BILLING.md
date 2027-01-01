@@ -1,7 +1,7 @@
 # Curi Plus billing (₦1,500/mo, via Paystack — plus quarterly/yearly/student prices)
 
-Status: **migration written, NOT yet applied to production** (apply `supabase/migrations/20261230100000_plan_entitlements.sql`).
-Edge functions are written but NOT deployed, and no Paystack/Anthropic keys are set. Until
+Status: **both migrations applied, the four Plus functions deployed and the reminder job scheduled (2026-12-30).**
+No Paystack/Anthropic keys have been set by us yet. Until
 they are, every paid feature fails closed: entitlement checks return "not active", and
 `plan-billing`'s checkout/verify/manage return a friendly "not set up yet" error.
 
@@ -31,7 +31,7 @@ they are, every paid feature fails closed: entitlement checks return "not active
 2. Secrets (Supabase → Edge Functions → Secrets):
    - `PAYSTACK_SECRET_KEY` (already exists from the old Stories setup — reuse it)
    - `PAYSTACK_PLUS_MONTHLY_CODE`, `PAYSTACK_PLUS_QUARTERLY_CODE`, `PAYSTACK_PLUS_YEARLY_CODE`, `PAYSTACK_PLUS_STUDENT_CODE`
-   - `PLUS_RETURN_URL` = `https://<your-site>/membership`
+   - `PLUS_RETURN_URL` = `https://www.trycuri.app/membership`
    - optional `PLUS_PRICE_MONTHLY_KOBO` / `_QUARTERLY_` / `_YEARLY_` / `_STUDENT_KOBO` (defaults match the prices above; must match the Paystack Plan amounts)
    - `ANTHROPIC_API_KEY` — the AI sentence coach's key. Without it, that feature 503s with "not set up yet"
    - optional `ANTHROPIC_SENTENCE_COACH_MODEL` (defaults to `claude-haiku-4-5`)
@@ -42,7 +42,8 @@ they are, every paid feature fails closed: entitlement checks return "not active
    - `supabase functions deploy plan-billing`
    - `supabase functions deploy paystack-webhook --no-verify-jwt`
    - `supabase functions deploy ai-sentence-coach`
-   - `supabase functions deploy send-plus-trial-reminder`
+   - `supabase functions deploy send-plus-trial-reminder --no-verify-jwt` (cron sends no login; the function checks its own secret)
+   - `supabase functions deploy send-daily-word-notification` (knows Plus members hold 5 shields)
 5. Paystack dashboard → Settings → API → **Webhook URL**: `https://<project>.supabase.co/functions/v1/paystack-webhook` (same URL as before — it's the same endpoint, just updated code).
 6. Test with Paystack **test keys first**: pay with a test card on each of the 3 payable price points, confirm access turns on, cancel, confirm access runs to period end. Separately, test `start_trial` — it needs no Paystack keys at all, so it should work from day one.
 7. Make yourself an admin to test without paying: `insert into public.admins (user_id) values ('<your user id>');`
@@ -65,3 +66,29 @@ by hand after checking whatever they sent in.
 - The demo story's narration file lives in `public/story/`, which is a public URL. The page is gated for the full/animated experience, but the file itself is not. Real videos should live in a private Storage bucket and be served by signed URL to members only. (Inherited from the old Stories setup — not fixed by this pass.)
 - Changing a price means changing the matching Paystack Plan, its `PLUS_PRICE_*_KOBO` secret, and `src/lib/planConfig.ts` together.
 - Only one row per user in `plan_subscriptions` — a user upgrading from one interval to another (e.g. monthly → yearly) overwrites the row rather than stacking time; this hasn't been a concern since nothing is live yet, worth revisiting once real billing-interval switches happen.
+
+## Talk with Curi (migration applied and function deployed 2026-12-31; frontend not on main)
+- Done: migration `20261231100000_talk_with_curi.sql` and function `talk-with-curi`. Redeploy the function after editing it.
+- Talk with Curi and the sentence coach use OpenAI: set `OPENAI_API_KEY`; optional `OPENAI_MODEL`
+  (defaults to `gpt-6-luna`). The `ANTHROPIC_*` settings mentioned above are no longer used.
+- Limits (in the function): Plus 3 conversations a day, free 1 a week, 6 replies each.
+
+## Curi Pro (₦2,400) — added 2027-01-01
+- Same functions as Plus; `checkout` takes `tier` (`plus` or `pro`).
+- Paystack: create 4 more Plans (₦2,400 monthly, ₦6,500 quarterly, ₦24,000 yearly, ₦1,300 student monthly) and
+  set `PAYSTACK_PRO_MONTHLY_CODE`, `PAYSTACK_PRO_QUARTERLY_CODE`, `PAYSTACK_PRO_YEARLY_CODE`,
+  `PAYSTACK_PRO_STUDENT_CODE`. Optional `PRO_PRICE_*_KOBO`.
+- Apply `20261231180000_curi_pro_plan.sql` **before** deploying `plan-billing` and `paystack-webhook`, and deploy
+  both **before** the new frontend (the old `plan-billing` ignores `tier` and would charge for Plus).
+- Upgrading Plus → Pro stops the old Paystack subscription; unused Plus days are not refunded. A Pro member
+  cannot buy Plus until Pro ends.
+
+## Curi Max (₦4,500) — code added 2027-01-01, not deployed
+- Paystack: create 3 Plans (₦4,500 monthly, ₦12,000 quarterly, ₦45,000 annually) and set
+  `PAYSTACK_MAX_MONTHLY_CODE`, `PAYSTACK_MAX_QUARTERLY_CODE`, `PAYSTACK_MAX_YEARLY_CODE`.
+  Optional `MAX_PRICE_*_KOBO`. Max has no student price.
+- No new migration: `20261231210000_family_seats.sql` already allows `max`.
+- Redeploy `plan-billing` and `paystack-webhook` (no verify JWT) **before** the new frontend.
+## Curi Kids — migration applied 2027-01-01, frontend not deployed
+- Done: migration `20261231230000_kids_progress.sql`.
+- Get the parent consent wording and Privacy Policy reviewed by a lawyer before selling it.

@@ -15,7 +15,7 @@ as $$
 begin
   return query
   with cand as (
-    select s.user_id as uid, a.email as email, s.trial_ends_at as ends
+    select s.user_id as uid, a.email::text as email, s.trial_ends_at as ends
     from public.plan_subscriptions s
     join auth.users a on a.id = s.user_id
     where s.status = 'trialing'

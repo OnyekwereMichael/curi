@@ -38,9 +38,8 @@ function emailHtml(trialEndsAt: string): string {
             Your Plus trial ends ${dayLabel(trialEndsAt)}
           </p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#3E4C56;">
-            You've had the AI sentence coach, the full Stories experience, bigger Streak Guard
-            and offline mode. Add a plan before your trial ends to keep them — nothing is
-            charged until you do.
+            You've had Talk with Curi, Goal Packs, Curi Mysteries and the daily Exam Drill. Add a
+            plan before your trial ends to keep them — nothing is charged until you do.
           </p>
         </td></tr>
         <tr><td style="padding:0 32px 28px;">
@@ -75,12 +74,13 @@ Deno.serve(async (req) => {
 
     const dryRun = new URL(req.url).searchParams.get("dry_run") === "1";
 
+    // Checked before claiming: a claimed reminder is never retried.
+    if (!dryRun && !RESEND_API_KEY) return json({ error: "Email is not set up yet" }, 503);
+
     const { data: due, error } = await supabase.rpc("claim_plus_trial_reminders", { p_claim: !dryRun });
     if (error) throw error;
 
     if (dryRun) return json({ dry_run: true, would_send_to: due?.length ?? 0 });
-    if (!RESEND_API_KEY) return json({ error: "Email is not set up yet", due: due?.length ?? 0 }, 503);
-
     let sent = 0;
     let failed = 0;
 

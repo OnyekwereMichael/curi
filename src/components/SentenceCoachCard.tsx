@@ -81,6 +81,7 @@ export function SentenceCoachCard({ word, definition }: { word: string; definiti
             onChange={(e) => setSentence(e.target.value)}
             placeholder={`Write a sentence using "${word}"…`}
             rows={2}
+            maxLength={300}
             className="w-full bg-paper border border-line-strong rounded-control px-3 py-2 text-sm text-ink-900 placeholder:text-ink-500/60 focus:outline-none focus:ring-2 focus:ring-ink-900/10 resize-none"
           />
           {error && <p className="text-xs text-ember-600">{error}</p>}
